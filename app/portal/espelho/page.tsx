@@ -25,6 +25,6 @@ export default async function PortalEspelho() {
         ? 'Clique no apartamento para reservar, vender, bloquear ou mudar o preço. Clique no andar para ações em lote. Tudo aparece no site em até 30 segundos.'
         : 'Veja o que está disponível, o valor e as condições de cada apartamento. Para reservar, fale com a equipe Rocha.'}
     />
-    <EspelhoMontado modo={equipe ? 'equipe' : 'corretor'} empreendimentoId="easy-rota-do-mar" simuladorUrl="/portal/simulador" />
+    <EspelhoMontado modo={equipe ? 'equipe' : 'corretor'} empreendimentoId="easy-rota-do-mar" simuladorUrl="/portal/simulador" financeiroUrl={equipe ? '/portal/financeiro/novo' : undefined} />
   </>;
 }

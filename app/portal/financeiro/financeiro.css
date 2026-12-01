@@ -1,0 +1,138 @@
+/* R92 - Financeiro de vendas. Só tokens do tema (var(--r-*), var(--a)): funciona no tema claro e no vidro (R91).
+   Cor da área: data-area="financeiro" (dourado). Classes com prefixo fin-. */
+.rocha-portal .fin { display: grid; gap: 18px; color: var(--r-ink); }
+.rocha-portal .fin h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 18px; font-weight: 600; color: var(--r-ink); }
+.rocha-portal .fin small { display: block; color: var(--r-ink-3); font-size: 12.5px; }
+.rocha-portal .fin-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rocha-portal .fin-carregando, .rocha-portal .fin-dica { color: var(--r-ink-3); font-size: 13.5px; margin: 0; }
+.rocha-portal .fin-voltar { display: inline-flex; align-items: center; gap: 6px; color: inherit; opacity: 0.85; font-size: 14px; }
+.rocha-portal .fin-voltar:hover { opacity: 1; text-decoration: underline; }
+.rocha-portal .fin-link { color: var(--a); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.rocha-portal .fin-link-btn { background: none; border: 0; padding: 0; color: var(--r-ink-2); text-decoration: underline; cursor: pointer; font: inherit; font-size: 13.5px; }
+.rocha-portal .fin-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+
+/* Avisos */
+.rocha-portal .fin-aviso { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--r-line); background: var(--r-warn-soft); color: var(--r-ink); }
+.rocha-portal .fin-aviso > span { flex: 1; min-width: 220px; }
+.rocha-portal .fin-aviso svg { color: var(--r-warn); flex: none; }
+.rocha-portal .fin-aviso-erro { background: var(--r-err-soft); }
+.rocha-portal .fin-aviso-erro svg { color: var(--r-err); }
+.rocha-portal .fin-alerta-texto { color: var(--r-err); font-weight: 500; margin: 0; }
+
+/* Números do topo */
+.rocha-portal .fin-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.rocha-portal .fin-kpi { display: flex; gap: 12px; align-items: flex-start; padding: 16px; }
+.rocha-portal .fin-kpi strong { display: block; font-size: 26px; font-weight: 600; line-height: 1.15; margin: 2px 0; letter-spacing: -0.01em; }
+.rocha-portal .fin-kpi span:not(.r84-icone-bloco) { color: var(--r-ink-3); font-size: 13px; }
+.rocha-portal .fin-kpi-verde strong { color: var(--r-ok); }
+.rocha-portal .fin-kpi-vermelho strong { color: var(--r-err); }
+
+/* Fluxo mensal */
+.rocha-portal .fin-fluxo { padding: 18px; }
+.rocha-portal .fin-legenda { display: flex; gap: 14px; list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--r-ink-3); }
+.rocha-portal .fin-legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.rocha-portal .fin-legenda i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.rocha-portal .fin-cor-previsto, .rocha-portal .fin-barra-previsto { background: var(--a); }
+.rocha-portal .fin-cor-recebido, .rocha-portal .fin-barra-recebido { background: var(--r-ok); }
+.rocha-portal .fin-barras { display: grid; grid-template-columns: repeat(12, minmax(46px, 1fr)); gap: 8px; align-items: end; overflow-x: auto; padding-bottom: 4px; }
+.rocha-portal .fin-barra { display: grid; gap: 4px; text-align: center; }
+.rocha-portal .fin-barra-pilha { height: 150px; display: flex; align-items: flex-end; justify-content: center; gap: 3px; border-bottom: 1px solid var(--r-line); }
+.rocha-portal .fin-barra-pilha span { width: 40%; min-height: 2px; border-radius: 6px 6px 0 0; transition: height 200ms; }
+.rocha-portal .fin-barra small { font-size: 11.5px; }
+.rocha-portal .fin-barra strong { font-size: 12.5px; font-weight: 500; color: var(--r-ink-2); }
+.rocha-portal .fin-barra-atual strong { color: var(--a); font-weight: 700; }
+.rocha-portal .fin-barra-atual .fin-barra-pilha { border-bottom: 2px solid var(--a); }
+
+/* Abas, filtros e chips */
+.rocha-portal .fin-listas { padding: 18px; display: grid; gap: 12px; }
+.rocha-portal .fin-abas { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--r-line); padding-bottom: 10px; }
+.rocha-portal .fin-abas button, .rocha-portal .fin-chips button { border: 1px solid var(--r-line); background: var(--r-surface-2); color: var(--r-ink-2); border-radius: 999px; padding: 7px 14px; cursor: pointer; font: inherit; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+.rocha-portal .fin-abas button b, .rocha-portal .fin-chips button b { font-weight: 600; opacity: 0.8; }
+.rocha-portal .fin-abas button[aria-selected='true'], .rocha-portal .fin-chips button[aria-pressed='true'] { background: var(--a); border-color: var(--a); color: #fff; }
+.rocha-portal .fin-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.rocha-portal .fin-filtros { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.rocha-portal .fin-busca { display: flex; align-items: center; gap: 8px; border: 1px solid var(--r-line-strong); border-radius: 12px; padding: 0 12px; min-width: min(360px, 100%); background: var(--r-surface-2); }
+.rocha-portal .fin-busca input { border: 0 !important; background: transparent !important; padding: 10px 0; flex: 1; color: inherit; font: inherit; outline: none; }
+
+/* Tabelas */
+.rocha-portal .fin-tabela-rolagem { overflow-x: auto; }
+.rocha-portal .fin-tabela { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+.rocha-portal .fin-tabela th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--r-ink-3); padding: 8px 10px; border-bottom: 1px solid var(--r-line); white-space: nowrap; }
+.rocha-portal .fin-tabela td { padding: 10px; border-bottom: 1px solid var(--r-line); vertical-align: top; }
+.rocha-portal .fin-tabela tbody tr:hover td { background: var(--r-surface-2); }
+.rocha-portal .fin-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rocha-portal .fin-linha-ativa td { background: var(--a-soft); }
+.rocha-portal .fin-linha-form td { background: var(--r-surface-2); }
+.rocha-portal .fin-acoes-linha { white-space: nowrap; text-align: right; }
+.rocha-portal .fin-acoes-linha .r84-btn, .rocha-portal .fin-acoes-linha .r84-btn-sec { padding: 6px 12px; min-height: 34px; font-size: 13.5px; }
+.rocha-portal .fin-icone-btn { border: 1px solid var(--r-line); background: transparent; color: var(--r-ink-2); border-radius: 8px; width: 34px; height: 34px; display: inline-grid; place-items: center; cursor: pointer; }
+.rocha-portal .fin-icone-btn:hover:not(:disabled) { color: var(--r-err); border-color: var(--r-err); }
+.rocha-portal .fin-icone-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* Selos de situação */
+.rocha-portal .fin-selo { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.rocha-portal .fin-selo-verde { background: var(--r-ok-soft); color: var(--r-ok); }
+.rocha-portal .fin-selo-vermelho { background: var(--r-err-soft); color: var(--r-err); }
+.rocha-portal .fin-selo-azul { background: var(--a-simulador-soft, #e8f0fb); color: var(--a-simulador, #1f5fae); }
+.rocha-portal .fin-selo-cinza { background: var(--r-surface-2); color: var(--r-ink-3); border: 1px solid var(--r-line); }
+.rocha-portal .fin-selo-neutro { background: var(--a-soft); color: var(--a); }
+
+/* Barra de progresso */
+.rocha-portal .fin-progresso { height: 6px; border-radius: 99px; background: var(--r-line); overflow: hidden; min-width: 90px; }
+.rocha-portal .fin-progresso span { display: block; height: 100%; background: var(--r-ok); border-radius: 99px; }
+.rocha-portal .fin-progresso-grande { height: 10px; }
+
+/* Formulários */
+.rocha-portal .fin-secao { padding: 18px; display: grid; gap: 12px; align-content: start; }
+.rocha-portal .fin-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.rocha-portal .fin-campo { display: grid; gap: 5px; font-size: 14px; }
+.rocha-portal .fin-campo > span { color: var(--r-ink-2); font-weight: 500; font-size: 13.5px; }
+.rocha-portal .fin-campo-largo { grid-column: 1 / -1; }
+.rocha-portal .fin input:not([type='checkbox']), .rocha-portal .fin select, .rocha-portal .fin textarea { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--r-line-strong); border-radius: 10px; background: var(--r-surface); color: var(--r-ink); font: inherit; font-size: 14.5px; }
+.rocha-portal .fin input:disabled { opacity: 0.5; }
+.rocha-portal .fin .fin-curto { max-width: 80px; }
+.rocha-portal .fin-check { display: flex; gap: 8px; align-items: center; }
+.rocha-portal .fin-form-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.rocha-portal .fin-receber { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+.rocha-portal .fin-passo { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--a); color: #fff; font-size: 14px; font-weight: 700; }
+.rocha-portal .fin-plano td { vertical-align: middle; }
+.rocha-portal .fin-plano select, .rocha-portal .fin-plano input { min-height: 36px; padding: 6px 10px; }
+.rocha-portal .fin-plano { min-width: 720px; }
+.rocha-portal .fin-plano select { min-width: 138px; }
+.rocha-portal .fin .fin-plano .fin-curto { width: 72px; min-width: 64px; }
+.rocha-portal .fin-plano input[type='date'] { min-width: 140px; }
+.rocha-portal .fin-plano td:nth-child(3) input { min-width: 110px; }
+.rocha-portal .fin-adicionar { justify-self: start; }
+.rocha-portal .fin-distrato { border-color: var(--r-err) !important; }
+
+/* Novo contrato: campos + resumo fixo ao lado */
+.rocha-portal .fin-novo { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+.rocha-portal .fin-novo-campos { display: grid; gap: 18px; }
+.rocha-portal .fin-resumo-novo { position: sticky; top: 80px; padding: 18px; display: grid; gap: 12px; }
+.rocha-portal .fin-resumo-unidade { margin: 0; display: grid; }
+.rocha-portal .fin-resumo-unidade span { color: var(--r-ink-3); font-size: 13.5px; }
+.rocha-portal .fin-largo { width: 100%; justify-content: center; }
+.rocha-portal .fin-dl { margin: 0; display: grid; border: 1px solid var(--r-line); border-radius: 12px; overflow: hidden; }
+.rocha-portal .fin-dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-bottom: 1px solid var(--r-line); }
+.rocha-portal .fin-dl > div:last-child { border-bottom: 0; }
+.rocha-portal .fin-dl dt { color: var(--r-ink-3); }
+.rocha-portal .fin-dl dd { margin: 0; text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+.rocha-portal .fin-ok { background: var(--r-ok-soft); color: var(--r-ok); }
+.rocha-portal .fin-ok dt, .rocha-portal .fin-falta dt { color: inherit; font-weight: 600; }
+.rocha-portal .fin-falta { background: var(--r-warn-soft); color: var(--r-warn); }
+
+.rocha-portal .fin-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; align-items: start; }
+.rocha-portal .fin-historico { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 420px; overflow: auto; }
+.rocha-portal .fin-historico li { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--r-line); display: grid; gap: 2px; }
+.rocha-portal .fin-historico span { font-size: 13.5px; color: var(--r-ink-2); }
+.rocha-portal .fin-vazio { display: grid; justify-items: center; gap: 8px; padding: 26px 10px; text-align: center; color: var(--r-ink-3); }
+.rocha-portal .fin-vazio-curto { padding: 12px 0; }
+
+@media (max-width: 1000px) {
+  .rocha-portal .fin-novo { grid-template-columns: 1fr; }
+  .rocha-portal .fin-resumo-novo { position: static; }
+}
+@media (max-width: 640px) {
+  .rocha-portal .fin-kpi strong { font-size: 22px; }
+  .rocha-portal .fin-barras { grid-template-columns: repeat(12, 46px); }
+}

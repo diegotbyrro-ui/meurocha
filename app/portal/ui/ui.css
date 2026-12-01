@@ -10,6 +10,7 @@
   --a-biblioteca:#6b3fb8;--a-biblioteca-soft:#f0eafb;
   --a-cadastro:#3f5468;--a-cadastro-soft:#e9eef3;
   --a-ajuda:#0e7c78;--a-ajuda-soft:#e2f4f3;
+  --a-financeiro:#8a6400;--a-financeiro-soft:#fbf1d6;
 }
 .rocha-portal [data-area="inicio"]{--a:var(--a-inicio);--a-soft:var(--a-inicio-soft)}
 .rocha-portal [data-area="central"]{--a:var(--a-central);--a-soft:var(--a-central-soft)}
@@ -19,6 +20,7 @@
 .rocha-portal [data-area="biblioteca"]{--a:var(--a-biblioteca);--a-soft:var(--a-biblioteca-soft)}
 .rocha-portal [data-area="cadastro"]{--a:var(--a-cadastro);--a-soft:var(--a-cadastro-soft)}
 .rocha-portal [data-area="ajuda"]{--a:var(--a-ajuda);--a-soft:var(--a-ajuda-soft)}
+.rocha-portal [data-area="financeiro"]{--a:var(--a-financeiro);--a-soft:var(--a-financeiro-soft)}
 
 .rocha-portal .r84-icone{display:inline-block;flex:0 0 auto;vertical-align:middle}
 

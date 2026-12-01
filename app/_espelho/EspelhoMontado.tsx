@@ -18,11 +18,12 @@ async function pedir(url: string, init?: RequestInit) {
   return dados;
 }
 
-export default function EspelhoMontado({ modo, empreendimentoId, contatoUrl, simuladorUrl }: {
+export default function EspelhoMontado({ modo, empreendimentoId, contatoUrl, simuladorUrl, financeiroUrl }: {
   modo: Modo;
   empreendimentoId: string;
   contatoUrl?: string;
   simuladorUrl?: string;
+  financeiroUrl?: string;
 }) {
   const raiz = useRef<HTMLDivElement>(null);
 
@@ -39,9 +40,9 @@ export default function EspelhoMontado({ modo, empreendimentoId, contatoUrl, sim
             historico: (id: string) => pedir(`/api/portal/espelho/historico/${encodeURIComponent(id)}`),
           } : {}),
         };
-    const app = montarEspelho(raiz.current, { modo, empreendimentoId, api, contatoUrl, simuladorUrl, atualizarACadaMs: 30000 });
+    const app = montarEspelho(raiz.current, { modo, empreendimentoId, api, contatoUrl, simuladorUrl, financeiroUrl, atualizarACadaMs: 30000 });
     return () => app.destruir();
-  }, [modo, empreendimentoId, contatoUrl, simuladorUrl]);
+  }, [modo, empreendimentoId, contatoUrl, simuladorUrl, financeiroUrl]);
 
   return <div ref={raiz} className="esp-raiz" />;
 }

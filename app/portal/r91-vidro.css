@@ -32,6 +32,7 @@
     --a-biblioteca: #9a74ef; --a-biblioteca-soft: rgba(107, 63, 184, 0.3);
     --a-cadastro: #7f97ae; --a-cadastro-soft: rgba(63, 84, 104, 0.4);
     --a-ajuda: #1fa8a1; --a-ajuda-soft: rgba(14, 124, 120, 0.3);
+    --a-financeiro: #c99a2e; --a-financeiro-soft: rgba(201, 154, 46, 0.24);
     --vidro-blur: blur(18px) saturate(140%);
     --vidro-sombra: 0 10px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     color-scheme: dark;

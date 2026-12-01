@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Icone, { type NomeIcone } from './Icone';
 
-export type AreaPortal = 'inicio' | 'central' | 'simulador' | 'tarefas' | 'atualizar' | 'biblioteca' | 'cadastro' | 'ajuda';
+export type AreaPortal = 'inicio' | 'central' | 'simulador' | 'tarefas' | 'atualizar' | 'biblioteca' | 'cadastro' | 'ajuda' | 'financeiro';
 
 // R84: cabeçalho padrão de página. Faixa escura da marca com a diagonal do "R" da Rocha,
 // ícone na cor da área e espaço para ações à direita.

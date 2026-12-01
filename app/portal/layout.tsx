@@ -69,6 +69,7 @@ export default async function PortalLayout({children}:{children:React.ReactNode}
         <Link href="/portal/espelho" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="camadas" tamanho={18} /></span><span><strong>Espelho de vendas</strong><small>Prédio 3D, preços e reservas</small></span></Link>
         {equipe ? <>
           <Link href="/portal/tarefas" data-area="tarefas"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="tarefas" tamanho={18} /></span><span><strong>Tarefas da equipe</strong><small>Quem faz o quê e até quando</small></span></Link>
+          <Link href="/portal/financeiro" data-area="financeiro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="moedas" tamanho={18} /></span><span><strong>Financeiro</strong><small>Contratos, parcelas e recebíveis</small></span></Link>
           <p className="r83-nav-group">Gestão do portal</p>
           <Link href="/portal/atualizar" data-area="atualizar"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="editar" tamanho={18} /></span><span><strong>Atualizar conteúdo</strong><small>CNPJ, PIX, links e postagens</small></span></Link>
           <Link href="/portal/corretores" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="usuarios" tamanho={18} /></span><span><strong>Corretores</strong><small>Cadastrados, acessos e bloqueios</small></span></Link>
@@ -90,6 +91,7 @@ export default async function PortalLayout({children}:{children:React.ReactNode}
             <Link href="/portal/espelho" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="camadas" tamanho={18} /></span><strong>Espelho de vendas</strong></Link>
             {equipe ? <>
               <Link href="/portal/tarefas" data-area="tarefas"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="tarefas" tamanho={18} /></span><strong>Tarefas da equipe</strong></Link>
+              <Link href="/portal/financeiro" data-area="financeiro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="moedas" tamanho={18} /></span><strong>Financeiro</strong></Link>
               <Link href="/portal/atualizar" data-area="atualizar"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="editar" tamanho={18} /></span><strong>Atualizar conteúdo</strong></Link>
               <Link href="/portal/corretores" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="usuarios" tamanho={18} /></span><strong>Corretores</strong></Link>
               <Link href="/portal/equipe" data-area="cadastro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="chaves" tamanho={18} /></span><strong>Equipe Rocha</strong></Link>
