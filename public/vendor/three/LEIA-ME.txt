@@ -1,0 +1,8 @@
+three.js r187 (MIT, https://threejs.org) + GLTFLoader + OrbitControls num arquivo só, usado pelo
+Espelho de vendas 3D (lib/espelho-predio-glb.mjs). Não editar à mão.
+Como foi gerado (fora do projeto, com Bun):
+  entrada.js:
+    export * from 'three';
+    export { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    export { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  bun build entrada.js --minify --format esm --target browser

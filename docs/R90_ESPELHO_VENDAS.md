@@ -52,3 +52,11 @@ Se forem outros, ajuste no SQL antes de rodar (ou fale com o desenvolvedor para 
 ### Cores
 Situação: disponível verde, reservado âmbar, vendido vermelho, bloqueado cinza.
 Marca: vinho `#2b0f14`/`#3d1219`, vermelho do logo `#d22630`, vermelho escuro `#8a1c1c` (variáveis no topo de `espelho.css`).
+
+## R94 — Prédio real (GLB) no lugar do prédio desenhado
+- O Easy Rota do Mar usa o modelo 3D do prédio (`public/experiencia/easy-rota-do-mar/predio-3d.glb`, 4,3 MB, reduzido do arquivo original de 58 MB) com o R da Rocha no topo da coluna central de cada torre.
+- Cada apartamento é uma caixa colorida pela situação por cima do modelo; clicar escolhe a unidade. O botão **Esconder cores** mostra só a fachada.
+- three.js fica em `public/vendor/three/` (carregado só quando o 3D abre). Peças: `lib/espelho-modelos.mjs` (onde fica cada apartamento no modelo) e `lib/espelho-predio-glb.mjs` (visualizador).
+- Se o navegador não tiver WebGL, o empreendimento não tiver modelo ou o arquivo falhar, a tela volta sozinha para o prédio desenhado em CSS.
+- Para um prédio novo: `scripts/modelo-3d/LEIA-ME.md`.
+- Conferir com a planta real: a posição dos finais 1–4 (frente) e 5–8 (fundos) e qual torre é o Bloco A estão em `lib/espelho-modelos.mjs`.

@@ -9,6 +9,7 @@
     "next-env.d.ts",
     "apps/conviterocha/**",
     "public/espelho/**",
-    "public/assets/js/**"
+    "public/assets/js/**",
+    "public/vendor/**"
   ]
 }
