@@ -75,3 +75,16 @@ Marca: vinho `#2b0f14`/`#3d1219`, vermelho do logo `#d22630`, vermelho escuro `#
 - Clicar num apartamento da plantinha abre a unidade; "← Voltar ao Xº andar" ou Esc volta. Esc de novo volta ao prédio inteiro.
 - Código: `lib/espelho-andares.mjs` (regras puras, testes em `tests/espelho-andares-r95.test.mjs`),
   `focarAndar`/`realcarAndar` em `lib/espelho-predio-glb.mjs` e `lib/espelho-predio-3d.mjs`, painel em `lib/espelho-app.mjs`.
+
+## R96 - Planta real do pavimento tipo (imersão)
+
+- Arquivo: `public/experiencia/easy-rota-do-mar/planta-andar.webp` (planta enviada pela Rocha, recortada no contorno do prédio,
+  fundo transparente, 2400 px, ~230 KB). Polígonos de cada final em `lib/espelho-plantas-andar.mjs`.
+- **No prédio 3D:** ao abrir um andar, o prédio é cortado logo acima do piso dele e a planta aparece lá dentro, nas duas torres
+  (é o mesmo pavimento tipo). Na torre do andar aberto cada apartamento fica colorido pela situação, com o número; passar o mouse
+  mostra o resumo e clicar abre o apartamento. Fechar o andar (×, Esc ou clicar de novo na régua) volta o prédio inteiro.
+  Se a imagem não carregar, fica o modo "raio X" do R95.
+- **No painel do andar:** planta real clicável (cores por situação) + a lista de cartões. "Ampliar planta" abre em tela cheia.
+- As caixas coloridas do prédio inteiro agora usam a largura real de cada apartamento (campo `colunas` em `lib/espelho-modelos.mjs`).
+- Convenção (a mesma de tudo): na imagem, FRENTE embaixo (finais 1 2 3 4 da esquerda para a direita) e FUNDOS em cima (8 7 6 5).
+  Se a frente real for o outro lado, basta trocar os números dos polígonos em `lib/espelho-plantas-andar.mjs`.

@@ -316,3 +316,30 @@
   .esp-andar-un { padding: 7px 5px; }
   .esp-andar-un-st .esp-bolinha { display: none; }
 }
+
+/* R96 - Planta real do pavimento no painel do andar */
+.esp-andar-real { margin: 0 0 8px; display: grid; gap: 4px; padding: 10px; border-radius: 16px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--esp-borda); }
+.esp-andar-real-img { position: relative; width: 100%; }
+.esp-andar-real-img img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; }
+.esp-andar-real-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.esp-andar-real-un { cursor: pointer; outline: none; }
+.esp-andar-real-un polygon { fill: var(--esp-blo); fill-opacity: 0.4; stroke: rgba(255, 255, 255, 0.85); stroke-width: 3; vector-effect: non-scaling-stroke; transition: fill-opacity 120ms; }
+.esp-andar-real-un.esp-st-disponivel polygon { fill: var(--esp-disp); }
+.esp-andar-real-un.esp-st-reservado polygon { fill: var(--esp-res); }
+.esp-andar-real-un.esp-st-vendido polygon { fill: var(--esp-ven); }
+.esp-andar-real-un:hover polygon, .esp-andar-real-un:focus-visible polygon { fill-opacity: 0.68; stroke: #fff; stroke-width: 3; }
+.esp-andar-real-un.is-apagada polygon { fill: #9aa1aa; fill-opacity: 0.15; }
+.esp-andar-real-un text { fill: #fff; font: 700 46px Poppins, system-ui, sans-serif; paint-order: stroke; stroke: rgba(20, 10, 14, 0.85); stroke-width: 12px; stroke-linejoin: round; pointer-events: none; }
+.esp-andar-real figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--esp-texto-2); }
+.esp-andar-planta-lista { padding: 8px; }
+.esp-andar-real-fundo { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(10, 4, 6, 0.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.esp-andar-real.is-grande { width: min(1400px, 100%); max-height: 100%; overflow: auto; background: var(--esp-vinho); }
+@media (max-width: 900px) {
+  .esp-andar-real-fundo { padding: 8px; }
+  .esp-andar-real.is-grande { overflow-x: auto; }
+  .esp-andar-real.is-grande .esp-andar-real-img { min-width: 760px; }
+}
+.esp-app.esp-modal-planta { position: fixed; inset: 0; z-index: 1000; padding: 0; border-radius: 0; min-height: 0; overflow: visible; background: transparent; }
+.esp-app.esp-modal-planta::before, .esp-app.esp-modal-planta::after { display: none; }
+.esp-app.esp-modal-planta[hidden] { display: none; }
+.esp-andar-real.is-grande .esp-andar-lado { position: sticky; left: 0; }
