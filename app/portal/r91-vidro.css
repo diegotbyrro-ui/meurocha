@@ -1,0 +1,167 @@
+/* R91 - Tema "vidro" do portal com a identidade da Rocha (vinho, vermelho do logo e branco).
+   Pedido do cliente: visual de painel de vidro fosco sobre foto, como no vídeo de referência.
+   Esta é a parte feita à mão (fundo, menu, topo, cabeçalho, cartões, botões, campos).
+   As cores de cada tela vêm de app/portal/r91-vidro-auto.css, gerado por scripts/gerar-tema-vidro.py.
+   Tudo em @media screen: impressão continua clara. Carregar DEPOIS dos outros CSS do portal. */
+@media screen {
+  html .rocha-portal {
+    --r-bg: transparent;
+    --r-surface: rgba(255, 255, 255, 0.07);
+    --r-surface-2: rgba(255, 255, 255, 0.045);
+    --r-ink: #f5f2f2;
+    --r-ink-2: rgba(245, 242, 242, 0.86);
+    --r-ink-3: rgba(245, 242, 242, 0.68);
+    --r-line: rgba(255, 255, 255, 0.14);
+    --r-line-strong: rgba(255, 255, 255, 0.26);
+    --r-brand: #d22630;
+    --r-brand-hover: #b81f28;
+    --r-brand-soft: rgba(210, 38, 48, 0.18);
+    --r-ok: #5fd69a;
+    --r-ok-soft: rgba(52, 194, 122, 0.16);
+    --r-warn: #f6c36a;
+    --r-warn-soft: rgba(242, 179, 61, 0.16);
+    --r-err: #ff8a8f;
+    --r-err-soft: rgba(224, 49, 59, 0.18);
+    --r-focus: 0 0 0 2px #1c0a0e, 0 0 0 4px #ffffff;
+    --rp-red: #d22630; --rp-ink: #f5f2f2; --rp-line: rgba(255, 255, 255, 0.14);
+    --a-inicio: #e0464f; --a-inicio-soft: rgba(210, 38, 48, 0.22);
+    --a-central: #e0464f; --a-central-soft: rgba(210, 38, 48, 0.22);
+    --a-simulador: #4a8fe7; --a-simulador-soft: rgba(31, 95, 174, 0.28);
+    --a-tarefas: #2fae6e; --a-tarefas-soft: rgba(27, 122, 74, 0.28);
+    --a-atualizar: #e08a2c; --a-atualizar-soft: rgba(180, 83, 9, 0.28);
+    --a-biblioteca: #9a74ef; --a-biblioteca-soft: rgba(107, 63, 184, 0.3);
+    --a-cadastro: #7f97ae; --a-cadastro-soft: rgba(63, 84, 104, 0.4);
+    --a-ajuda: #1fa8a1; --a-ajuda-soft: rgba(14, 124, 120, 0.3);
+    --vidro-blur: blur(18px) saturate(140%);
+    --vidro-sombra: 0 10px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color-scheme: dark;
+    position: relative;
+    isolation: isolate;
+    background: #1c0a0e;
+    color: var(--r-ink);
+  }
+  /* Fundo: fachada desfocada + véu vinho. Fica fixo enquanto a página rola. */
+  html .rocha-portal::before {
+    content: '';
+    position: fixed;
+    inset: -60px;
+    z-index: -2;
+    background: url('/experiencia/easy-rota-do-mar/erm-fachada.webp') center 30% / cover no-repeat;
+    filter: blur(30px) saturate(115%);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  html .rocha-portal::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(160deg, rgba(43, 15, 20, 0.82) 0%, rgba(20, 10, 14, 0.9) 55%, rgba(61, 18, 25, 0.86) 100%);
+    pointer-events: none;
+  }
+  html .rocha-portal.r83-shell { background: #1c0a0e; }
+
+  /* Menu lateral de vidro */
+  html .rocha-portal.r83-shell .r83-sidebar {
+    background: rgba(20, 8, 12, 0.5);
+    border-right: 1px solid var(--r-line);
+    backdrop-filter: var(--vidro-blur);
+    -webkit-backdrop-filter: var(--vidro-blur);
+    color: var(--r-ink);
+  }
+  html .rocha-portal.r83-shell .r83-brand { border-bottom-color: var(--r-line); }
+  html .rocha-portal.r83-shell .r83-nav a { color: var(--r-ink); border-radius: 12px; }
+  html .rocha-portal.r83-shell .r83-nav a small { color: var(--r-ink-3); }
+  html .rocha-portal.r83-shell .r83-nav a:hover { background: rgba(255, 255, 255, 0.08); }
+  html .rocha-portal.r83-shell .r83-nav a[aria-current='page'] { background: rgba(210, 38, 48, 0.22); box-shadow: inset 3px 0 0 #d22630; }
+  html .rocha-portal.r83-shell .r83-nav-group { color: var(--r-ink-3); }
+  html .rocha-portal.r83-shell .r85-quem { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--r-line); border-radius: 14px; }
+  html .rocha-portal.r83-shell .r85-quem strong { color: var(--r-ink); }
+  html .rocha-portal.r83-shell .r85-quem small { color: var(--r-ink-3); }
+  html .rocha-portal.r83-shell .r83-sair button { color: var(--r-ink-2); background: transparent; border-color: var(--r-line); }
+
+  /* Barra do topo: pílula de vidro */
+  html .rocha-portal.r83-shell .r83-topbar {
+    background: rgba(20, 8, 12, 0.38);
+    border-bottom: 1px solid var(--r-line);
+    backdrop-filter: var(--vidro-blur);
+    -webkit-backdrop-filter: var(--vidro-blur);
+    color: var(--r-ink);
+  }
+  html .rocha-portal.r83-shell .r83-topbar-title { color: var(--r-ink-2); }
+  html .rocha-portal.r83-shell .r83-topbar-actions a,
+  html .rocha-portal.r83-shell .r83-topbar-actions button { background: rgba(255, 255, 255, 0.07); color: var(--r-ink); border: 1px solid var(--r-line); border-radius: 999px; }
+  html .rocha-portal.r83-shell .r83-topbar-actions a:hover,
+  html .rocha-portal.r83-shell .r83-topbar-actions button:hover { background: rgba(255, 255, 255, 0.16); }
+  html .rocha-portal.r83-shell .r83-mobile-menu summary { background: rgba(255, 255, 255, 0.07); color: var(--r-ink); border-color: var(--r-line); }
+  html .rocha-portal.r83-shell .r83-mobile-menu nav { background: rgba(28, 10, 14, 0.96); border-color: var(--r-line); }
+  html .rocha-portal.r83-shell .rocha-portal-foot { background: transparent; color: var(--r-ink-3); border-top-color: var(--r-line); }
+
+  /* Cabeçalho de página: vidro com a diagonal vermelha do "R" */
+  html .rocha-portal .r84-cabecalho {
+    background: rgba(61, 18, 25, 0.55);
+    border: 1px solid var(--r-line);
+    backdrop-filter: var(--vidro-blur);
+    -webkit-backdrop-filter: var(--vidro-blur);
+    box-shadow: var(--vidro-sombra);
+    border-radius: 22px;
+  }
+  html .rocha-portal .r84-cabecalho .r84-icone-bloco { background: rgba(255, 255, 255, 0.92); color: #a51c2c; }
+
+  /* Botão principal dentro do cabeçalho: branco com texto vinho, como no tema claro */
+  html .rocha-portal .r84-cabecalho .r84-btn { background: #fff; color: #3d1219; border-color: #fff; }
+  html .rocha-portal .r84-cabecalho .r84-btn:hover { background: #f6e8e9; border-color: #f6e8e9; }
+  html .rocha-portal .r84-cabecalho .r84-btn-sec { background: rgba(255, 255, 255, 0.06); color: #fff; border-color: rgba(255, 255, 255, 0.4); }
+
+  /* Cartões e superfícies: vidro */
+  html .rocha-portal .r84-cartao,
+  html .rocha-portal .r81-card,
+  html .rocha-portal .rocha-portal-card {
+    background: var(--r-surface);
+    border: 1px solid var(--r-line);
+    backdrop-filter: var(--vidro-blur);
+    -webkit-backdrop-filter: var(--vidro-blur);
+    box-shadow: var(--vidro-sombra);
+    border-radius: 18px;
+  }
+  html .rocha-portal a.r84-cartao:hover,
+  html .rocha-portal .r84-cartao-clicavel:hover { background: rgba(255, 255, 255, 0.11); border-color: var(--a, rgba(255, 255, 255, 0.3)); }
+
+  html .rocha-portal .r84-icone-bloco:not(.r84-icone-bloco-cheio) { filter: brightness(1.25); }
+
+  /* Botões */
+  html .rocha-portal .r84-btn { background: #d22630; border-color: #d22630; color: #fff; border-radius: 12px; }
+  html .rocha-portal .r84-btn:hover { background: #b81f28; border-color: #b81f28; }
+  html .rocha-portal .r84-btn-sec { background: rgba(255, 255, 255, 0.07); color: var(--r-ink); border: 1px solid var(--r-line); border-radius: 12px; }
+  html .rocha-portal .r84-btn-sec:hover { background: rgba(255, 255, 255, 0.16); }
+  html .rocha-portal .r84-btn.is-feito { background: #1b7a4a; border-color: #1b7a4a; }
+  html .rocha-portal .r84-toast { background: rgba(20, 8, 12, 0.88); color: #fff; border: 1px solid var(--r-line); backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur); }
+
+  /* Campos de formulário */
+  html .rocha-portal input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+  html .rocha-portal select,
+  html .rocha-portal textarea {
+    background-color: rgba(0, 0, 0, 0.28);
+    color: var(--r-ink);
+    border-color: var(--r-line-strong);
+  }
+  html .rocha-portal input::placeholder,
+  html .rocha-portal textarea::placeholder { color: rgba(245, 242, 242, 0.5); }
+  html .rocha-portal select option { color: #1c1c1e; background: #fff; }
+  html .rocha-portal input[type='checkbox'],
+  html .rocha-portal input[type='radio'],
+  html .rocha-portal input[type='range'] { accent-color: #d22630; }
+
+  /* Tabelas */
+  html .rocha-portal table th { color: var(--r-ink-2); }
+  html .rocha-portal table td { border-color: var(--r-line); }
+
+  /* Selos */
+  html .rocha-portal .r84-selo-ok { background: var(--r-ok-soft); color: var(--r-ok); }
+  html .rocha-portal .r84-selo-falta { background: var(--r-warn-soft); color: var(--r-warn); }
+
+  /* O espelho já tem fundo próprio: no portal ele fica sem a moldura, para não ficar vidro sobre vidro. */
+  html .rocha-portal .esp-app { background: transparent; padding: 0; overflow: visible; }
+  html .rocha-portal .esp-app::before,
+  html .rocha-portal .esp-app::after { display: none; }
+}

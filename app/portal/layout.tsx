@@ -15,6 +15,9 @@ import './r83-shell.css';
 import './ui/ui.css';
 import './r84-shell.css';
 import './r85-acesso.css';
+// R91: tema vidro com as cores da Rocha (sempre por último). Cores das telas: scripts/gerar-tema-vidro.py
+import './r91-vidro-auto.css';
+import './r91-vidro.css';
 
 const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap' });
 

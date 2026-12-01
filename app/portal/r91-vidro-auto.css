@@ -1,0 +1,147 @@
+/* GERADO por scripts/gerar-tema-vidro.py - não edite à mão; rode o script de novo. */
+@media screen {
+html .rocha-portal{background:rgba(255,255,255,.07)}
+html .rocha-portal-top{background:rgba(255,255,255,.07)}
+html .rocha-portal-brand{color:#f094a1 !important}
+html .rocha-portal-top button{background:rgba(255,26,26,.18);border:1px solid rgba(255,255,255,.16);color:#f094a1}
+html .rocha-portal-hero a{background:rgba(255,255,255,.07);color:#eb99a4}
+html .rocha-portal-card{background:rgba(255,255,255,.07)}
+html .rocha-portal-card>span{color:#dea6b0}
+html .rocha-portal-card strong{color:#f094a1}
+html .rocha-portal-notice{border:1px solid rgba(255,255,255,.16);background:rgba(255,173,26,.18);color:#e1c7a2}
+html .rocha-portal-content>span{color:#e1a3ab}
+html .rocha-portal-indisponivel{border:1px solid rgba(255,255,255,.16);background:rgba(255,166,26,.18);color:#e5ca9f}
+html .rocha-portal .r79-toolbar{background:rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r79-toolbar strong{color:rgba(245,242,242,.78)}
+html .rocha-portal .r79-toolbar strong span{color:#f193a1}
+html .rocha-portal .r79-toolbar button{background:rgba(255,26,46,.18);color:#f193a1;border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r79-mobile-menu summary{border:1px solid rgba(255,255,255,.16);color:#f193a1}
+html .rocha-portal .r79-mobile-menu nav{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r79-mobile-menu nav a{color:#a8bedc}
+html .rocha-portal .r79-library-head span{color:#f192a1}
+html .rocha-portal .r79-library-head>strong{color:#ed97a4;background:rgba(255,26,69,.18)}
+html .rocha-portal .r79-library-warning{border:1px solid rgba(255,255,255,.16);background:rgba(255,174,26,.18);color:#e8c99c}
+html .rocha-portal .r79-library-groups,html .rocha-portal .r79-library-folder{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r79-library-groups>label{color:rgba(245,242,242,.78)}
+html .rocha-portal .r79-library-groups>input{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r79-library-groups nav button{background:rgba(255,255,255,.07)}
+html .rocha-portal .r79-library-groups nav button:hover{background:rgba(196,85,112,.18)}
+html .rocha-portal .r79-library-groups nav button.r79-cat-active{background:rgba(255,26,56,.18);border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r79-library-groups nav button span{color:#adbfd6}
+html .rocha-portal .r79-folder-title{border-bottom:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r79-folder-title small{color:#f192a1}
+html .rocha-portal .r79-library-feedback{background:rgba(72,208,103,.18);color:#a2e1bf}
+html .rocha-portal .r79-file-item{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r79-file-actions button{border:1px solid rgba(255,255,255,.16);background:rgba(86,158,194,.18);color:#b0c3d3}
+html .rocha-portal .r79-file-actions button.r79-delete{color:#e99ba6;background:rgba(255,26,54,.18);border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r79-toolbar{background:rgba(255,255,255,.07)}
+html .rocha-portal .r79-library-head>strong{background:rgba(207,73,113,.18);color:#ed97a7}
+html .rocha-portal .r79-library-groups,html .rocha-portal .r79-library-folder{border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r79-library-groups nav button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07)}
+html .rocha-portal .r79-library-groups nav button:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r79-library-groups nav button.r79-cat-active{background:rgba(255,255,255,.07)}
+html .rocha-portal .r79-library-groups nav button .r80-folder-caption>span{color:#adbfd7}
+html .rocha-portal .r79-library-warning{background:rgba(255,163,26,.18);border-color:rgba(255,255,255,.16);color:#e9c89a}
+html .rocha-portal .r79-file-item{background:rgba(255,255,255,.07)}
+html .rocha-portal .r79-file-item:hover{border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r79-library-feedback{background:rgba(82,199,140,.18);color:#a2e1bf}
+html .rocha-portal .r81-dashboard,html .rocha-portal .r81-tasks-page{color:#a7bddc}
+html .rocha-portal .r81-eyebrow{color:#eb98a8}
+html .rocha-portal .r81-local-alert{background:rgba(255,149,26,.18);border:1px solid rgba(255,255,255,.16);color:#e2c4a1}
+html .rocha-portal .r81-kpi{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-kpi-icon{background:rgba(218,62,105,.18);color:#e99aad}
+html .rocha-portal .r81-kpi strong{color:#a5bedf}
+html .rocha-portal .r81-panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-panel-heading>div{color:#eb99aa}
+html .rocha-portal .r81-panel-heading h2{color:#a7bddc}
+html .rocha-portal .r81-panel-heading>a,html .rocha-portal .r81-panel-heading>span{color:#e69dad}
+html .rocha-portal .r81-empty-state{color:#dda7b2;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.16)}
+html .rocha-portal .r81-empty-state strong{color:#adbcd7}
+html .rocha-portal .r81-empty-state a{color:#eb99aa}
+html .rocha-portal .r81-task-line{border-bottom:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-task-line>span.is-late{color:#ea9aa0}
+html .rocha-portal .r81-task-check{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-task-check.andamento{background:rgba(255,172,26,.18);border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r81-task-check.revisao{background:rgba(108,60,221,.18);border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r81-activity-line{border-bottom:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-section-heading>a{color:#e79caf}
+html .rocha-portal .r81-project-search{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-project-search input{color:#a8c1dc}
+html .rocha-portal .r81-project{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-project:hover{border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r81-project-body small{color:#e2a1af}
+html .rocha-portal .r81-project-body>div{border-top:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-project-body a{color:#e99aad}
+html .rocha-portal .r81-empty-project{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-month-nav button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#e69eae}
+html .rocha-portal .r81-cal-day{color:#afbfd5}
+html .rocha-portal .r81-cal-day.is-today i{background:rgba(255,255,255,.07)}
+html .rocha-portal .r81-shortcut-items>a{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-shortcut-items>a:hover{background:rgba(255,255,255,.07)}
+html .rocha-portal .r81-shortcut-items>a>span{background:rgba(214,67,107,.18);color:#e79db0}
+html .rocha-portal .r81-shortcut-items strong{color:#a8bfdc}
+html .rocha-portal .r81-shortcut-items>a>svg{color:#e69eaf}
+html .rocha-portal .r81-access-note{background:rgba(255,255,255,.07);color:#d9abb3}
+html .rocha-portal .r81-task-summary>div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-task-filters input,html .rocha-portal .r81-task-filters select{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#adbed7}
+html .rocha-portal .r81-view-switch{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07)}
+html .rocha-portal .r81-message{background:rgba(79,201,110,.18);color:#9ee6bd}
+html .rocha-portal .r81-board-column{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-board-column b{background:rgba(255,255,255,.07)}
+html .rocha-portal .r81-task-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-task-card-top button,html .rocha-portal .r81-delete{color:#e49fb0}
+html .rocha-portal .r81-priority{background:rgba(76,147,205,.18)}
+html .rocha-portal .r81-priority.is-alta{background:rgba(255,52,26,.18);color:#e7a19d}
+html .rocha-portal .r81-priority.is-media{background:rgba(255,155,26,.18)}
+html .rocha-portal .r81-task-meta .is-overdue{color:#e79f9c}
+html .rocha-portal .r81-task-card-foot{border-top:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-task-card-foot select{color:#afbed5;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07)}
+html .rocha-portal .r81-empty-column{border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.07)}
+html .rocha-portal .r81-empty-list{background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.16)}
+html .rocha-portal .r81-starter{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-starter button{background:rgba(255,26,71,.18);border:1px solid rgba(255,255,255,.16);color:#e59fad}
+html .rocha-portal .r81-task-modal{background:rgba(255,255,255,.07)}
+html .rocha-portal .r81-task-form label{color:rgba(245,242,242,.78)}
+html .rocha-portal .r81-task-form input,html .rocha-portal .r81-task-form textarea,html .rocha-portal .r81-task-form select{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#a9bdda}
+html .rocha-portal .r81-task-form footer{border-top:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-task-form footer button:not(.r81-primary-btn){border:1px solid rgba(255,255,255,.16);color:rgba(245,242,242,.78);background:rgba(255,255,255,.07)}
+html .rocha-portal .r81-local-alert,html .rocha-portal .rocha-portal-notice{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-task-check.andamento{border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r81-cal-day.is-today i{background:rgba(255,255,255,.07)}
+html .rocha-portal .rocha-portal-hero a{background:rgba(255,255,255,.07)}
+html .rocha-portal .r79-library-warning{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r81-priority.is-media{border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r77-marker{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r77-alert{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .rocha-simulador-r6 .r6-nav-item.is-active .r6-nav-number{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16)}
+html .rocha-portal .rocha-simulador-r6 .r6-nav-foot span{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .rocha-simulador-r6 .r6-offline{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .rocha-simulador-r6 .r6-note,html .rocha-portal .rocha-simulador-r6 [role=note].r6-note{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r84b-selo-rascunho{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r84b-dropzone:hover,html .rocha-portal .r84b-dropzone.is-arrastando{background:rgba(116,40,241,.18)}
+html .rocha-portal .r84b-selo.is-alta{background:rgba(255,38,26,.18);color:#f7948d}
+html .rocha-portal .r84b-selo.is-media{background:rgba(255,181,26,.18);color:#ffd085}
+html .rocha-portal .r84b-selo.is-baixa{background:rgba(73,208,131,.18);color:#92f2bd}
+html .rocha-portal .r84b-cadastro .r77-error{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r84b-cadastro .r77-message{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r84b-cadastro .r77-alert{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r84-cabecalho .r84-icone-bloco{background:rgba(255,255,255,.07)}
+html .rocha-portal .r84-cabecalho .r84-btn{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r84-cabecalho .r84-btn:hover{background:rgba(213,67,78,.18)}
+html .rocha-portal .r84-cabecalho .r84-btn-sec{border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r84-cabecalho .r84-btn-sec:hover{background:rgba(255,255,255,.04)}
+html .rocha-portal.r83-shell .r83-brand{border-bottom:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r84i-inicio .r81-local-alert{border-color:rgba(255,255,255,.16)}
+html .rocha-portal .r84i-inicio .r81-cal-day.is-today i{background:rgba(255,255,255,.07)}
+html .rocha-portal.r83-shell .r85-quem{background:rgba(255,255,255,.04)}
+html .rocha-portal .r82-capa-status{background:rgba(255,255,255,.07)}
+html .rocha-portal .r85c-busca input{background:rgba(255,255,255,.07)}
+html .rocha-portal .r85c-item.is-bloqueado{background:rgba(255,255,255,.07)}
+html .rocha-portal .r85c-erro{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r85c-input{background:rgba(255,255,255,.07)}
+html .rocha-portal .r85e-erro{border:1px solid rgba(255,255,255,.16)}
+html .rocha-portal .r85e-input{background:rgba(255,255,255,.07)}
+html .rocha-portal .r82s-step.is-atual .r82s-step-icone{background:rgba(255,255,255,.07)}
+html .rocha-portal .r82s-step.is-bloqueado .r82s-step-icone{background:rgba(255,255,255,.07)}
+html .rocha-portal .r82s-seg.is-falta{background:rgba(255,255,255,.07) !important}
+}
