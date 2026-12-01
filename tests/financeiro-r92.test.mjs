@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { criarFakeSupabase } from './helpers/fake-supabase.mjs';
 import {
-  somarMeses, dataValida, gerarParcelas, validarContrato, documentoValido, fatorCorrecao, avaliarParcela,
+  somarMeses, dataValida, gerarParcelas, normalizarEncargos, validarEncargos, validarContrato, documentoValido, fatorCorrecao, avaliarParcela,
   resumoContrato, painelRecebiveis, validarPagamento, csvParcelas, numeroContrato, hojeLocal,
 } from '../lib/financeiro.mjs';
 import {
@@ -78,8 +78,16 @@ test('R92 correção: INCC acumulado do mês-base até o vencimento', () => {
   assert.equal(fin.valorAtualizado, 1000, 'financiamento bancário não corrige');
 });
 
-test('R92 atraso: multa de 2% e juros de 1% ao mês pro rata', () => {
-  const a = avaliarParcela({ status: 'aberta', valor: 1000, vencimento: '2027-03-01', tipo: 'mensal' }, { indice: 'nenhum' }, [], '2027-03-31');
+test('R92/R93 atraso: multa e juros cadastrados pelo diretor, com carência', () => {
+  const p = { status: 'aberta', valor: 1000, vencimento: '2027-03-01', tipo: 'mensal' };
+  const sem = avaliarParcela(p, { indice: 'nenhum' }, [], '2027-03-31');
+  assert.equal(sem.situacao, 'atrasada');
+  assert.equal(sem.total, 1000, 'sem encargos cadastrados não cobra multa nem juros');
+  const enc = normalizarEncargos({ multa_pct: 2, juros_mes_pct: 1, carencia_dias: 0 });
+  assert.equal(validarEncargos({ multa_pct: '2,5', juros_mes_pct: 1, carencia_dias: 3 }).encargos.multa_pct, 2.5);
+  assert.equal(validarEncargos({ multa_pct: 30, juros_mes_pct: 1 }).ok, false);
+  assert.equal(avaliarParcela(p, { indice: 'nenhum' }, [], '2027-03-04', { ...enc, carencia_dias: 5 }).multa, 0, 'dentro da carência');
+  const a = avaliarParcela(p, { indice: 'nenhum' }, [], '2027-03-31', enc);
   assert.equal(a.situacao, 'atrasada');
   assert.equal(a.diasAtraso, 30);
   assert.equal(a.multa, 20);
@@ -229,5 +237,6 @@ test('R92 menu: Financeiro só no menu da equipe', () => {
   const equipe = layout.indexOf('{equipe ? <>');
   const link = layout.indexOf('href="/portal/financeiro"');
   assert.ok(equipe > 0 && link > equipe, 'link dentro do bloco da equipe');
-  assert.match(read('app/portal/espelho/page.tsx'), /financeiroUrl=\{equipe \? '\/portal\/financeiro\/novo' : undefined\}/);
+  assert.match(read('app/portal/espelho/page.tsx'), /financeiroUrl=\{equipe && pode\(perfil, 'financeiro_editar'\) \? '\/portal\/financeiro\/novo' : undefined\}/);
+  assert.match(layout, /ve\('financeiro_ver'\) \? <Link href="\/portal\/financeiro"/);
 });

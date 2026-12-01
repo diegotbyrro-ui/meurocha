@@ -1,6 +1,8 @@
 import { protegerApi, respostaJson } from '@/lib/portal-guard';
 import { supabaseAdmin, supabaseConfigurado } from '@/lib/portal-supabase';
 import { adicionarPessoa, listarEquipe } from '@/lib/portal-equipe-repo.mjs';
+import { ehAdmin } from '@/lib/portal-permissoes.mjs';
+import { perfilDe } from '@/lib/portal-permissoes-server';
 
 // Os repositórios (.mjs) devolvem { ok, erro, status } ou { ok, ...dados }.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -36,6 +38,8 @@ export async function POST(request: Request) {
   if (!supabaseConfigurado()) return respostaJson({ erro: 'O banco de dados do portal ainda não está conectado.' }, 503);
   const corpo = await lerCorpo(request);
   if (!corpo) return respostaJson({ erro: 'Os dados enviados são grandes demais.' }, 413);
+  // R93: só diretoria/desenvolvedor criam login de diretoria ou desenvolvedor.
+  if (ehAdmin(corpo.setor) && !(await perfilDe(s))?.admin) return respostaJson({ erro: 'Só a diretoria e o desenvolvedor criam logins de diretoria ou desenvolvedor.' }, 403);
   const r: ResultadoRepo = await adicionarPessoa(supabaseAdmin(), {
     nome: corpo.nome, email: corpo.email, setor: corpo.setor, senha: corpo.senha,
   });

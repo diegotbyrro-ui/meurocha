@@ -13,7 +13,7 @@ const NOMES = { INCC: 'INCC (construção)', IPCA: 'IPCA (inflação)', IGPM: 'I
 
 // R92 - Índices mensais para corrigir as parcelas. A equipe lança o percentual de cada mês
 // (fonte: FGV para INCC e IGP-M; IBGE para IPCA). Correção vale do mês seguinte ao mês-base do contrato.
-export default function IndicesClient() {
+export default function IndicesClient({ podeEditar = true }: { podeEditar?: boolean }) {
   const [indices, setIndices] = useState<Indice[] | null>(null);
   const [erro, setErro] = useState('');
   const [aba, setAba] = useState<Indice['indice']>('INCC');
@@ -54,11 +54,11 @@ export default function IndicesClient() {
         <div className="fin-chips" role="group" aria-label="Índice">
           {(Object.keys(NOMES) as Indice['indice'][]).map((k) => <button key={k} type="button" aria-pressed={aba === k} onClick={() => setAba(k)}>{NOMES[k]}</button>)}
         </div>
-        <form className="fin-receber" onSubmit={(e) => salvar(e)}>
+        {podeEditar ? <form className="fin-receber" onSubmit={(e) => salvar(e)}>
           <label className="fin-campo"><span>Mês</span><input type="month" value={mes} onChange={(e) => setMes(e.target.value)} /></label>
           <label className="fin-campo"><span>Percentual do mês (%)</span><input inputMode="decimal" placeholder="Ex.: 0,45" value={pct} onChange={(e) => setPct(e.target.value)} /></label>
           <button type="submit" className="r84-btn" disabled={!pct.trim()}><Icone nome="check" tamanho={18} /> Salvar</button>
-        </form>
+        </form> : <p className="fin-dica">Você pode consultar os índices. Para lançar, peça a permissão &quot;Mexer no financeiro&quot; à diretoria.</p>}
         {aviso ? <p className="fin-dica" role="status">{aviso}</p> : null}
         <p className="fin-dica">Se lançar um mês que já existe, o valor é trocado. Para apagar, use a lixeira na tabela.</p>
       </section>
@@ -70,7 +70,7 @@ export default function IndicesClient() {
             <tbody>{lista.map((i) => <tr key={i.mes}>
               <td>{mesAno(i.mes)}</td>
               <td className="fin-num">{i.percentual.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}%</td>
-              <td><button type="button" className="fin-icone-btn" aria-label={`Apagar ${mesAno(i.mes)}`} onClick={(e) => { if (window.confirm(`Apagar ${aba} de ${mesAno(i.mes)}?`)) salvar(e, null, i.mes.slice(0, 7)); }}><Icone nome="lixeira" tamanho={16} /></button></td>
+              <td>{podeEditar ? <button type="button" className="fin-icone-btn" aria-label={`Apagar ${mesAno(i.mes)}`} onClick={(e) => { if (window.confirm(`Apagar ${aba} de ${mesAno(i.mes)}?`)) salvar(e, null, i.mes.slice(0, 7)); }}><Icone nome="lixeira" tamanho={16} /></button> : null}</td>
             </tr>)}</tbody>
           </table></div>}
       </section>

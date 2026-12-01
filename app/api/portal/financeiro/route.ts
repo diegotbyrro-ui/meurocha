@@ -14,5 +14,5 @@ export async function GET(request: Request) {
   const emp = new URL(request.url).searchParams.get('emp') ?? '';
   const r: ResultadoRepo = await painelFinanceiro(supabaseAdmin(), emp || null);
   if (!r.ok) return respostaJson({ erro: r.erro }, r.status);
-  return respostaJson({ hoje: r.hoje, painel: r.painel, contratos: r.contratos, indicesDesatualizados: r.indicesDesatualizados });
+  return respostaJson({ hoje: r.hoje, painel: r.painel, contratos: r.contratos, indicesDesatualizados: r.indicesDesatualizados, encargos: r.encargos });
 }

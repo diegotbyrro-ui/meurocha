@@ -1,6 +1,6 @@
 # R92 — Financeiro de vendas (estilo Sienge, ligado ao espelho)
 
-Só a equipe Rocha vê (`/portal/financeiro` está em `ROTAS_SO_EQUIPE`). Corretor e site não acessam.
+Só quem tem a permissão "Ver o financeiro" (e "Mexer no financeiro" para alterar) — ver `docs/R93_CONFIGURACOES.md`. Corretor e site não acessam.
 
 ## Ligar no Supabase (uma vez)
 Supabase > SQL Editor > cole `database/financeiro.sql` > Run. (Depois de `portal-supabase.sql` e `espelho-vendas.sql`.)
@@ -16,7 +16,7 @@ Supabase > SQL Editor > cole `database/financeiro.sql` > Run. (Depois de `portal
 ## Regras (em `lib/financeiro.mjs`, testadas em `tests/financeiro-r92.test.mjs`)
 - **Plano em séries:** tipo (ato, mensal, intermediária, chaves, financiamento, outra), quantidade, valor de cada, 1º vencimento e intervalo em meses. Até 600 parcelas.
 - **Correção:** valor × índice acumulado do mês seguinte ao mês-base (mês da venda) até o mês do vencimento — ou até hoje, ou até o último índice lançado. Financiamento bancário não corrige.
-- **Atraso:** multa de 2% + juros de 1% ao mês pro rata dia (constantes `MULTA_ATRASO_PCT` e `JUROS_MES_PCT`; ajuste se o contrato da Rocha for diferente).
+- **Atraso:** multa, juros ao mês (pro rata dia) e carência **cadastrados pela diretoria** em Configurações > Multa e juros (R93). Sem cadastro, nada é cobrado a mais.
 - **Inadimplência:** valor em atraso ÷ tudo o que já venceu (pago ou não).
 - **Quitação:** quando não sobra parcela em aberto, o contrato vira "quitado" sozinho (e volta a "ativo" se um pagamento for estornado).
 - **Distrato:** cancela as parcelas em aberto, mantém os recebimentos e devolve a unidade para "disponível" no espelho.

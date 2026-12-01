@@ -1,0 +1,108 @@
+/* R93 - Configurações e contas. Só tokens do tema (funciona no claro e no vidro). Prefixo cfg-. */
+.rocha-portal .cfg { display: grid; gap: 18px; color: var(--r-ink); }
+.rocha-portal .cfg h2, .rocha-portal .cfg h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; color: var(--r-ink); }
+.rocha-portal .cfg h2 { font-size: 18px; }
+.rocha-portal .cfg h3 { font-size: 16px; }
+.rocha-portal .cfg small { color: var(--r-ink-3); }
+.rocha-portal .cfg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rocha-portal .cfg-dica { color: var(--r-ink-3); font-size: 13.5px; margin: 0; }
+.rocha-portal .cfg-erro { color: var(--r-err); font-weight: 500; margin: 0; }
+.rocha-portal .cfg-alerta { display: flex; gap: 8px; align-items: flex-start; padding: 10px 14px; border-radius: 12px; background: var(--r-warn-soft); border: 1px solid var(--r-line); margin: 0; }
+.rocha-portal .cfg-alerta svg { color: var(--r-warn); flex: none; margin-top: 2px; }
+.rocha-portal .cfg-link, .rocha-portal .cfg-link-btn { color: var(--a); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.rocha-portal .cfg-link-btn { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 14px; justify-self: start; }
+.rocha-portal .cfg-secao { display: grid; gap: 14px; }
+.rocha-portal .cfg-intro p { margin: 0 0 6px; max-width: 900px; }
+.rocha-portal .cfg-intro-curta { margin: 0; color: var(--r-ink-2); }
+.rocha-portal .cfg-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rocha-portal .cfg-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.rocha-portal .cfg-check input { accent-color: var(--r-brand); width: 18px; height: 18px; }
+
+/* Abas */
+.rocha-portal .cfg-abas { display: flex; gap: 6px; flex-wrap: wrap; }
+.rocha-portal .cfg-abas button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--r-line); background: var(--r-surface-2); color: var(--r-ink-2); border-radius: 999px; padding: 9px 16px; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 500; }
+.rocha-portal .cfg-abas button[aria-selected='true'] { background: var(--r-brand); border-color: var(--r-brand); color: #fff; }
+
+/* Matriz de permissões */
+.rocha-portal .cfg-rolagem { overflow-x: auto; border: 1px solid var(--r-line); border-radius: 16px; background: var(--r-surface); }
+.rocha-portal .cfg-matriz { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1100px; font-size: 13.5px; }
+.rocha-portal .cfg-matriz th, .rocha-portal .cfg-matriz td { padding: 10px 8px; border-bottom: 1px solid var(--r-line); text-align: center; vertical-align: middle; }
+.rocha-portal .cfg-matriz thead th { color: var(--r-ink-3); font-weight: 500; }
+.rocha-portal .cfg-matriz .cfg-grupo { color: var(--r-ink-2); font-weight: 600; border-left: 1px solid var(--r-line); }
+.rocha-portal .cfg-matriz .cfg-area { font-size: 12.5px; max-width: 110px; line-height: 1.25; cursor: help; }
+.rocha-portal .cfg-matriz .cfg-fixa { position: sticky; left: 0; z-index: 1; text-align: left; min-width: 190px; background: var(--r-surface); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.rocha-portal .cfg-matriz tbody th strong { display: block; color: var(--r-ink); font-size: 14px; }
+.rocha-portal .cfg-matriz tbody tr:hover td, .rocha-portal .cfg-matriz tbody tr:hover th { background: var(--r-surface-2); }
+.rocha-portal .cfg-matriz .cfg-mudou th, .rocha-portal .cfg-matriz .cfg-mudou td { background: var(--a-soft); }
+.rocha-portal .cfg-inativa { opacity: 0.55; }
+.rocha-portal .cfg-acoes { white-space: nowrap; text-align: right !important; }
+.rocha-portal .cfg-acoes .r84-btn { padding: 6px 12px; min-height: 34px; font-size: 13.5px; margin-right: 8px; }
+.rocha-portal .cfg-selo { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--r-brand-soft); color: var(--r-brand); white-space: nowrap; }
+.rocha-portal .cfg-selo-neutro { background: var(--r-surface-2); color: var(--r-ink-3); border: 1px solid var(--r-line); }
+
+/* Chave liga/desliga */
+.rocha-portal .cfg-chave { position: relative; display: inline-block; width: 40px; height: 22px; border-radius: 99px; border: 1px solid var(--r-line-strong); background: var(--r-surface-2); cursor: pointer; padding: 0; transition: background 150ms, border-color 150ms; vertical-align: middle; }
+.rocha-portal .cfg-chave > span { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--r-ink-3); transition: transform 150ms, background 150ms; }
+.rocha-portal .cfg-chave.is-on { background: var(--r-ok); border-color: var(--r-ok); }
+.rocha-portal .cfg-chave.is-on > span { transform: translateX(18px); background: #fff; }
+.rocha-portal .cfg-chave.is-ajustada { box-shadow: 0 0 0 2px var(--r-warn); }
+.rocha-portal .cfg-chave:disabled { cursor: default; opacity: 0.6; }
+.rocha-portal .cfg-legenda { display: flex; gap: 18px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--r-ink-3); }
+.rocha-portal .cfg-legenda li { display: inline-flex; align-items: center; gap: 8px; }
+.rocha-portal .cfg-legenda .cfg-chave { cursor: default; transform: scale(0.85); }
+
+/* Cartões, formulários */
+.rocha-portal .cfg-cartao { padding: 18px; display: grid; gap: 12px; align-content: start; }
+.rocha-portal .cfg-duas { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
+.rocha-portal .cfg-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.rocha-portal .cfg-grade-bloco { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.rocha-portal .cfg-campo { display: grid; gap: 5px; font-size: 14px; }
+.rocha-portal .cfg-campo > span { color: var(--r-ink-2); font-weight: 500; font-size: 13.5px; }
+.rocha-portal .cfg input:not([type='checkbox']):not([type='radio']), .rocha-portal .cfg select { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--r-line-strong); border-radius: 10px; background: var(--r-surface); color: var(--r-ink); font: inherit; font-size: 14.5px; }
+.rocha-portal .cfg input:disabled { opacity: 0.55; }
+.rocha-portal .cfg-dl { margin: 0; display: grid; border: 1px solid var(--r-line); border-radius: 12px; overflow: hidden; }
+.rocha-portal .cfg-dl > div { display: flex; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid var(--r-line); }
+.rocha-portal .cfg-dl > div:last-child { border-bottom: 0; }
+.rocha-portal .cfg-dl dt { color: var(--r-ink-3); }
+.rocha-portal .cfg-dl dd { margin: 0; font-weight: 500; }
+.rocha-portal .cfg-total { background: var(--r-brand-soft); }
+.rocha-portal .cfg-total dt, .rocha-portal .cfg-total dd { color: var(--r-ink); font-weight: 600; }
+
+/* Empreendimentos */
+.rocha-portal .cfg-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.rocha-portal .cfg-mini { margin: 0; padding-left: 18px; font-size: 14px; color: var(--r-ink-2); }
+.rocha-portal .cfg-contagem { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; }
+.rocha-portal .cfg-pill { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--r-line); color: var(--r-ink-2); }
+.rocha-portal .cfg-pill-disponivel { background: var(--r-ok-soft); color: var(--r-ok); }
+.rocha-portal .cfg-pill-reservado { background: var(--r-warn-soft); color: var(--r-warn); }
+.rocha-portal .cfg-pill-vendido { background: var(--r-err-soft); color: var(--r-err); }
+.rocha-portal .cfg-botoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.rocha-portal .cfg-editor { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+.rocha-portal .cfg-editor-campos { display: grid; gap: 14px; }
+.rocha-portal .cfg-previa { position: sticky; top: 80px; }
+.rocha-portal .cfg-total-grande { margin: 0; font-size: 15px; color: var(--r-ink-2); }
+.rocha-portal .cfg-total-grande strong { font-size: 32px; color: var(--r-ink); margin-right: 6px; }
+.rocha-portal .cfg-previa-blocos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rocha-portal .cfg-previa-blocos li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--r-line); font-size: 13.5px; }
+.rocha-portal .cfg-previa-blocos span { color: var(--r-ink-2); }
+.rocha-portal .cfg-largo { width: 100%; justify-content: center; }
+.rocha-portal .cfg-passo { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px; background: var(--a); color: #fff; font-size: 13px; font-weight: 700; }
+.rocha-portal .cfg-icone-btn { border: 1px solid var(--r-line); background: transparent; color: var(--r-ink-2); border-radius: 8px; width: 34px; height: 34px; display: inline-grid; place-items: center; cursor: pointer; }
+.rocha-portal .cfg-icone-btn:hover { color: var(--r-err); border-color: var(--r-err); }
+.rocha-portal .cfg-numeracao { border: 1px solid var(--r-line); border-radius: 12px; padding: 10px 14px; display: flex; gap: 10px 18px; flex-wrap: wrap; align-items: center; margin: 0; }
+.rocha-portal .cfg-numeracao legend { padding: 0 6px; color: var(--r-ink-2); font-weight: 500; font-size: 13.5px; }
+.rocha-portal .cfg-intervalo { display: inline-flex; gap: 8px; align-items: center; }
+.rocha-portal .cfg .cfg-intervalo input { width: 90px; }
+.rocha-portal .cfg-tipologias { display: grid; gap: 8px; overflow-x: auto; }
+.rocha-portal .cfg-tabela { border-collapse: collapse; width: 100%; max-width: 560px; font-size: 14px; }
+.rocha-portal .cfg-tabela th { text-align: left; color: var(--r-ink-3); font-weight: 500; font-size: 12.5px; padding: 6px 8px; }
+.rocha-portal .cfg-tabela td { padding: 4px 8px; }
+.rocha-portal .cfg-tabela td:first-child { font-weight: 600; color: var(--r-ink-2); width: 60px; }
+.rocha-portal .cfg-adicionar { justify-self: start; }
+.rocha-portal .cfg-historico { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rocha-portal .cfg-historico li { padding: 12px 16px; display: grid; gap: 2px; }
+
+@media (max-width: 1000px) {
+  .rocha-portal .cfg-editor { grid-template-columns: 1fr; }
+  .rocha-portal .cfg-previa { position: static; }
+}

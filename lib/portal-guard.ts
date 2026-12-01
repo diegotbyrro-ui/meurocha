@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { NextResponse } from 'next/server';
 import { lerSessao, originAllowed, type SessaoPortal } from '@/lib/portal-rocha-auth';
 import { pessoaAtiva } from '@/lib/portal-corretor-status';
+import { areaDaApi, pode } from '@/lib/portal-permissoes.mjs';
+import { perfilDe } from '@/lib/portal-permissoes-server';
 
 // R85 - "Porteiro" do portal: confere no servidor quem está logado antes de mostrar a página
 // ou responder a uma API. Corretores não abrem as áreas da equipe (ver lib/portal-acesso.mjs).
@@ -36,5 +38,12 @@ export async function protegerApi(request: Request, tipo: 'equipe' | 'qualquer' 
   if (tipo === 'equipe' && sessao.t !== 'equipe') return respostaJson({ erro: 'Esta área é só da equipe Rocha.' }, 403);
   if (request.method !== 'GET' && request.method !== 'HEAD' && !originAllowed(request)) return respostaJson({ erro: 'Origem inválida.' }, 403);
   if (!(await pessoaAtiva(sessao.t, sessao.id))) return respostaJson({ erro: 'Seu acesso foi desativado. Fale com a equipe Rocha.' }, 403);
+  // R93: permissões por pessoa. A área vem do caminho da API (leitura pede "ver", gravação pede "mexer").
+  if (sessao.t === 'equipe') {
+    const area = areaDaApi(new URL(request.url).pathname, request.method);
+    if (area && !pode(await perfilDe(sessao), area)) {
+      return respostaJson({ erro: area === 'admin' ? 'Só a diretoria e o desenvolvedor mexem nas configurações.' : 'Você não tem permissão para esta área. Fale com a diretoria.' }, 403);
+    }
+  }
   return sessao;
 }

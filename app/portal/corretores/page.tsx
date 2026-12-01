@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import CorretoresClient from './CorretoresClient';
 import { exigirEquipe } from '@/lib/portal-guard';
+import { exigirArea } from '@/lib/portal-permissoes-server';
 
 export const metadata: Metadata = {
   title: 'Corretores | Portal Rocha',
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function PortalCorretores() {
-  await exigirEquipe();
+  const sessao = await exigirEquipe();
+  await exigirArea(sessao, 'corretores');
   return <CorretoresClient />;
 }

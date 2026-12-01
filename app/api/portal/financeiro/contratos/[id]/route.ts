@@ -17,14 +17,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const r: ResultadoRepo = await carregarContrato(supabaseAdmin(), id);
   if (!r.ok) return respostaJson({ erro: r.erro }, r.status);
   if (new URL(request.url).searchParams.get('formato') === 'csv') {
-    const csv = csvParcelas(r.contrato, r.parcelas, r.indices, r.hoje);
+    const csv = csvParcelas(r.contrato, r.parcelas, r.indices, r.hoje, r.encargos);
     return new Response(csv, { headers: {
       'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': `attachment; filename="parcelas-${String(r.contrato.numero).replace(/[^A-Za-z0-9-]/g, '')}.csv"`,
       'Cache-Control': 'no-store',
     } });
   }
-  return respostaJson({ hoje: r.hoje, contrato: r.contrato, unidade: r.unidade, parcelas: r.parcelas, resumo: r.resumo, historico: r.historico });
+  return respostaJson({ hoje: r.hoje, contrato: r.contrato, unidade: r.unidade, parcelas: r.parcelas, resumo: r.resumo, historico: r.historico, encargos: r.encargos });
 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {

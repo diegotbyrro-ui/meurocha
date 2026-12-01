@@ -6,16 +6,16 @@ import Icone from '../../ui/Icone';
 import CabecalhoPagina from '../../ui/CabecalhoPagina';
 import { FORMAS_PAGAMENTO, hojeLocal } from '@/lib/financeiro.mjs';
 import {
-  NOME_ACAO, NOME_SITUACAO, NOME_STATUS, chamar, data, documento, reais, telefone, valorParaCampo,
-  type Contrato, type Historico, type Parcela, type ResumoContrato, type Unidade,
+  NOME_ACAO, NOME_SITUACAO, NOME_STATUS, chamar, data, documento, reais, telefone, textoEncargos, valorParaCampo,
+  type Contrato, type Encargos, type Historico, type Parcela, type ResumoContrato, type Unidade,
 } from '../comum';
 import '../financeiro.css';
 
-type Dados = { hoje: string; contrato: Contrato; unidade: (Unidade & { status: string }) | null; parcelas: Parcela[]; resumo: ResumoContrato; historico: Historico[] };
+type Dados = { hoje: string; contrato: Contrato; unidade: (Unidade & { status: string }) | null; parcelas: Parcela[]; resumo: ResumoContrato; historico: Historico[]; encargos?: Encargos };
 type Filtro = 'todas' | 'abertas' | 'atrasadas' | 'pagas';
 
 // R92 - Um contrato: resumo, parcelas com baixa e estorno, cadastro do cliente, distrato e histórico.
-export default function ContratoClient({ id, avisoEspelho }: { id: string; avisoEspelho: boolean }) {
+export default function ContratoClient({ id, avisoEspelho, podeEditar = true }: { id: string; avisoEspelho: boolean; podeEditar?: boolean }) {
   const [dados, setDados] = useState<Dados | null>(null);
   const [erro, setErro] = useState('');
   const [filtro, setFiltro] = useState<Filtro>('abertas');
@@ -42,6 +42,7 @@ export default function ContratoClient({ id, avisoEspelho }: { id: string; aviso
 
   const { contrato: c, resumo: r, unidade: u } = dados;
   const distratado = c.status === 'distratado';
+  const bloqueado = distratado || !podeEditar; // sem permissão de mexer: só consulta
   const pct = r.total > 0 ? Math.round((r.pago / r.total) * 100) : 0;
   const contagem = {
     todas: dados.parcelas.length,
@@ -63,7 +64,7 @@ export default function ContratoClient({ id, avisoEspelho }: { id: string; aviso
       antes={<Link href="/portal/financeiro" className="fin-voltar"><Icone nome="setaEsquerda" tamanho={16} /> Financeiro</Link>}
       descricao={<>{c.cliente_nome} · {u ? `Bloco ${u.bloco}, apto ${u.numero} (${u.tipologia})` : 'unidade'} · venda em {data(c.data_venda)}</>}>
       <a href={`/api/portal/financeiro/contratos/${c.id}?formato=csv`} className="r84-btn-sec"><Icone nome="baixar" tamanho={18} /> Planilha</a>
-      {!distratado ? <button type="button" className="r84-btn-sec" onClick={() => setPainel(painel === 'distrato' ? '' : 'distrato')}><Icone nome="fechar" tamanho={18} /> Distrato</button> : null}
+      {!bloqueado ? <button type="button" className="r84-btn-sec" onClick={() => setPainel(painel === 'distrato' ? '' : 'distrato')}><Icone nome="fechar" tamanho={18} /> Distrato</button> : null}
     </CabecalhoPagina>
 
     {avisoEspelho ? <div className="fin-aviso" role="status"><Icone nome="info" tamanho={20} /><span>O contrato foi salvo, mas a unidade não mudou para vendida no espelho. Confira no Espelho de vendas.</span></div> : null}
@@ -93,17 +94,17 @@ export default function ContratoClient({ id, avisoEspelho }: { id: string; aviso
       {parcelas.length === 0 ? <p className="fin-dica fin-vazio-curto">Nenhuma parcela neste filtro.</p> :
         <div className="fin-tabela-rolagem"><table className="fin-tabela">
           <thead><tr><th>Parcela</th><th>Vencimento</th><th className="fin-num">Valor</th><th className="fin-num">Atualizado</th><th>Situação</th><th>Recebimento</th><th><span className="fin-sr">Ações</span></th></tr></thead>
-          <tbody>{parcelas.map((p) => <ParcelaLinha key={p.id} p={p} distratado={distratado} aberta={recebendo === p.id}
+          <tbody>{parcelas.map((p) => <ParcelaLinha key={p.id} p={p} distratado={bloqueado} aberta={recebendo === p.id}
             aoReceber={() => setRecebendo(recebendo === p.id ? null : p.id)} aoEstornar={() => estornar(p)}
             aoConcluir={(msg) => { setRecebendo(null); setToast(msg); carregar(); }} />)}</tbody>
         </table></div>}
-      <p className="fin-dica">Atraso: multa de 2% e juros de 1% ao mês, contados por dia. O valor sugerido no recebimento já inclui os encargos; você pode mudar.</p>
+      <p className="fin-dica">{textoEncargos(dados.encargos)} O valor sugerido no recebimento já inclui os encargos; você pode mudar.</p>
     </section>
 
     <div className="fin-duas">
       <section className="r84-cartao fin-secao">
         <div className="fin-titulo"><h2><Icone nome="usuarios" tamanho={20} /> Cliente</h2>
-          {!distratado ? <button type="button" className="r84-btn-sec" onClick={() => setPainel(painel === 'cadastro' ? '' : 'cadastro')}><Icone nome="editar" tamanho={16} /> Corrigir</button> : null}</div>
+          {!bloqueado ? <button type="button" className="r84-btn-sec" onClick={() => setPainel(painel === 'cadastro' ? '' : 'cadastro')}><Icone nome="editar" tamanho={16} /> Corrigir</button> : null}</div>
         {painel === 'cadastro' ? <Cadastro c={c} aoFechar={() => setPainel('')} aoConcluir={(msg) => { setPainel(''); setToast(msg); carregar(); }} /> :
           <dl className="fin-dl">
             <div><dt>Nome</dt><dd>{c.cliente_nome}</dd></div>

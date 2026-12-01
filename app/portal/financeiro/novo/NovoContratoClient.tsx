@@ -44,6 +44,8 @@ export default function NovoContratoClient() {
   const router = useRouter();
   const params = useSearchParams();
   const hoje = hojeLocal();
+  const [emps, setEmps] = useState<{ id: string; nome: string }[]>([]);
+  const [emp, setEmp] = useState(params.get('emp') || EMPREENDIMENTO_PADRAO);
   const [unidades, setUnidades] = useState<UnidadeLivre[] | null>(null);
   const [erroCarga, setErroCarga] = useState('');
   const [unidadeId, setUnidadeId] = useState(params.get('unidade') || '');
@@ -54,7 +56,11 @@ export default function NovoContratoClient() {
   const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
-    chamar<{ unidades: UnidadeLivre[]; contratoPorUnidade: Record<string, string> }>(`/api/portal/financeiro/unidades?emp=${EMPREENDIMENTO_PADRAO}`).then((r) => {
+    chamar<{ empreendimentos: { id: string; nome: string }[] }>('/api/portal/empreendimentos').then((r) => { if (r.ok) setEmps(r.dados.empreendimentos); });
+  }, []);
+  useEffect(() => {
+    setUnidades(null);
+    chamar<{ unidades: UnidadeLivre[]; contratoPorUnidade: Record<string, string> }>(`/api/portal/financeiro/unidades?emp=${encodeURIComponent(emp)}`).then((r) => {
       if (!r.ok) { setErroCarga(r.erro); return; }
       // Veio do espelho com uma unidade que já tem contrato: abre o contrato.
       const pedida = params.get('unidade');
@@ -62,7 +68,7 @@ export default function NovoContratoClient() {
       if (existente) { router.replace(`/portal/financeiro/${existente}`); return; }
       setUnidades(r.dados.unidades);
     });
-  }, [params, router]);
+  }, [params, router, emp]);
 
   const unidade = unidades?.find((u) => u.id === unidadeId) || null;
   // Ao escolher a unidade: valor = preço final do espelho; cliente e corretor da reserva/venda, se houver.
@@ -102,7 +108,7 @@ export default function NovoContratoClient() {
     const r = await chamar<{ contrato: { id: string }; aviso: string }>('/api/portal/financeiro/contratos', {
       method: 'POST',
       body: JSON.stringify({
-        empreendimento: EMPREENDIMENTO_PADRAO, unidade_id: unidade.id,
+        empreendimento: emp, unidade_id: unidade.id,
         cliente_nome: cliente.nome, cliente_documento: cliente.documento, cliente_telefone: cliente.telefone, cliente_email: cliente.email, corretor: cliente.corretor,
         data_venda: venda.data, valor_contrato: venda.valor, indice: venda.indice, observacao: venda.observacao,
         series: series.map((s) => ({ tipo: s.tipo, quantidade: Number(s.quantidade), valor: s.valor, primeiro_vencimento: s.primeiro_vencimento, intervalo_meses: Number(s.intervalo_meses) })),
@@ -126,6 +132,8 @@ export default function NovoContratoClient() {
       <div className="fin-novo-campos">
         <section className="r84-cartao fin-secao">
           <h2><span className="fin-passo">1</span> Unidade</h2>
+          {emps.length > 1 ? <label className="fin-campo"><span>Empreendimento</span>
+            <select value={emp} onChange={(e) => { setUnidadeId(''); setEmp(e.target.value); }}>{emps.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}</select></label> : null}
           <label className="fin-campo"><span>Apartamento</span>
             <select value={unidadeId} onChange={(e) => setUnidadeId(e.target.value)} required disabled={!unidades}>
               <option value="">{unidades ? 'Escolha…' : 'Carregando…'}</option>

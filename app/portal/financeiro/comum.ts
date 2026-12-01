@@ -36,24 +36,16 @@ export type Painel = {
 
 export type Historico = { id: number; parcela_id: string | null; acao: string; antes: Record<string, unknown>; depois: Record<string, unknown>; pessoa_nome: string; em: string };
 
-export type Resposta<T> = { ok: true; dados: T } | { ok: false; erro: string };
+export type Encargos = { multa_pct: number; juros_mes_pct: number; carencia_dias: number; cadastrado: boolean };
 
-/** Chama uma API do portal e devolve { ok, dados } ou { ok: false, erro } em português. */
-export async function chamar<T>(url: string, init?: RequestInit): Promise<Resposta<T>> {
-  try {
-    const r = await fetch(url, {
-      credentials: 'same-origin', cache: 'no-store', ...init,
-      headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
-    });
-    let corpo: unknown = null;
-    try { corpo = await r.json(); } catch { corpo = null; }
-    const obj = (corpo && typeof corpo === 'object' ? corpo : {}) as Record<string, unknown>;
-    if (!r.ok) return { ok: false, erro: typeof obj.erro === 'string' ? obj.erro : 'Não foi possível concluir agora.' };
-    return { ok: true, dados: obj as T };
-  } catch {
-    return { ok: false, erro: 'Sem conexão. Confira a internet e tente de novo.' };
-  }
+/** Frase dos encargos para as telas. */
+export function textoEncargos(e: Encargos | undefined) {
+  if (!e || !e.cadastrado) return 'Multa e juros de atraso ainda não foram cadastrados pela diretoria: por enquanto nada é cobrado a mais.';
+  const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  return `Atraso: multa de ${fmt(e.multa_pct)}% e juros de ${fmt(e.juros_mes_pct)}% ao mês, contados por dia${e.carencia_dias ? `, depois de ${e.carencia_dias} dias de carência` : ''}.`;
 }
+
+export { chamar, type Resposta } from '../ui/api';
 
 export const reais = (v: number | null | undefined) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? '—' : Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
 export const reaisCurto = (v: number) => {

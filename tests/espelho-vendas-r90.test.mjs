@@ -127,7 +127,7 @@ test('R90 resumo e plantas', () => {
   assert.equal(plantaDaUnidade(EMP, { tipologia: 'Slim', terminacao: 1 }).p3d.includes('slim'), true);
   assert.equal(plantaDaUnidade('outro', { tipologia: 'Slim' }), null);
   assert.equal(reservaVencida({ status: 'reservado', reserva_ate: '2026-12-01T11:59:00Z' }, AGORA), true);
-  assert.deepEqual(normalizarBlocos([{ id: 'a', andares: 13, terminacoes: 8 }, { id: '', andares: 1, terminacoes: 1 }]), [{ id: 'A', nome: 'Bloco A', andares: 13, terminacoes: 8 }]);
+  assert.deepEqual(normalizarBlocos([{ id: 'a', andares: 13, terminacoes: 8 }, { id: '', andares: 1, terminacoes: 1 }]), [{ id: 'A', nome: 'Bloco A', andares: 13, terminacoes: 8, primeiro_andar: 1 }]);
 });
 
 // ---------- Repositório ----------

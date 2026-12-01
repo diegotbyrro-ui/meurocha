@@ -2,6 +2,8 @@ import { protegerApi, respostaJson } from '@/lib/portal-guard';
 import { supabaseAdmin, supabaseConfigurado } from '@/lib/portal-supabase';
 import { editarPessoa, trocarSenha } from '@/lib/portal-equipe-repo.mjs';
 import { esquecerStatus } from '@/lib/portal-corretor-status';
+import { ehAdmin } from '@/lib/portal-permissoes.mjs';
+import { esquecerPerfil, perfilDe } from '@/lib/portal-permissoes-server';
 
 // Os repositórios (.mjs) devolvem { ok, erro, status } ou { ok, ...dados }.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -33,6 +35,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const corpo = await lerCorpo(request);
   if (!corpo) return respostaJson({ erro: 'Os dados enviados são grandes demais.' }, 413);
   const db = supabaseAdmin();
+  // R93: quem não é diretoria/desenvolvedor não mexe em administradores nem promove alguém a administrador.
+  const eu = await perfilDe(s);
+  if (!eu?.admin) {
+    const { data: alvo } = await db.from('portal_equipe').select('setor').eq('id', id).maybeSingle();
+    if (ehAdmin(alvo?.setor) || ehAdmin(corpo.setor)) return respostaJson({ erro: 'Só a diretoria e o desenvolvedor mexem em logins de diretoria ou desenvolvedor.' }, 403);
+  }
   if (corpo.senha !== undefined) {
     const r: ResultadoRepo = await trocarSenha(db, id, corpo.senha);
     if (!r.ok) return respostaJson({ erro: r.erro }, r.status);
@@ -41,5 +49,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const r: ResultadoRepo = await editarPessoa(db, { id: s.id }, id, { nome: corpo.nome, setor: corpo.setor, ativo: corpo.ativo });
   if (!r.ok) return respostaJson({ erro: r.erro }, r.status);
   esquecerStatus('equipe', id);
+  esquecerPerfil(id);
+  if (corpo.setor !== undefined) esquecerPerfil();
   return respostaJson({ pessoa: r.pessoa });
 }

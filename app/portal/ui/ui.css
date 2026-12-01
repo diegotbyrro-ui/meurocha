@@ -84,3 +84,7 @@
   .rocha-portal .r84-toast{animation:none}
 }
 @media print{.rocha-portal .r84-cabecalho{background:none;color:#000;padding:0}.rocha-portal .r84-cabecalho::before,.rocha-portal .r84-cabecalho::after{display:none}}
+.rocha-portal .r93-aviso{border-left:4px solid var(--r-warn,#b45309);margin:0 0 16px;padding:14px 18px;font-weight:500}
+.rocha-portal .r93-seletor{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--r-ink-2)}
+.rocha-portal .r93-seletor select{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--r-line-strong,#bdbab3);background:var(--r-surface,#fff);color:var(--r-ink,#1c1c1e);font:inherit;font-size:14.5px}
+.rocha-portal .r93-barra{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:-4px 0 14px}

@@ -5,27 +5,32 @@ import Link from 'next/link';
 import Icone from '../ui/Icone';
 import CabecalhoPagina from '../ui/CabecalhoPagina';
 import {
-  EMPREENDIMENTO_PADRAO, NOME_STATUS, chamar, data, mesAno, reais, reaisCurto, situacaoContrato,
-  type ContratoLista, type Painel, type ParcelaPainel, type StatusContrato,
+  NOME_STATUS, chamar, data, mesAno, reais, reaisCurto, situacaoContrato,
+  textoEncargos, type ContratoLista, type Encargos, type Painel, type ParcelaPainel, type StatusContrato,
 } from './comum';
 import './financeiro.css';
 
-type Dados = { hoje: string; painel: Painel; contratos: ContratoLista[]; indicesDesatualizados: string[] };
+type Dados = { hoje: string; painel: Painel; contratos: ContratoLista[]; indicesDesatualizados: string[]; encargos?: Encargos };
 type Aba = 'atrasadas' | 'vencendo' | 'contratos';
 
 // R92 - Painel de recebíveis: quanto entra, quanto está atrasado e a lista de contratos.
-export default function FinanceiroClient() {
+export default function FinanceiroClient({ podeEditar = true }: { podeEditar?: boolean }) {
   const [dados, setDados] = useState<Dados | null>(null);
   const [erro, setErro] = useState('');
   const [aba, setAba] = useState<Aba>('atrasadas');
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState<'todos' | StatusContrato | 'atraso'>('todos');
+  const [emp, setEmp] = useState(''); // '' = todos os empreendimentos
+  const [emps, setEmps] = useState<{ id: string; nome: string }[]>([]);
 
   const carregar = useCallback(async () => {
-    const r = await chamar<Dados>(`/api/portal/financeiro?emp=${EMPREENDIMENTO_PADRAO}`);
+    const r = await chamar<Dados>(`/api/portal/financeiro${emp ? `?emp=${encodeURIComponent(emp)}` : ''}`);
     if (r.ok) { setDados(r.dados); setErro(''); } else setErro(r.erro);
-  }, []);
+  }, [emp]);
   useEffect(() => { carregar(); }, [carregar]);
+  useEffect(() => {
+    chamar<{ empreendimentos: { id: string; nome: string }[] }>('/api/portal/empreendimentos').then((r) => { if (r.ok) setEmps(r.dados.empreendimentos); });
+  }, []);
 
   const contratos = useMemo(() => {
     if (!dados) return [];
@@ -43,18 +48,25 @@ export default function FinanceiroClient() {
 
   return <div className="fin" data-area="financeiro">
     <CabecalhoPagina area="financeiro" icone="moedas" titulo="Financeiro"
-      descricao="Contratos de venda, parcelas e recebíveis. As parcelas são corrigidas pelo índice do contrato e o atraso já mostra multa e juros.">
-      <Link href="/portal/financeiro/novo" className="r84-btn"><Icone nome="mais" tamanho={18} /> Novo contrato</Link>
+      descricao="Contratos de venda, parcelas e recebíveis. As parcelas são corrigidas pelo índice do contrato e o atraso já mostra multa e juros cadastrados pela diretoria.">
+      {podeEditar ? <Link href="/portal/financeiro/novo" className="r84-btn"><Icone nome="mais" tamanho={18} /> Novo contrato</Link> : null}
       <Link href="/portal/financeiro/indices" className="r84-btn-sec"><Icone nome="grafico" tamanho={18} /> Índices</Link>
     </CabecalhoPagina>
 
+    {emps.length > 1 ? <div className="r93-barra"><label className="r93-seletor"><span>Empreendimento</span>
+      <select value={emp} onChange={(e) => { setDados(null); setEmp(e.target.value); }}>
+        <option value="">Todos</option>{emps.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}
+      </select></label></div> : null}
     {erro ? <div className="fin-aviso fin-aviso-erro" role="alert"><Icone nome="alerta" tamanho={20} /><span>{erro}</span><button type="button" className="r84-btn-sec" onClick={carregar}>Tentar de novo</button></div> : null}
     {!dados && !erro ? <p className="fin-carregando">Carregando o financeiro…</p> : null}
 
+    {dados && dados.encargos && !dados.encargos.cadastrado ? <div className="fin-aviso" role="status">
+      <Icone nome="info" tamanho={20} /><span>{textoEncargos(dados.encargos)} A diretoria cadastra em Configurações e contas.</span>
+    </div> : null}
     {dados && dados.indicesDesatualizados.length ? <div className="fin-aviso" role="status">
       <Icone nome="info" tamanho={20} />
       <span>Faltam lançar os últimos meses do {dados.indicesDesatualizados.join(' e do ')}. Sem eles as parcelas ficam sem correção desses meses.</span>
-      <Link href="/portal/financeiro/indices" className="r84-btn-sec">Lançar índices</Link>
+      {podeEditar ? <Link href="/portal/financeiro/indices" className="r84-btn-sec">Lançar índices</Link> : null}
     </div> : null}
 
     {p ? <>
@@ -98,7 +110,7 @@ export default function FinanceiroClient() {
                 {f === 'todos' ? 'Todos' : f === 'atraso' ? 'Com atraso' : NOME_STATUS[f]}</button>)}
             </div>
           </div>
-          {contratos.length === 0 ? <Vazio texto={dados?.contratos.length ? 'Nenhum contrato com esse filtro.' : 'Ainda não há contratos. Comece pelo botão Novo contrato.'} /> :
+          {contratos.length === 0 ? <Vazio texto={dados?.contratos.length ? 'Nenhum contrato com esse filtro.' : (podeEditar ? 'Ainda não há contratos. Comece pelo botão Novo contrato.' : 'Ainda não há contratos.')} /> :
             <div className="fin-tabela-rolagem"><table className="fin-tabela">
               <thead><tr><th>Contrato</th><th>Cliente</th><th>Unidade</th><th className="fin-num">Valor</th><th>Pago</th><th>Situação</th><th>Próxima parcela</th></tr></thead>
               <tbody>{contratos.map((c) => {
