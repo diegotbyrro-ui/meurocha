@@ -125,7 +125,7 @@
 .esp-controles { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 2; }
 .esp-controles button { min-width: 38px; height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--esp-borda); background: rgba(20, 10, 14, 0.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; font-size: 14px; }
 .esp-controles button:hover { background: var(--esp-vermelho); border-color: var(--esp-vermelho); }
-.esp-palco > .esp-dica { position: absolute; top: 12px; left: 14px; margin: 0; z-index: 2; }
+.esp-palco > .esp-dica { position: absolute; top: 10px; left: 12px; margin: 0; z-index: 2; padding: 4px 10px; border-radius: 10px; background: rgba(20, 10, 14, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .esp-palco > .esp-legenda { position: absolute; right: 12px; top: 40px; z-index: 2; background: rgba(20, 10, 14, 0.55); border: 1px solid var(--esp-borda); border-radius: 12px; padding: 8px 12px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 
 /* Legenda e bolinhas de situação */
@@ -254,3 +254,65 @@
 .esp-glb-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
 .esp-glb-canvas:active { cursor: grabbing; }
 .esp-glb-aviso { position: absolute; inset: 0; display: grid; place-items: center; color: var(--esp-texto-2); font-size: 15px; pointer-events: none; }
+
+/* R95 - Andares: régua ao lado do prédio, andar aberto e plantinha do andar */
+.esp-regua { position: absolute; right: 12px; top: 84px; bottom: 64px; z-index: 2; display: flex; gap: 6px; overflow-y: auto; overscroll-behavior: contain; padding: 8px 6px; border-radius: 14px; background: rgba(20, 10, 14, 0.55); border: 1px solid var(--esp-borda); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); scrollbar-width: thin; }
+.esp-regua-bloco { display: flex; flex-direction: column; gap: 3px; }
+.esp-regua-nome { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--esp-texto-2); padding-bottom: 2px; position: sticky; top: -8px; background: rgba(20, 10, 14, 0.9); border-radius: 6px; }
+.esp-regua-andar { display: grid; gap: 2px; justify-items: center; min-width: 48px; padding: 3px 4px; border-radius: 8px; border: 1px solid transparent; background: rgba(255, 255, 255, 0.05); cursor: pointer; color: var(--esp-texto); transition: background 120ms, border-color 120ms; }
+.esp-regua-andar:hover, .esp-regua-andar:focus-visible { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.45); outline: none; }
+.esp-regua-andar.is-aberto { background: var(--esp-vermelho); border-color: #fff; }
+.esp-regua-num { font-size: 11px; font-weight: 600; line-height: 1; }
+.esp-regua-faixa { display: flex; gap: 1px; }
+.esp-regua-faixa i { width: 4px; height: 4px; border-radius: 1px; background: var(--esp-blo); }
+.esp-regua-faixa i.esp-st-disponivel { background: var(--esp-disp); }
+.esp-regua-faixa i.esp-st-reservado { background: var(--esp-res); }
+.esp-regua-faixa i.esp-st-vendido { background: var(--esp-ven); }
+.esp-regua-faixa i.esp-regua-vazio { background: transparent; }
+
+/* prédio desenhado (reserva): andar aberto e realçado */
+.esp3d-un.is-fora .esp3d-vidro { opacity: 0.18; filter: grayscale(0.6); }
+.esp3d-un.is-realce { outline: 2px solid #fff; outline-offset: -1px; }
+
+/* painel do andar */
+.esp-voltar { margin-bottom: 6px; }
+.esp-painel-topo > .esp-andar-nav { display: inline-flex; flex: none; gap: 4px; }
+.esp-andar-nav .esp-btn { min-width: 34px; height: 32px; padding: 0 8px; }
+.esp-andar-nav .esp-btn:disabled { opacity: 0.35; cursor: default; }
+.esp-andar-apartir { margin: 4px 0 10px; color: var(--esp-texto-2); font-size: 14px; }
+.esp-andar-apartir strong { color: var(--esp-texto); }
+.esp-andar-planta { display: grid; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--esp-borda); margin-bottom: 8px; }
+.esp-andar-lado { text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--esp-texto-2); }
+.esp-andar-linha { display: grid; gap: 6px; }
+.esp-andar-hall { text-align: center; font-size: 11px; color: var(--esp-texto-2); padding: 6px; border-radius: 8px; border: 1px dashed rgba(255, 255, 255, 0.22); }
+.esp-andar-un { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 8px 7px; border-radius: 12px; border: 1px solid var(--esp-borda); border-top: 4px solid var(--esp-blo); background: rgba(255, 255, 255, 0.06); cursor: pointer; color: var(--esp-texto); min-width: 0; transition: background 120ms, transform 120ms; }
+.esp-andar-un:hover, .esp-andar-un:focus-visible { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); outline: none; }
+.esp-andar-un strong { font-size: 15px; }
+.esp-andar-un small { color: var(--esp-texto-2); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.esp-andar-un-st { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; white-space: nowrap; }
+.esp-andar-un-st .esp-bolinha { width: 7px; height: 7px; }
+.esp-andar-un.esp-st-disponivel { border-top-color: var(--esp-disp); }
+.esp-andar-un.esp-st-reservado { border-top-color: var(--esp-res); }
+.esp-andar-un.esp-st-vendido { border-top-color: var(--esp-ven); }
+.esp-andar-un.is-apagada { opacity: 0.4; }
+.esp-andar-un-vazia { visibility: hidden; }
+.esp-tabela th.is-andar .esp-andar, .esp-andar[aria-pressed='true'] { background: var(--esp-vermelho); color: #fff; }
+
+.esp-regua-andares { display: flex; flex-direction: column; gap: 3px; }
+
+/* Celular: régua vira uma faixa embaixo do prédio (1º à esquerda), botões da câmera numa linha só */
+@media (max-width: 900px) {
+  .esp-palco { min-height: 540px; }
+  .esp-controles { left: 8px; right: 8px; bottom: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .esp-controles::-webkit-scrollbar { display: none; }
+  .esp-controles button { flex: none; }
+  .esp-regua { top: auto; left: 8px; right: 8px; bottom: 54px; flex-direction: column; gap: 4px; overflow-x: auto; overflow-y: hidden; padding: 6px; }
+  .esp-regua-bloco { flex-direction: row; align-items: center; gap: 4px; width: max-content; }
+  .esp-regua-nome { position: sticky; left: -6px; top: auto; min-width: 22px; padding: 6px 4px; z-index: 1; }
+  .esp-regua-andares { flex-direction: row-reverse; gap: 3px; }
+  .esp-regua-andar { min-width: 40px; }
+}
+@media (max-width: 420px) {
+  .esp-andar-un { padding: 7px 5px; }
+  .esp-andar-un-st .esp-bolinha { display: none; }
+}

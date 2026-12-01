@@ -60,3 +60,18 @@ Marca: vinho `#2b0f14`/`#3d1219`, vermelho do logo `#d22630`, vermelho escuro `#
 - Se o navegador não tiver WebGL, o empreendimento não tiver modelo ou o arquivo falhar, a tela volta sozinha para o prédio desenhado em CSS.
 - Para um prédio novo: `scripts/modelo-3d/LEIA-ME.md`.
 - Conferir com a planta real: a posição dos finais 1–4 (frente) e 5–8 (fundos) e qual torre é o Bloco A estão em `lib/espelho-modelos.mjs`.
+
+## R95 - Andares (navegar pelo prédio andar por andar)
+
+- **Régua de andares** ao lado do prédio 3D (uma coluna por bloco). Cada andar mostra uma barrinha com a cor de cada final.
+  Passar o mouse realça o andar no prédio; clicar abre o andar. No celular a régua vira uma faixa embaixo do prédio.
+- **Andar aberto:** só as unidades daquele andar ficam coloridas (em "raio X", vê frente e fundos), com contorno branco,
+  e a câmera vai até ele. Também abre com duplo clique num apartamento, pelo número do andar na Tabela ou pelo link
+  "Abrir o Xº andar inteiro" no painel da unidade.
+- **Painel do andar:** contagem por situação, menor preço disponível, plantinha do andar (fundos 8 7 6 5 · hall · frente 1 2 3 4,
+  igual às caixas do 3D), ▲▼ para subir/descer, atalho para o mesmo andar do outro bloco.
+  Equipe: ações no andar inteiro (reajuste %, mesmo preço, desconto, condição, bloquear/liberar o andar).
+  Site e corretor: só consulta (e "Falar com um corretor" no site).
+- Clicar num apartamento da plantinha abre a unidade; "← Voltar ao Xº andar" ou Esc volta. Esc de novo volta ao prédio inteiro.
+- Código: `lib/espelho-andares.mjs` (regras puras, testes em `tests/espelho-andares-r95.test.mjs`),
+  `focarAndar`/`realcarAndar` em `lib/espelho-predio-glb.mjs` e `lib/espelho-predio-3d.mjs`, painel em `lib/espelho-app.mjs`.
