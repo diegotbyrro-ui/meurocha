@@ -88,3 +88,17 @@ test('caixas do 3D caem em cima do apartamento certo da planta', () => {
     assert.ok(achados.has(c.terminacao), `${c.chave} → ${[...achados]}`);
   }
 });
+
+test('R97: paredes do contorno sem repetir a divisa entre vizinhos', async () => {
+  const { paredesDaPlanta } = await import('../lib/espelho-plantas-andar.mjs');
+  const quadrado = { unidades: { 1: [[0, 0], [0.5, 0], [0.5, 1], [0, 1]], 2: [[0.5, 0], [1, 0], [1, 1], [0.5, 1]] } };
+  const s = paredesDaPlanta(quadrado);
+  // topo e base viram uma parede só cada; divisa em u=0.5 entra uma vez; laterais u=0 e u=1
+  assert.equal(s.length, 5);
+  assert.equal(s.filter(([[u0], [u1]]) => u0 === 0.5 && u1 === 0.5).length, 1);
+  assert.ok(s.some(([[u0, v0], [u1, v1]]) => v0 === 0 && v1 === 0 && u0 === 0 && u1 === 1));
+  const erm = paredesDaPlanta(ERM);
+  assert.ok(erm.length > 20 && erm.length < 80, `paredes: ${erm.length}`);
+  for (const [[u0, v0], [u1, v1]] of erm) assert.ok(u0 === u1 || v0 === v1, 'só paredes retas');
+  assert.deepEqual(paredesDaPlanta(null), []);
+});

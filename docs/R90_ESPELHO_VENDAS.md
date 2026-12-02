@@ -88,3 +88,11 @@ Marca: vinho `#2b0f14`/`#3d1219`, vermelho do logo `#d22630`, vermelho escuro `#
 - As caixas coloridas do prédio inteiro agora usam a largura real de cada apartamento (campo `colunas` em `lib/espelho-modelos.mjs`).
 - Convenção (a mesma de tudo): na imagem, FRENTE embaixo (finais 1 2 3 4 da esquerda para a direita) e FUNDOS em cima (8 7 6 5).
   Se a frente real for o outro lado, basta trocar os números dos polígonos em `lib/espelho-plantas-andar.mjs`.
+
+## R97 - Andar aberto como maquete
+
+- Paredes brancas levantadas sobre a planta, no contorno de cada apartamento (divisas, corredor e fachada),
+  geradas dos mesmos polígonos de `lib/espelho-plantas-andar.mjs` (`paredesDaPlanta`). O clique atravessa a parede.
+- Número de cada apartamento flutua acima das paredes, com a bolinha da situação.
+- Avaliado e descartado: o GLB do Tripo do pavimento (`tripo_convert_4d07…glb`). Veio sem cor (só relevo), com os
+  apartamentos separados por vãos, proporção diferente da planta e um apartamento deformado; não encaixaria nas áreas clicáveis.
