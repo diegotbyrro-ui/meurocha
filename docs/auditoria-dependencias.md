@@ -1,6 +1,6 @@
 # Auditoria de dependências
 
-Gerado em 2026-12-02 14:05 UTC pelo workflow .github/workflows/dependencias.yml (commit 7ddd02b).
+Gerado em 2026-12-02 14:23 UTC pelo workflow .github/workflows/dependencias.yml (commit ebf10eb).
 
 ## npm audit (tudo)
 ```
@@ -67,31 +67,31 @@ plataforma-rocha@0.1.0 /home/runner/work/meurocha/meurocha
 # Subtest: R6 mantem referencias a fontes reais desativadas ate conexao
 ok 452 - R6 mantem referencias a fontes reais desativadas ate conexao
   ---
-  duration_ms: 0.294494
+  duration_ms: 0.214816
   type: 'test'
   ...
 # Subtest: R86: todas as páginas do site têm o botão Portal do Corretor (topo e menu do celular)
 ok 453 - R86: todas as páginas do site têm o botão Portal do Corretor (topo e menu do celular)
   ---
-  duration_ms: 96.628659
+  duration_ms: 108.075571
   type: 'test'
   ...
 # Subtest: R86: Easy Rota do Mar no site abre a página-experiência
 ok 454 - R86: Easy Rota do Mar no site abre a página-experiência
   ---
-  duration_ms: 1.123403
+  duration_ms: 1.628093
   type: 'test'
   ...
 # Subtest: R91 tema vidro: carregado por último no layout do portal
 ok 455 - R91 tema vidro: carregado por último no layout do portal
   ---
-  duration_ms: 0.976167
+  duration_ms: 1.068207
   type: 'test'
   ...
 # Subtest: R91 tema vidro: só na tela (impressão da proposta continua clara)
 ok 456 - R91 tema vidro: só na tela (impressão da proposta continua clara)
   ---
-  duration_ms: 0.697192
+  duration_ms: 0.816242
   type: 'test'
   ...
 1..456
@@ -102,7 +102,7 @@ ok 456 - R91 tema vidro: só na tela (impressão da proposta continua clara)
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1902.118867
+# duration_ms 1690.471165
 ```
 
 ### Saída: lt
