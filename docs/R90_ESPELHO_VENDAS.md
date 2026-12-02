@@ -96,3 +96,14 @@ Marca: vinho `#2b0f14`/`#3d1219`, vermelho do logo `#d22630`, vermelho escuro `#
 - Número de cada apartamento flutua acima das paredes, com a bolinha da situação.
 - Avaliado e descartado: o GLB do Tripo do pavimento (`tripo_convert_4d07…glb`). Veio sem cor (só relevo), com os
   apartamentos separados por vãos, proporção diferente da planta e um apartamento deformado; não encaixaria nas áreas clicáveis.
+
+## R98 - Maquete 3D do pavimento ("Ver em 3D")
+
+- Botão **Ver em 3D** no painel do andar (ao lado de "Ampliar planta"): abre em tela cheia a maquete do pavimento tipo —
+  a planta humanizada no piso (`planta-andar-3d.webp`, 4096 px), as paredes levantadas a meia altura a partir da própria planta
+  (`paredes-andar.json`, ~830 retângulos, 18 KB), luz de sol com sombra e espessura de laje.
+- Apartamentos coloridos pela situação, com número; passar o mouse realça; tocar mostra um cartão (planta, área, situação, preço)
+  com "Abrir e editar" (equipe) ou "Ver detalhes". ▲▼ troca de andar sem fechar; "Vista de cima", "Centralizar",
+  "Esconder cores" (só a maquete realista) e "Planta 2D". No celular a maquete fica em pé (comprimento na vertical).
+- As mesmas paredes aparecem no corte do prédio 3D (andar aberto) no lugar das paredes só do contorno (R97).
+- Código: `lib/espelho-andar-3d.mjs`; paredes geradas por `scripts/modelo-3d/paredes_da_planta.py`.

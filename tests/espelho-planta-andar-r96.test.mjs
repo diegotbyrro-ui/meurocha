@@ -102,3 +102,22 @@ test('R97: paredes do contorno sem repetir a divisa entre vizinhos', async () =>
   for (const [[u0, v0], [u1, v1]] of erm) assert.ok(u0 === u1 || v0 === v1, 'só paredes retas');
   assert.deepEqual(paredesDaPlanta(null), []);
 });
+
+test('R98: arquivo de paredes da maquete é válido e cobre o pavimento', async () => {
+  const { lerParedes } = await import('../lib/espelho-plantas-andar.mjs');
+  const { readFileSync } = await import('node:fs');
+  assert.ok(existsSync(new URL(`../public${ERM.imagem3d}`, import.meta.url)), 'imagem 3D está em public/');
+  const json = JSON.parse(readFileSync(new URL(`../public${ERM.paredes}`, import.meta.url), 'utf8'));
+  const ps = lerParedes(json);
+  assert.ok(ps.length > 300 && ps.length < 3000, `paredes: ${ps.length}`);
+  for (const [u0, v0, u1, v1] of ps) assert.ok(u0 >= 0 && v0 >= 0 && u1 <= 1 && v1 <= 1 && u1 > u0 && v1 > v0);
+  // tem parede nas quatro pontas do prédio (fachadas)
+  assert.ok(ps.some(([u0]) => u0 < 0.02) && ps.some(([, , u1]) => u1 > 0.98));
+  assert.ok(ps.some(([, v0]) => v0 < 0.06) && ps.some(([, , , v1]) => v1 > 0.94));
+  // o corredor central fica livre (sem parede no meio dele)
+  const noCorredor = ps.filter(([u0, v0, u1, v1]) => u0 < 0.35 && u1 > 0.3 && v0 < 0.5 && v1 > 0.5);
+  assert.equal(noCorredor.length, 0);
+  // leitura tolerante
+  assert.deepEqual(lerParedes(null), []);
+  assert.deepEqual(lerParedes({ escala: 100, paredes: [[0, 0, 50, 10], [5, 5, 1, 1], 'x'] }), [[0, 0, 0.5, 0.1]]);
+});
