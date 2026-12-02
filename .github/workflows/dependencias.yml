@@ -6,7 +6,7 @@ name: Dependências e auditoria
 on:
   push:
     branches: ['seguranca/**']
-    paths: ['package.json', '.github/workflows/dependencias.yml']
+    paths: ['package.json', 'apps/conviterocha/package.json', '.github/workflows/dependencias.yml']
   workflow_dispatch:
 
 permissions:
@@ -71,10 +71,33 @@ jobs:
           } >> /tmp/relatorio.md
           mkdir -p docs && cp /tmp/relatorio.md docs/auditoria-dependencias.md
 
+      - name: Segundo projeto (apps/conviterocha)
+        working-directory: apps/conviterocha
+        run: |
+          set +e
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --no-audit --no-fund > /tmp/ci2.txt 2>&1; ci=$?
+          tc=0; npx tsc --noEmit > /tmp/tc2.txt 2>&1 || tc=$?
+          bd=0; npm run build > /tmp/bd2.txt 2>&1 || bd=$?
+          {
+            echo "# Auditoria de dependências — apps/conviterocha"
+            echo
+            echo "Gerado em $(date -u +'%Y-%m-%d %H:%M UTC') (commit ${GITHUB_SHA::7})."
+            echo
+            echo "## npm audit (tudo)"; echo '```'; npm audit 2>&1 | tail -n 80; echo '```'
+            echo; echo "## npm audit --omit=dev"; echo '```'; npm audit --omit=dev 2>&1 | tail -n 30; echo '```'
+            echo; echo "## Versões"; echo '```'; npm ls next postcss nanoid sharp --all 2>&1 | head -n 40; echo '```'
+            echo; echo "| Checagem | Resultado |"; echo "| --- | --- |"
+            echo "| npm ci | $([ $ci = 0 ] && echo ok || echo "FALHOU ($ci)") |"
+            echo "| Tipos (tsc) | $([ $tc = 0 ] && echo ok || echo "FALHOU ($tc)") |"
+            echo "| next build | $([ $bd = 0 ] && echo ok || echo "FALHOU ($bd)") |"
+            for f in ci2 tc2 bd2; do echo; echo "### Saída: $f"; echo '```'; tail -n 30 /tmp/$f.txt; echo '```'; done
+          } > ../../docs/auditoria-conviterocha.md
+
       - name: Grava o lock e o relatório no branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json docs/auditoria-dependencias.md
+          git add package-lock.json docs/auditoria-dependencias.md apps/conviterocha/package-lock.json docs/auditoria-conviterocha.md
           git commit -m "chore(deps): lock atualizado e relatório de auditoria (automático)" || echo "nada para gravar"
           git push
