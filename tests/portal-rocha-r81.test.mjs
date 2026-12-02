@@ -14,7 +14,7 @@ const css=read('app/portal/portal.css');
 const base={id:'abc-1234',titulo:'Revisar material do empreendimento',descricao:'Revisar slides',responsavel:'Equipe',projeto:'Eco Vittá',prazo:'2026-11-21',etapa:'pendente',prioridade:'alta',criadoEm:'2026-11-20T10:00:00.000Z',atualizadoEm:'2026-11-20T12:00:00.000Z'};
 test('R81: menu lateral e mobile com quadro de tarefas, preservando gate servidor',()=>{
   assert.match(layout,/if\(!portalCookieValid\(cookie\)\)/);
-  assert.equal((layout.match(/href="\/portal\/tarefas"/g)||[]).length,2);
+  assert.equal((layout.match(/href="\/portal\/tarefas"/g)||[]).length,3); // R101: + pílulas do topo
   assert.match(layout,/r79-logo-dark/);
   assert.match(layout,/Poppins\(/);
 });

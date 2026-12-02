@@ -20,6 +20,8 @@ import './r85-acesso.css';
 // R91: tema vidro com as cores da Rocha (sempre por último). Cores das telas: scripts/gerar-tema-vidro.py
 import './r91-vidro-auto.css';
 import './r91-vidro.css';
+// R101: layout "vidro sobre foto" do vídeo de referência (trilho de ícones, pílulas no topo). Sempre por último.
+import './r101-v57.css';
 
 const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap' });
 
@@ -56,6 +58,7 @@ export default async function PortalLayout({children}:{children:React.ReactNode}
   // R93: cada pessoa da equipe vê só as áreas liberadas em Configurações > Contas e permissões.
   const perfil = await perfilDe(sessao);
   const ve = (area: string) => !equipe || pode(perfil, area);
+  const iniciais = sessao.nome.trim().split(/\s+/).filter(Boolean).map((p) => p[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase() || 'R';
   return <div className={`rocha-portal r79-shell r83-shell ${equipe ? 'r85-equipe' : 'r85-corretor'} ${poppins.className}`}>
     <a href="#conteudo" className="r83-pular">Pular para o conteúdo</a>
     <NavAtivo />
@@ -108,10 +111,21 @@ export default async function PortalLayout({children}:{children:React.ReactNode}
             <Link href="/portal/ajuda" data-area="ajuda"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="ajuda" tamanho={18} /></span><strong>Ajuda</strong></Link>
           </nav>
         </details>
+        <Link href="/portal" className="r101-marca" aria-label="Início do portal Rocha"><img src="/rocha-logo.png" width={112} height={37} alt="Rocha Empreendimentos" /></Link>
+        {/* R101: atalhos principais em pílulas no centro do topo (o menu completo fica no trilho à esquerda). */}
+        <nav className="r101-pilulas" aria-label="Atalhos principais">
+          <Link href="/portal"><Icone nome="inicio" tamanho={16} /> Início</Link>
+          <Link href="/portal/central"><Icone nome="predio" tamanho={16} /> Central</Link>
+          <Link href="/portal/simulador"><Icone nome="calculadora" tamanho={16} /> Simulador</Link>
+          {ve('espelho_ver') ? <Link href="/portal/espelho"><Icone nome="camadas" tamanho={16} /> Espelho</Link> : null}
+          {equipe && ve('tarefas') ? <Link href="/portal/tarefas"><Icone nome="tarefas" tamanho={16} /> Tarefas</Link> : null}
+          {equipe && ve('financeiro_ver') ? <Link href="/portal/financeiro"><Icone nome="moedas" tamanho={16} /> Financeiro</Link> : null}
+        </nav>
         <span className="r83-topbar-title">Olá, {sessao.nome.split(' ')[0]} · {quem}</span>
         <div className="r83-topbar-actions">
-          <Link href="/portal/ajuda" className="r83-topbar-help"><Icone nome="pergunta" tamanho={18} /> Ajuda</Link>
-          <form action="/api/portal/logout" method="post"><button type="submit">Sair</button></form>
+          <Link href="/portal/ajuda" className="r83-topbar-help" title="Ajuda"><Icone nome="pergunta" tamanho={18} /> <span className="r101-rotulo">Ajuda</span></Link>
+          <form action="/api/portal/logout" method="post"><button type="submit" title="Sair do portal"><Icone nome="sair" tamanho={17} /> <span className="r101-rotulo">Sair</span></button></form>
+          <span className="r101-avatar" title={`${sessao.nome} · ${quem}`} aria-label={`${sessao.nome} · ${quem}`}>{iniciais}<i aria-hidden="true" /></span>
         </div>
       </header>
       <main id="conteudo" className="rocha-portal-main" tabIndex={-1}>{children}</main>

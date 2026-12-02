@@ -21,3 +21,20 @@ test('R91 tema vidro: só na tela (impressão da proposta continua clara)', () =
   assert.doesNotMatch(auto, /print|login/, 'login e impressão ficam de fora');
   assert.match(read('app/portal/r91-vidro.css'), /--r-surface: rgba\(255, 255, 255, 0\.07\)/);
 });
+
+test('R101: layout vidro sobre foto (trilho de ícones, pílulas no topo, cartões coloridos)', () => {
+  const layout = read('app/portal/layout.tsx');
+  assert.ok(layout.indexOf("import './r101-v57.css'") > layout.indexOf("import './r91-vidro.css'"), 'R101 carrega por último');
+  assert.match(layout, /className="r101-pilulas" aria-label="Atalhos principais"/);
+  assert.match(layout, /className="r101-avatar"/);
+  // as pílulas respeitam as permissões
+  assert.match(layout, /\{ve\('espelho_ver'\) \? <Link href="\/portal\/espelho"><Icone nome="camadas" tamanho=\{16\} \/> Espelho<\/Link> : null\}/);
+  assert.match(layout, /\{equipe && ve\('financeiro_ver'\) \? <Link href="\/portal\/financeiro">/);
+  assert.match(read('app/portal/NavAtivo.tsx'), /\.r101-pilulas a\[href\^="\/portal"\]/);
+  const css = read('app/portal/r101-v57.css');
+  assert.match(css, /^@media screen \{/m);
+  assert.match(css, /erm-fachada\.webp/);
+  assert.match(css, /\.r83-sidebar:focus-within/, 'trilho abre pelo teclado também');
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(read('app/portal/DashboardClient.tsx'), /'Bom dia' : h < 18 \? 'Boa tarde'/);
+});

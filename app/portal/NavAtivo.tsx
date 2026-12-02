@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation';
 export default function NavAtivo() {
   const pathname = usePathname() || '/portal';
   useEffect(() => {
-    const links = document.querySelectorAll<HTMLAnchorElement>('.r83-nav a[href^="/portal"]');
+    const links = document.querySelectorAll<HTMLAnchorElement>('.r83-nav a[href^="/portal"], .r101-pilulas a[href^="/portal"]');
     links.forEach((link) => {
       const href = link.getAttribute('href') || '';
       const ativo = href === '/portal' ? pathname === '/portal' : pathname === href || pathname.startsWith(`${href}/`);

@@ -1,0 +1,190 @@
+/* R101 - Layout "vidro sobre foto", como no vídeo de referência (Glassy Dashboard), com a identidade da Rocha.
+   - Fundo: a fachada do Easy Rota do Mar ao pôr do sol, nítida, com véu escuro para dar leitura.
+   - Menu: trilho de ícones flutuando à esquerda; abre com os nomes ao passar o mouse (ou pelo teclado).
+   - Topo: marca à esquerda, atalhos em pílulas no centro, ajuda/sair/iniciais em botões redondos à direita.
+   - Cartões: vidro fosco mais forte; "O que você quer fazer?" em cartões coloridos translúcidos.
+   Só tela (impressão continua clara). Carregado por último no layout do portal. */
+@media screen {
+  /* ---------- Fundo ---------- */
+  html .rocha-portal::before {
+    inset: 0;
+    filter: none;
+    opacity: 1;
+    background: url('/experiencia/easy-rota-do-mar/erm-fachada.webp') center 35% / cover no-repeat;
+  }
+  html .rocha-portal::after {
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(20, 10, 14, 0.35) 0%, rgba(20, 10, 14, 0) 60%),
+      linear-gradient(180deg, rgba(20, 10, 14, 0.62) 0%, rgba(28, 12, 16, 0.48) 38%, rgba(20, 10, 14, 0.72) 100%);
+  }
+  html .rocha-portal {
+    --vidro-blur: blur(26px) saturate(150%);
+    --r101-vidro: rgba(34, 22, 26, 0.5);
+    --r101-vidro-forte: rgba(30, 18, 22, 0.58);
+    --r101-borda: rgba(255, 255, 255, 0.16);
+    --r101-raio: 22px;
+  }
+
+  /* ---------- Estrutura: trilho fixo à esquerda, conteúdo ocupa a largura ---------- */
+  html .rocha-portal.r83-shell { display: block; grid-template-columns: none; min-height: 100vh; }
+  html .rocha-portal.r83-shell .r83-workspace { margin-left: 104px; min-height: 100vh; display: flex; flex-direction: column; background: transparent; }
+
+  /* ---------- Trilho de ícones ---------- */
+  html .rocha-portal.r83-shell .r83-sidebar {
+    position: fixed; z-index: 40; left: 20px; top: 50%; transform: translateY(-50%);
+    width: 64px; max-height: calc(100vh - 150px); height: auto;
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 10px 8px; border-radius: 34px; overflow-x: clip; overflow-y: auto; scrollbar-width: none;
+    background: var(--r101-vidro-forte); border: 1px solid var(--r101-borda);
+    backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur);
+    box-shadow: 0 16px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: width 220ms ease, border-radius 220ms ease, box-shadow 220ms ease;
+  }
+  html .rocha-portal.r83-shell .r83-sidebar::-webkit-scrollbar { display: none; }
+  html .rocha-portal.r83-shell .r83-sidebar:hover,
+  html .rocha-portal.r83-shell .r83-sidebar:focus-within { width: 292px; border-radius: 26px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5); }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-brand,
+  html .rocha-portal.r83-shell .r83-sidebar .r85-quem { display: none; }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav { gap: 4px; }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav-group {
+    margin: 10px 8px 2px; height: 0; overflow: hidden; opacity: 0; white-space: nowrap; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+    transition: opacity 150ms, height 150ms;
+  }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav-group:first-child { display: none; }
+  html .rocha-portal.r83-shell .r83-sidebar:hover .r83-nav-group,
+  html .rocha-portal.r83-shell .r83-sidebar:focus-within .r83-nav-group { height: 16px; opacity: 1; }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a {
+    display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px; border-radius: 26px; white-space: nowrap; background: transparent;
+  }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav .r84-icone-bloco {
+    width: 40px; height: 40px; flex: none; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08); color: #fff; box-shadow: none;
+  }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a { min-width: 0; max-width: 100%; }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a > span:last-child { opacity: 0; transition: opacity 150ms; min-width: 0; overflow: hidden; }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a > span:last-child strong,
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a > span:last-child small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html .rocha-portal.r83-shell .r83-sidebar:hover .r83-nav a > span:last-child,
+  html .rocha-portal.r83-shell .r83-sidebar:focus-within .r83-nav a > span:last-child { opacity: 1; }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a:hover { background: rgba(255, 255, 255, 0.08); }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a:hover .r84-icone-bloco { background: rgba(255, 255, 255, 0.16); }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a[aria-current='page'] { background: rgba(255, 255, 255, 0.1); }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a[aria-current='page'] .r84-icone-bloco { background: #fff; color: #2b0f14; }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a[aria-current='page'] strong { color: #fff; }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a[aria-current='page'] small { color: rgba(255, 255, 255, 0.75); }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-sair { margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-sair button {
+    min-height: 44px; border-radius: 22px; justify-content: flex-start; padding: 0 12px; white-space: nowrap; overflow: hidden; border: 0; background: rgba(255, 255, 255, 0.06);
+  }
+
+  /* ---------- Topo ---------- */
+  html .rocha-portal.r83-shell .r83-topbar {
+    position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+    min-height: 76px; padding: 14px 28px 10px 8px; background: transparent; border: 0; box-shadow: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  html .rocha-portal.r83-shell .r83-topbar::before {
+    content: ''; position: absolute; inset: 0 0 -24px; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(20, 10, 14, 0.55), rgba(20, 10, 14, 0));
+  }
+  html .rocha-portal.r83-shell .r101-marca { display: inline-flex; align-items: center; padding: 6px 4px; }
+  html .rocha-portal.r83-shell .r101-marca img { width: 112px; height: auto; display: block; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35)); }
+  html .rocha-portal.r83-shell .r83-topbar-title { display: none; }
+  html .rocha-portal.r83-shell .r101-pilulas { justify-self: center; display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: var(--r101-vidro-forte); border: 1px solid var(--r101-borda); backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+  html .rocha-portal.r83-shell .r101-pilulas a {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 16px; border-radius: 999px;
+    color: rgba(255, 255, 255, 0.86); font-size: 14px; font-weight: 500; white-space: nowrap; border: 1px solid transparent; transition: background 150ms, color 150ms;
+  }
+  html .rocha-portal.r83-shell .r101-pilulas a:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  html .rocha-portal.r83-shell .r101-pilulas a[aria-current='page'] { background: #fff; color: #2b0f14; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+  html .rocha-portal.r83-shell .r83-topbar-actions { display: flex; align-items: center; gap: 8px; justify-self: end; }
+  html .rocha-portal.r83-shell .r83-topbar-actions .r83-topbar-help,
+  html .rocha-portal.r83-shell .r83-topbar-actions form button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%;
+    background: var(--r101-vidro-forte); border: 1px solid var(--r101-borda); color: #fff; backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur);
+    cursor: pointer; transition: background 150ms;
+  }
+  html .rocha-portal.r83-shell .r83-topbar-actions .r83-topbar-help:hover,
+  html .rocha-portal.r83-shell .r83-topbar-actions form button:hover { background: rgba(255, 255, 255, 0.18); }
+  html .rocha-portal.r83-shell .r101-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html .rocha-portal.r83-shell .r101-avatar {
+    position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #e0464f, #8a1c1c); color: #fff; font-weight: 700; font-size: 14px; letter-spacing: 0.02em;
+    border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); cursor: default;
+  }
+  html .rocha-portal.r83-shell .r101-avatar i { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; background: #34c27a; border: 2px solid #1c0a0e; }
+
+  /* ---------- Conteúdo ---------- */
+  html .rocha-portal.r83-shell .rocha-portal-main { padding: 18px 28px 64px 8px; max-width: 1400px; }
+  html .rocha-portal.r83-shell .rocha-portal-foot { background: transparent; border-top: 0; color: rgba(255, 255, 255, 0.6); padding: 18px 28px 24px 8px; }
+
+  /* Cartões: vidro mais forte, cantos maiores (o mesmo seletor-base do R91) */
+  html .rocha-portal .r84-cartao,
+  html .rocha-portal .r81-panel,
+  html .rocha-portal .r81-kpi,
+  html .rocha-portal .r84-ajuda-pagina,
+  html .rocha-portal .r81-project-search {
+    background: var(--r101-vidro); border-color: var(--r101-borda); border-radius: var(--r101-raio);
+    backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur);
+  }
+
+  /* Cabeçalho de página: título grande direto sobre a foto, sem caixa (como "Good evening, Robert") */
+  html .rocha-portal .r84-cabecalho {
+    background: transparent; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 6px 0 4px;
+  }
+  html .rocha-portal .r84-cabecalho::before, html .rocha-portal .r84-cabecalho::after { display: none; }
+  html .rocha-portal .r84-cabecalho h1 { font-size: clamp(28px, 3vw, 40px); font-weight: 600; letter-spacing: -0.01em; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
+  html .rocha-portal .r84-cabecalho p { color: rgba(255, 255, 255, 0.78); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5); }
+  html .rocha-portal .r84-cabecalho .r84-icone-bloco-lg { border-radius: 16px; background: rgba(255, 255, 255, 0.12); border: 1px solid var(--r101-borda); }
+  html .rocha-portal .r84-cabecalho-acoes .r84-btn-sec { border-radius: 999px; background: var(--r101-vidro-forte); border-color: var(--r101-borda); }
+
+  /* Números (KPIs): cartões de estatística do vídeo — ícone redondo, seta no canto, número grande */
+  html .rocha-portal .r81-kpi { position: relative; padding: 18px; min-height: 128px; align-items: flex-start; }
+  html .rocha-portal .r81-kpi::after { content: '↗'; position: absolute; top: 14px; right: 16px; color: rgba(255, 255, 255, 0.5); font-size: 15px; }
+  html .rocha-portal .r81-kpi .r84i-kpi-icone { border-radius: 12px; }
+  html .rocha-portal .r81-kpi strong { font-size: 30px; letter-spacing: -0.01em; }
+
+  /* "O que você quer fazer?": cartões coloridos translúcidos (azul, dourado, roxo, verde) */
+  html .rocha-portal .r83-comece-grid > a { --r101-tile: #4a7fd6; }
+  html .rocha-portal .r83-comece-grid > a:nth-child(2) { --r101-tile: #c9963a; }
+  html .rocha-portal .r83-comece-grid > a:nth-child(3) { --r101-tile: #8b6fe0; }
+  html .rocha-portal .r83-comece-grid > a:nth-child(4) { --r101-tile: #2fae6e; }
+  html .rocha-portal .r83-comece-grid > a:nth-child(5) { --r101-tile: #d6464f; }
+  html .rocha-portal .r83-comece-grid > a.r84-comece-cartao {
+    position: relative; overflow: hidden; padding: 0 0 16px; gap: 6px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--r101-tile) 62%, transparent) 0, color-mix(in srgb, var(--r101-tile) 48%, transparent) 108px, var(--r101-vidro) 108px);
+    border: 1px solid color-mix(in srgb, var(--r101-tile) 45%, rgba(255, 255, 255, 0.2));
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+  html .rocha-portal .r83-comece-grid > a.r84-comece-cartao:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
+  html .rocha-portal .r83-comece-grid > a.r84-comece-cartao .r84-icone-bloco-lg {
+    margin: 18px 18px 46px; width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  html .rocha-portal .r83-comece-grid > a.r84-comece-cartao strong,
+  html .rocha-portal .r83-comece-grid > a.r84-comece-cartao small,
+  html .rocha-portal .r83-comece-grid > a.r84-comece-cartao .r84-comece-cta { margin-left: 18px; margin-right: 18px; }
+  html .rocha-portal .r83-comece-grid > a.r84-comece-cartao .r84-comece-cta { color: #fff; }
+  html .rocha-portal .r83-comece h2, html .rocha-portal .r81-section-heading h2 { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5); }
+
+  /* ---------- Celular e telas menores ---------- */
+  @media (max-width: 1100px) {
+    html .rocha-portal.r83-shell .r101-pilulas a { padding: 0 11px; font-size: 13px; }
+  }
+  @media (max-width: 900px) {
+    html .rocha-portal.r83-shell .r83-sidebar { display: none; }
+    html .rocha-portal.r83-shell .r83-workspace { margin-left: 0; }
+    html .rocha-portal.r83-shell .r83-topbar { grid-template-columns: auto 1fr auto; padding: 10px 14px; min-height: 64px; }
+    html .rocha-portal.r83-shell .r101-marca { display: none; }
+    html .rocha-portal.r83-shell .r101-pilulas { display: none; }
+    html .rocha-portal.r83-shell .r83-topbar-title { display: block; justify-self: start; min-width: 0; font-size: 13px; color: rgba(255, 255, 255, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    html .rocha-portal.r83-shell .r83-mobile-menu > summary { border-radius: 999px; background: var(--r101-vidro-forte); border: 1px solid var(--r101-borda); }
+    html .rocha-portal.r83-shell .rocha-portal-main { padding: 12px 14px 48px; }
+    html .rocha-portal.r83-shell .rocha-portal-foot { padding: 16px 14px 24px; }
+    html .rocha-portal.r83-shell .r83-topbar-actions .r83-topbar-help,
+    html .rocha-portal.r83-shell .r83-topbar-actions form button,
+    html .rocha-portal.r83-shell .r101-avatar { width: 40px; height: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html .rocha-portal.r83-shell .r83-sidebar, html .rocha-portal .r83-comece-grid > a.r84-comece-cartao { transition: none; }
+  }
+}

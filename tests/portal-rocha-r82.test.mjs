@@ -7,8 +7,9 @@ const read = (p) => readFileSync(join(process.cwd(), p), 'utf8');
 
 test('R82: menu lateral e mobile levam à Central e ao simulador de entrada', () => {
   const layout = read('app/portal/layout.tsx');
-  assert.equal((layout.match(/href="\/portal\/central"/g) || []).length, 2);
-  assert.equal((layout.match(/href="\/portal\/simulador"/g) || []).length, 2);
+  // R101: menu lateral, menu do celular e pílulas do topo.
+  assert.equal((layout.match(/href="\/portal\/central"/g) || []).length, 3);
+  assert.equal((layout.match(/href="\/portal\/simulador"/g) || []).length, 3);
   assert.match(layout, /if\(!portalCookieValid\(cookie\)\)/);
   assert.doesNotMatch(layout, /localStorage|mockAdmin/);
 });
