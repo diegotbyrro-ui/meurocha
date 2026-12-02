@@ -426,7 +426,7 @@
 .esp-precos-tabela thead th small { display: block; font-weight: 400; color: var(--esp-texto-2); }
 .esp-precos-tabela tbody th { font-size: 13px; text-align: right; padding-right: 6px; white-space: nowrap; color: var(--esp-texto-2); }
 .esp-precos-tabela td { padding: 0; }
-.esp-preco-cel { width: 100%; min-width: 112px; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.14); border-left: 4px solid var(--esp-disp); background: rgba(0, 0, 0, 0.25); color: var(--esp-texto); font: 500 13.5px/1 inherit; font-variant-numeric: tabular-nums; text-align: right; }
+.esp-preco-cel { width: 100%; min-width: 112px; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.14); border-left: 4px solid var(--esp-disp); background: rgba(0, 0, 0, 0.25); color: var(--esp-texto); font-family: inherit; font-size: 13.5px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; text-align: right; }
 .esp-preco-cel:focus { outline: 2px solid #fff; outline-offset: 1px; background: rgba(0, 0, 0, 0.4); }
 .esp-preco-cel.esp-st-reservado { border-left-color: var(--esp-res); }
 .esp-preco-cel.esp-st-bloqueado { border-left-color: var(--esp-blo); }
