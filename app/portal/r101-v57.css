@@ -74,8 +74,11 @@
   html .rocha-portal.r83-shell .r83-sidebar .r83-nav a[aria-current='page'] small { color: rgba(255, 255, 255, 0.75); }
   html .rocha-portal.r83-shell .r83-sidebar .r83-sair { margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
   html .rocha-portal.r83-shell .r83-sidebar .r83-sair button {
-    min-height: 44px; border-radius: 22px; justify-content: flex-start; padding: 0 12px; white-space: nowrap; overflow: hidden; border: 0; background: rgba(255, 255, 255, 0.06);
+    min-height: 44px; border-radius: 22px; justify-content: flex-start; padding: 0 13px; white-space: nowrap; overflow: hidden; border: 0; background: rgba(255, 255, 255, 0.06);
+    font-size: 0; /* fechado: só o ícone */
   }
+  html .rocha-portal.r83-shell .r83-sidebar:hover .r83-sair button,
+  html .rocha-portal.r83-shell .r83-sidebar:focus-within .r83-sair button { font-size: 14px; }
 
   /* ---------- Topo ---------- */
   html .rocha-portal.r83-shell .r83-topbar {
