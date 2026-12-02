@@ -6,7 +6,7 @@ name: Dependências e auditoria
 on:
   push:
     branches: ['seguranca/**']
-    paths: ['package.json', 'apps/conviterocha/package.json', '.github/workflows/dependencias.yml']
+    paths: ['package.json', 'apps/conviterocha/package.json', 'eslint.config.mjs', '.github/workflows/dependencias.yml']
   workflow_dispatch:
 
 permissions:

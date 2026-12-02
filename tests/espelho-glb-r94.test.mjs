@@ -56,5 +56,5 @@ test('R94 arquivos: three.js local, modelo leve, R da Rocha e troca para o préd
   const app = read('lib/espelho-app.mjs');
   assert.match(app, /aoFalhar: \(\) => \{ st\.usarGLB = false; desenharPalco\(\); \}/);
   assert.match(app, /temWebGL\(\)/);
-  assert.match(read('.eslintrc.json'), /public\/vendor\/\*\*/);
+  assert.match(read('eslint.config.mjs'), /public\/vendor\/\*\*/);
 });
