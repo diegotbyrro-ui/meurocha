@@ -1,6 +1,6 @@
 # Auditoria de dependências — apps/conviterocha
 
-Gerado em 2026-12-02 14:26 UTC (commit 5bbbffe).
+Gerado em 2026-12-02 14:36 UTC (commit a540f79).
 
 ## npm audit (tudo)
 ```
@@ -33,7 +33,7 @@ rocha-salao-lp@1.0.0-hostinger /home/runner/work/meurocha/meurocha/apps/conviter
 ### Saída: ci2
 ```
 
-added 62 packages in 4s
+added 62 packages in 12s
 ```
 
 ### Saída: tc2

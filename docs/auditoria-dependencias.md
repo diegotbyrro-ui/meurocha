@@ -1,6 +1,6 @@
 # Auditoria de dependências
 
-Gerado em 2026-12-02 14:25 UTC pelo workflow .github/workflows/dependencias.yml (commit 5bbbffe).
+Gerado em 2026-12-02 14:34 UTC pelo workflow .github/workflows/dependencias.yml (commit a540f79).
 
 ## npm audit (tudo)
 ```
@@ -16,29 +16,43 @@ found 0 vulnerabilities
 ## Versões resolvidas
 ```
 plataforma-rocha@0.1.0 /home/runner/work/meurocha/meurocha
+├─┬ @eslint/eslintrc@3.3.7
+│ └── minimatch@3.1.5
 ├─┬ eslint-config-next@15.5.29
+│ ├─┬ @typescript-eslint/eslint-plugin@8.72.2
+│ │ ├─┬ @typescript-eslint/type-utils@8.72.2
+│ │ │ └── eslint@9.39.5 deduped
+│ │ ├─┬ @typescript-eslint/utils@8.72.2
+│ │ │ └── eslint@9.39.5 deduped
+│ │ └── eslint@9.39.5 deduped
 │ ├─┬ @typescript-eslint/parser@8.72.2
-│ │ └─┬ @typescript-eslint/typescript-estree@8.72.2 overridden
-│ │   └── minimatch@11.0.10 overridden
+│ │ ├─┬ @typescript-eslint/typescript-estree@8.72.2 overridden
+│ │ │ └── minimatch@11.0.10 overridden
+│ │ └── eslint@9.39.5 deduped
+│ ├─┬ eslint-import-resolver-typescript@3.10.1
+│ │ └── eslint@9.39.5 deduped
 │ ├─┬ eslint-plugin-import@2.32.0
+│ │ ├── eslint@9.39.5 deduped
 │ │ └── minimatch@3.1.5 deduped
 │ ├─┬ eslint-plugin-jsx-a11y@6.10.2
+│ │ ├── eslint@9.39.5 deduped
 │ │ └── minimatch@3.1.5 deduped
-│ └─┬ eslint-plugin-react@7.37.5
-│   └── minimatch@3.1.5 deduped
-├─┬ eslint@8.57.1
-│ ├─┬ @eslint/eslintrc@2.1.4
+│ ├─┬ eslint-plugin-react-hooks@5.2.0
+│ │ └── eslint@9.39.5 deduped
+│ ├─┬ eslint-plugin-react@7.37.5
+│ │ ├── eslint@9.39.5 deduped
 │ │ └── minimatch@3.1.5 deduped
-│ ├─┬ @humanwhocodes/config-array@0.13.0
+│ └── eslint@9.39.5 deduped
+├─┬ eslint@9.39.5
+│ ├─┬ @eslint-community/eslint-utils@4.10.1
+│ │ └── eslint@9.39.5 deduped
+│ ├─┬ @eslint/config-array@0.21.2
 │ │ └── minimatch@3.1.5 deduped
 │ ├── cross-spawn@7.1.2 overridden
-│ ├─┬ file-entry-cache@6.0.1
-│ │ └─┬ flat-cache@3.2.0
-│ │   ├── flatted@3.5.1 overridden
-│ │   └─┬ rimraf@3.0.2
-│ │     └─┬ glob@7.2.3
-│ │       └── minimatch@3.1.5 deduped
-│ └── minimatch@3.1.5
+│ ├─┬ file-entry-cache@8.0.0
+│ │ └─┬ flat-cache@4.0.1
+│ │   └── flatted@3.5.1 overridden
+│ └── minimatch@3.1.5 deduped
 └─┬ next@15.5.29
   └── postcss@8.5.34 overridden
 
@@ -49,7 +63,7 @@ plataforma-rocha@0.1.0 /home/runner/work/meurocha/meurocha
 | Checagem | Resultado |
 | --- | --- |
 | Tipos (tsc) | ok |
-| Testes | ok |
+| Testes | FALHOU (1) |
 | ESLint | ok |
 | next build | ok |
 
@@ -67,42 +81,42 @@ plataforma-rocha@0.1.0 /home/runner/work/meurocha/meurocha
 # Subtest: R6 mantem referencias a fontes reais desativadas ate conexao
 ok 452 - R6 mantem referencias a fontes reais desativadas ate conexao
   ---
-  duration_ms: 0.203336
+  duration_ms: 0.227479
   type: 'test'
   ...
 # Subtest: R86: todas as páginas do site têm o botão Portal do Corretor (topo e menu do celular)
 ok 453 - R86: todas as páginas do site têm o botão Portal do Corretor (topo e menu do celular)
   ---
-  duration_ms: 64.021361
+  duration_ms: 82.286319
   type: 'test'
   ...
 # Subtest: R86: Easy Rota do Mar no site abre a página-experiência
 ok 454 - R86: Easy Rota do Mar no site abre a página-experiência
   ---
-  duration_ms: 0.870772
+  duration_ms: 0.96071
   type: 'test'
   ...
 # Subtest: R91 tema vidro: carregado por último no layout do portal
 ok 455 - R91 tema vidro: carregado por último no layout do portal
   ---
-  duration_ms: 0.6272
+  duration_ms: 0.839129
   type: 'test'
   ...
 # Subtest: R91 tema vidro: só na tela (impressão da proposta continua clara)
 ok 456 - R91 tema vidro: só na tela (impressão da proposta continua clara)
   ---
-  duration_ms: 0.42337
+  duration_ms: 0.623307
   type: 'test'
   ...
 1..456
 # tests 491
 # suites 10
-# pass 491
-# fail 0
+# pass 490
+# fail 1
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1177.431971
+# duration_ms 1704.974112
 ```
 
 ### Saída: lt
