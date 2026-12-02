@@ -224,3 +224,20 @@ test('R90 arquivos: SQL com RLS, APIs protegidas e menu do portal', () => {
   assert.doesNotMatch(publico, /carregarEspelho/);
   assert.match(read('app/portal/layout.tsx'), /href="\/portal\/espelho"/);
 });
+
+test('R99: disponibilidade fechada ao público por enquanto (só no portal)', async () => {
+  const { DISPONIBILIDADE_PUBLICA } = await import('../lib/espelho-publico.mjs');
+  assert.equal(DISPONIBILIDADE_PUBLICA, false);
+  // botão da apresentação só aparece com a chave ligada
+  assert.match(read('app/experiencia/easy-rota-do-mar/EasyRotaClient.tsx'), /\{DISPONIBILIDADE_PUBLICA \? <button[^]*?Disponibilidade<\/button> : null\}/);
+  // página pública responde "não encontrada" e não é indexada
+  const pagina = read('app/experiencia/easy-rota-do-mar/disponibilidade/page.tsx');
+  assert.match(pagina, /if \(!DISPONIBILIDADE_PUBLICA\) notFound\(\);/);
+  assert.match(pagina, /robots: \{ index: false, follow: false \}/);
+  // API pública devolve 404 antes de tocar no banco
+  const api = read('app/api/publico/espelho/[emp]/route.ts');
+  const corte = api.indexOf('if (!DISPONIBILIDADE_PUBLICA)');
+  assert.ok(corte > 0 && corte < api.indexOf('espelhoPublico(supabaseAdmin()'), 'checa a chave antes de ler o banco');
+  // o portal continua com o espelho
+  assert.match(read('app/portal/layout.tsx'), /href="\/portal\/espelho"/);
+});
