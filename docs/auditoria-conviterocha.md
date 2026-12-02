@@ -1,6 +1,6 @@
 # Auditoria de dependências — apps/conviterocha
 
-Gerado em 2026-12-02 14:36 UTC (commit a540f79).
+Gerado em 2026-12-02 14:38 UTC (commit 73d304a).
 
 ## npm audit (tudo)
 ```
