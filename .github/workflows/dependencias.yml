@@ -1,0 +1,80 @@
+# Atualiza o package-lock.json depois de mudanças no package.json (versões/overrides de segurança),
+# roda auditoria, checagem de tipos, testes e build, e grava o resultado em docs/auditoria-dependencias.md.
+# Roda só em branches seguranca/** (o main recebe o resultado já conferido).
+name: Dependências e auditoria
+
+on:
+  push:
+    branches: ['seguranca/**']
+    paths: ['package.json', '.github/workflows/dependencias.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Atualiza o package-lock.json
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Instala exatamente o lock novo
+        run: npm ci --no-audit --no-fund
+
+      - name: Auditoria, tipos, testes e build
+        run: |
+          set +e
+          {
+            echo "# Auditoria de dependências"
+            echo
+            echo "Gerado em $(date -u +'%Y-%m-%d %H:%M UTC') pelo workflow .github/workflows/dependencias.yml (commit ${GITHUB_SHA::7})."
+            echo
+            echo "## npm audit (tudo)"
+            echo '```'
+            npm audit 2>&1 | tail -n 80
+            echo "exit: $?"
+            echo '```'
+            echo
+            echo "## npm audit --omit=dev (só o que vai para produção)"
+            echo '```'
+            npm audit --omit=dev 2>&1 | tail -n 40
+            echo '```'
+            echo
+            echo "## Versões resolvidas"
+            echo '```'
+            npm ls cross-spawn flatted postcss minimatch next --all 2>&1 | head -n 60
+            echo '```'
+          } > /tmp/relatorio.md
+          tc=0; npm run typecheck > /tmp/tc.txt 2>&1 || tc=$?
+          ts=0; npm test > /tmp/ts.txt 2>&1 || ts=$?
+          lt=0; npx eslint . --ext .js,.mjs,.ts,.tsx > /tmp/lt.txt 2>&1 || lt=$?
+          bd=0; npm run build > /tmp/bd.txt 2>&1 || bd=$?
+          {
+            echo
+            echo "## Checagens"
+            echo
+            echo "| Checagem | Resultado |"
+            echo "| --- | --- |"
+            echo "| Tipos (tsc) | $([ $tc = 0 ] && echo ok || echo "FALHOU ($tc)") |"
+            echo "| Testes | $([ $ts = 0 ] && echo ok || echo "FALHOU ($ts)") |"
+            echo "| ESLint | $([ $lt = 0 ] && echo ok || echo "FALHOU ($lt)") |"
+            echo "| next build | $([ $bd = 0 ] && echo ok || echo "FALHOU ($bd)") |"
+            for f in tc ts lt bd; do
+              echo; echo "### Saída: $f"; echo '```'; tail -n 40 /tmp/$f.txt; echo '```'
+            done
+          } >> /tmp/relatorio.md
+          mkdir -p docs && cp /tmp/relatorio.md docs/auditoria-dependencias.md
+
+      - name: Grava o lock e o relatório no branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json docs/auditoria-dependencias.md
+          git commit -m "chore(deps): lock atualizado e relatório de auditoria (automático)" || echo "nada para gravar"
+          git push
