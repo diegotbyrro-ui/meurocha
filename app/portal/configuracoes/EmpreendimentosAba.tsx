@@ -6,6 +6,8 @@ import Icone from '../ui/Icone';
 import { chamar } from '../ui/api';
 import { gerarIdEmpreendimento, montarEstrutura, resumoEstrutura } from '@/lib/espelho-empreendimentos.mjs';
 
+type ResumoBloco = { id: string; nome: string; total: number; primeiro?: number | string; ultimo?: number | string; andares: string; tipos: Record<string, number> };
+
 type Tipologia = { tipologia: string; area: number | null };
 type BlocoSalvo = { id: string; nome: string; andares: number; primeiro_andar: number; por_andar: number; numeracao: 'andar' | 'sequencial'; inicio: number | null; fim: number | null; tipologias: Record<string, Tipologia> };
 type Emp = { id: string; nome: string; blocos: BlocoSalvo[]; unidades: number; contagem: Record<string, number>; contratos: number; travado: boolean };
@@ -134,7 +136,7 @@ export default function EmpreendimentosAba({ aoMudar }: { aoMudar: (msg: string)
         {estrutura && !estrutura.ok ? <p className="cfg-erro">{estrutura.erro}</p> : null}
         {resumo ? <>
           <p className="cfg-total-grande"><strong>{resumo.total}</strong> unidades</p>
-          <ul className="cfg-previa-blocos">{resumo.blocos.map((b) => <li key={b.id}>
+          <ul className="cfg-previa-blocos">{resumo.blocos.map((b: ResumoBloco) => <li key={b.id}>
             <strong>{b.nome}</strong>
             <span>{b.total} aptos · andares {b.andares}</span>
             <span>Numeração {b.primeiro} a {b.ultimo}</span>
