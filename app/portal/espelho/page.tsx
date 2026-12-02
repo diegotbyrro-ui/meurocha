@@ -50,6 +50,6 @@ export default async function PortalEspelho({ searchParams }: { searchParams: Pr
       <SeletorEmpreendimento lista={lista} atual={atual} />
       {perfil?.admin ? <Link href="/portal/configuracoes?aba=empreendimentos" className="r84-btn-sec"><Icone nome="engrenagem" tamanho={16} /> Cadastrar ou editar empreendimento</Link> : null}
     </div>
-    <EspelhoMontado key={atual} modo={equipe ? 'equipe' : 'corretor'} podeEditar={editar} empreendimentoId={atual} simuladorUrl="/portal/simulador" financeiroUrl={equipe && pode(perfil, 'financeiro_editar') ? '/portal/financeiro/novo' : undefined} />
+    <EspelhoMontado key={atual} modo={equipe ? 'equipe' : 'corretor'} podeEditar={editar} podeSite={Boolean(perfil?.admin)} empreendimentoId={atual} simuladorUrl="/portal/simulador" financeiroUrl={equipe && pode(perfil, 'financeiro_editar') ? '/portal/financeiro/novo' : undefined} />
   </>;
 }

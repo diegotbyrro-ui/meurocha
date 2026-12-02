@@ -79,7 +79,9 @@ test('R21: proxy seguro, pagina institucional e informacoes preservados', () => 
   assert.match(client,/erm20-institutional/);
 });
 test('R21: sem SQL, login, cotacoes ou API inventados', () => {
-  assert.doesNotMatch(client,/<form\b|createClient\(|supabase\.from\(|fetch\('/i);
+  // R100: a única chamada permitida é a situação pública do espelho (diz só se o botão Disponibilidade aparece).
+  const semSituacao = client.replace("fetch('/api/publico/espelho/easy-rota-do-mar/situacao'", '');
+  assert.doesNotMatch(semSituacao,/<form\b|createClient\(|supabase\.from\(|fetch\('/i);
   assert.doesNotMatch(client,/R\$\s*\d/);
   assert.match(client,/3D NÃO GEORREFERENCIADO/);
 });

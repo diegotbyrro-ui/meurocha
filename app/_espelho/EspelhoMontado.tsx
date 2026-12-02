@@ -18,9 +18,11 @@ async function pedir(url: string, init?: RequestInit) {
   return dados;
 }
 
-export default function EspelhoMontado({ modo, podeEditar = false, empreendimentoId, contatoUrl, simuladorUrl, financeiroUrl }: {
+export default function EspelhoMontado({ modo, podeEditar = false, podeSite = false, empreendimentoId, contatoUrl, simuladorUrl, financeiroUrl }: {
   modo: Modo;
   podeEditar?: boolean;
+  /** R100: pode mudar o que aparece no site (diretoria / desenvolvedor). */
+  podeSite?: boolean;
   empreendimentoId: string;
   contatoUrl?: string;
   simuladorUrl?: string;
@@ -41,9 +43,9 @@ export default function EspelhoMontado({ modo, podeEditar = false, empreendiment
             config: (dados: unknown) => pedir(`/api/portal/espelho/config?emp=${emp}`, { method: 'PATCH', body: JSON.stringify(dados) }),
           } : {}),
         };
-    const app = montarEspelho(raiz.current, { modo, empreendimentoId, api, contatoUrl, simuladorUrl, financeiroUrl, atualizarACadaMs: 30000 });
+    const app = montarEspelho(raiz.current, { modo, empreendimentoId, api, contatoUrl, simuladorUrl, financeiroUrl, podeSite, atualizarACadaMs: 30000 });
     return () => app.destruir();
-  }, [modo, podeEditar, empreendimentoId, contatoUrl, simuladorUrl, financeiroUrl]);
+  }, [modo, podeEditar, podeSite, empreendimentoId, contatoUrl, simuladorUrl, financeiroUrl]);
 
   return <div ref={raiz} className="esp-raiz" />;
 }

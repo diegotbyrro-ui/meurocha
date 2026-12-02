@@ -194,10 +194,19 @@ test('R90 repo: reserva por ids e conflito quando outra pessoa já mudou', async
 
 test('R90 repo: config do site e histórico', async () => {
   const db = banco();
-  const r = await salvarConfig(db, EMP, { exibir_precos_site: true, reserva_horas_padrao: 72 }, PESSOA);
+  // R100: mudar o que o site mostra é só da diretoria (podeSite).
+  const negado = await salvarConfig(db, EMP, { exibir_precos_site: true }, PESSOA);
+  assert.equal(negado.ok, false);
+  assert.equal(negado.status, 403);
+  assert.equal((await salvarConfig(db, EMP, { reserva_horas_padrao: 72 }, PESSOA)).ok, true, 'prazo da reserva não precisa ser diretoria');
+  // antes de publicar, o site não recebe nada
+  assert.equal((await espelhoPublico(db, EMP, { agora: AGORA })).status, 404);
+  const r = await salvarConfig(db, EMP, { exibir_precos_site: true, publicado_site: true, reserva_horas_padrao: 72 }, PESSOA, { podeSite: true });
   assert.equal(r.ok, true);
   assert.equal(r.config.exibir_precos_site, true);
-  assert.equal((await salvarConfig(db, EMP, { exibir_precos_site: 'sim' }, PESSOA)).ok, false);
+  assert.equal(r.config.publicado_site, true);
+  assert.equal(r.config.vendas_abertas_site, true);
+  assert.equal((await salvarConfig(db, EMP, { exibir_precos_site: 'sim' }, PESSOA, { podeSite: true })).ok, false);
   const pub = await espelhoPublico(db, EMP, { agora: AGORA });
   assert.equal(pub.ok, true);
   assert.equal(pub.unidades[0].preco, 301000);
@@ -225,19 +234,48 @@ test('R90 arquivos: SQL com RLS, APIs protegidas e menu do portal', () => {
   assert.match(read('app/portal/layout.tsx'), /href="\/portal\/espelho"/);
 });
 
-test('R99: disponibilidade fechada ao público por enquanto (só no portal)', async () => {
-  const { DISPONIBILIDADE_PUBLICA } = await import('../lib/espelho-publico.mjs');
-  assert.equal(DISPONIBILIDADE_PUBLICA, false);
-  // botão da apresentação só aparece com a chave ligada
-  assert.match(read('app/experiencia/easy-rota-do-mar/EasyRotaClient.tsx'), /\{DISPONIBILIDADE_PUBLICA \? <button[^]*?Disponibilidade<\/button> : null\}/);
-  // página pública responde "não encontrada" e não é indexada
+test('R100: site e vendas — diretoria publica, fecha vendas e o site obedece', async () => {
+  const { situacaoSite } = await import('../lib/espelho-vendas-repo.mjs');
+  const db = banco();
+  assert.deepEqual(await situacaoSite(db, EMP), { ok: true, publicado: false });
+  await salvarConfig(db, EMP, { publicado_site: true, exibir_precos_site: true }, PESSOA, { podeSite: true });
+  assert.deepEqual(await situacaoSite(db, EMP), { ok: true, publicado: true });
+  const aberto = await espelhoPublico(db, EMP, { agora: AGORA });
+  assert.equal(aberto.ok, true);
+  assert.ok(aberto.resumo.disponivel > 0);
+  assert.equal(aberto.config.vendas_abertas_site, true);
+  // fecha as vendas: no site, nada disponível e nenhum preço; vendidas continuam vendidas
+  await salvarConfig(db, EMP, { vendas_abertas_site: false }, PESSOA, { podeSite: true });
+  const fechado = await espelhoPublico(db, EMP, { agora: AGORA });
+  assert.equal(fechado.resumo.disponivel, 0);
+  assert.equal(fechado.resumo.reservado, 0);
+  assert.equal(fechado.resumo.vendido, aberto.resumo.vendido);
+  assert.ok(fechado.unidades.every((u) => u.preco === null && u.condicao === ''));
+  assert.equal(fechado.config.vendas_abertas_site, false);
+  // no portal nada muda
+  const portal = await carregarEspelho(db, EMP, { agora: AGORA });
+  assert.equal(portal.ok, true);
+  // despublica: some de novo
+  await salvarConfig(db, EMP, { publicado_site: false }, PESSOA, { podeSite: true });
+  assert.equal((await espelhoPublico(db, EMP, { agora: AGORA })).status, 404);
+});
+
+test('R100 arquivos: página, botão e APIs públicas seguem o que está publicado', () => {
   const pagina = read('app/experiencia/easy-rota-do-mar/disponibilidade/page.tsx');
-  assert.match(pagina, /if \(!DISPONIBILIDADE_PUBLICA\) notFound\(\);/);
+  assert.match(pagina, /if \(!r\.ok \|\| !r\.publicado\) notFound\(\);/);
   assert.match(pagina, /robots: \{ index: false, follow: false \}/);
-  // API pública devolve 404 antes de tocar no banco
-  const api = read('app/api/publico/espelho/[emp]/route.ts');
-  const corte = api.indexOf('if (!DISPONIBILIDADE_PUBLICA)');
-  assert.ok(corte > 0 && corte < api.indexOf('espelhoPublico(supabaseAdmin()'), 'checa a chave antes de ler o banco');
-  // o portal continua com o espelho
+  assert.match(pagina, /export const dynamic = 'force-dynamic'/);
+  const cliente = read('app/experiencia/easy-rota-do-mar/EasyRotaClient.tsx');
+  assert.match(cliente, /\{disponibilidadeNoSite \? <button[^]*?Disponibilidade<\/button> : null\}/);
+  assert.match(cliente, /\/api\/publico\/espelho\/easy-rota-do-mar\/situacao/);
+  const situacao = read('app/api/publico/espelho/[emp]/situacao/route.ts');
+  assert.match(situacao, /situacaoSite/);
+  assert.doesNotMatch(situacao, /unidades/);
+  const config = read('app/api/portal/espelho/config/route.ts');
+  assert.match(config, /podeSite: Boolean\(perfil\?\.admin\)/);
+  assert.match(read('app/portal/espelho/page.tsx'), /podeSite=\{Boolean\(perfil\?\.admin\)\}/);
+  const sql = read('database/espelho-site.sql');
+  assert.match(sql, /add column if not exists publicado_site boolean not null default false/);
+  assert.match(sql, /add column if not exists vendas_abertas_site boolean not null default true/);
   assert.match(read('app/portal/layout.tsx'), /href="\/portal\/espelho"/);
 });

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent } from 'react';
 import AnotacoesIntegradas, { type ContextoR88, type MarcacaoR88 } from './anotacoes/Integradas';
-import { DISPONIBILIDADE_PUBLICA } from '@/lib/espelho-publico.mjs';
 
 type Section = 'localizacao' | 'lazer' | 'plantas' | 'imagens' | 'videos' | 'ficha' | 'institucional' | 'simulacao';
 type TypeKey = 'slim' | 'premium' | 'master' | 'spazzio';
@@ -304,6 +303,16 @@ function SectionBanner({ title, caption }: { title: string; caption?: string }) 
 
 export default function EasyRotaClient() {
   const [started, setStarted] = useState(false);
+  // R100: o botão "Disponibilidade" só aparece quando a diretoria publica no portal.
+  const [disponibilidadeNoSite, setDisponibilidadeNoSite] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    fetch('/api/publico/espelho/easy-rota-do-mar/situacao', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (vivo) setDisponibilidadeNoSite(Boolean(d?.publicado)); })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, []);
   const [centralMenuOpen, setCentralMenuOpen] = useState(false);
   const [soundPrompt, setSoundPrompt] = useState(false);
   const [pendingSection, setPendingSection] = useState<Section>('localizacao');
@@ -618,8 +627,8 @@ export default function EasyRotaClient() {
         <button type="button" className="erm20-brandLink" onClick={() => { music.current?.pause(); setSoundOn(false); setStarted(false); setMenuOpen(false); }} aria-label="Voltar à entrada"><Brand /></button>
         <nav className="erm20-sideNav" aria-label="Menu principal da plataforma">
           {platformMenu.map((n) => <button type="button" key={n.id} onClick={() => goMenu(n)} className={selectedNav === n.id ? 'active' : ''} aria-current={selectedNav === n.id ? 'page' : undefined}><span><UiIcon name={n.icon} size={17}/></span>{n.label}</button>)}
-          {/* R90: unidades disponíveis em tempo real. R99: só aparece quando DISPONIBILIDADE_PUBLICA = true (hoje fica só no portal). */}
-          {DISPONIBILIDADE_PUBLICA ? <button type="button" onClick={() => { window.location.href = '/experiencia/easy-rota-do-mar/disponibilidade'; }}><span><UiIcon name="layers" size={17}/></span>Disponibilidade</button> : null}
+          {/* R90: unidades disponíveis em tempo real. R100: só aparece quando a diretoria publica no portal (Espelho → "Site e vendas"). */}
+          {disponibilidadeNoSite ? <button type="button" onClick={() => { window.location.href = '/experiencia/easy-rota-do-mar/disponibilidade'; }}><span><UiIcon name="layers" size={17}/></span>Disponibilidade</button> : null}
         </nav>
         <div className="erm20-sideTools">
           <button type="button" className="erm87-sideAnnotate" onClick={() => setR88Open(v => !v)} title="Fazer anotações diretamente nesta tela"><UiIcon name="arrow" size={18}/> {r88Open ? "Fechar anotações" : "Fazer anotação"}</button>

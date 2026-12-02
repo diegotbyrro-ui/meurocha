@@ -107,3 +107,17 @@ Marca: vinho `#2b0f14`/`#3d1219`, vermelho do logo `#d22630`, vermelho escuro `#
   "Esconder cores" (só a maquete realista) e "Planta 2D". No celular a maquete fica em pé (comprimento na vertical).
 - As mesmas paredes aparecem no corte do prédio 3D (andar aberto) no lugar das paredes só do contorno (R97).
 - Código: `lib/espelho-andar-3d.mjs`; paredes geradas por `scripts/modelo-3d/paredes_da_planta.py`.
+
+## R100 - Site e vendas (a diretoria decide o que o site mostra)
+
+- Botão **"Site: …"** no topo do Espelho de vendas do portal (mostra a situação: fora do ar, no ar, vendas fechadas) abre o painel
+  **Site e vendas**, com três chaves que só a diretoria (e o desenvolvedor) muda:
+  - **Mostrar a disponibilidade no site** (`publicado_site`, começa desligada): liga o botão "Disponibilidade" na apresentação do
+    Easy Rota do Mar e a página `/experiencia/easy-rota-do-mar/disponibilidade`. Desligada: página e APIs públicas respondem 404.
+  - **Vendas abertas** (`vendas_abertas_site`): fechadas = no site tudo que não foi vendido aparece indisponível, sem preço, com o aviso
+    "Vendas temporariamente fechadas". No portal nada muda.
+  - **Mostrar preços no site** (`exibir_precos_site`, já existia).
+- Preços, descontos, reservas, vendas e bloqueios por apartamento/andar continuam no espelho e chegam ao site em segundos.
+- Banco: `database/espelho-site.sql` (duas colunas novas). Antes de rodar, o portal funciona normalmente, o site fica fora do ar
+  e salvar as chaves mostra o aviso para rodar o SQL.
+- Substitui a chave fixa do R99 (`lib/espelho-publico.mjs`, removida).

@@ -21,6 +21,8 @@ create table if not exists public.espelho_config (
   -- [{"id":"A","nome":"Bloco A","andares":13,"terminacoes":8}]
   blocos jsonb not null default '[]'::jsonb,
   exibir_precos_site boolean not null default false,
+  publicado_site boolean not null default false,       -- R100: disponibilidade aparece no site?
+  vendas_abertas_site boolean not null default true,   -- R100: fechadas = tudo indisponível no site
   reserva_horas_padrao integer not null default 48 check (reserva_horas_padrao between 1 and 720),
   atualizado_por uuid references public.portal_equipe (id) on delete set null,
   atualizado_em timestamptz not null default now()
