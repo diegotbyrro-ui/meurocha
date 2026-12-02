@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const read = (f) => readFileSync(join(process.cwd(), f), 'utf8');
@@ -33,7 +33,10 @@ test('R101: layout vidro sobre foto (trilho de ícones, pílulas no topo, cartõ
   assert.match(read('app/portal/NavAtivo.tsx'), /\.r101-pilulas a\[href\^="\/portal"\]/);
   const css = read('app/portal/r101-v57.css');
   assert.match(css, /^@media screen \{/m);
-  assert.match(css, /erm-fachada\.webp/);
+  // R103: fundo virou a foto aérea de Maceió (drone da Rocha), com véu azulado para leitura
+  assert.match(css, /\/portal\/fundo-alagoas-aerea\.webp/);
+  assert.doesNotMatch(css, /erm-fachada\.webp/);
+  assert.ok(existsSync(join(process.cwd(), 'public/portal/fundo-alagoas-aerea.webp')));
   assert.match(css, /\.r83-sidebar:focus-within/, 'trilho abre pelo teclado também');
   assert.match(css, /prefers-reduced-motion/);
   assert.match(read('app/portal/DashboardClient.tsx'), /'Bom dia' : h < 18 \? 'Boa tarde'/);
