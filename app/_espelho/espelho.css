@@ -401,3 +401,38 @@
 .esp-chave-texto small { color: var(--esp-texto-2); font-size: 12.5px; line-height: 1.35; }
 .esp-aviso-vendas { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: rgba(242, 179, 61, 0.14); border: 1px solid rgba(242, 179, 61, 0.45); font-weight: 600; }
 @media (max-width: 900px) { .esp-btn-site { margin-left: 0; } }
+
+/* R102 - Preços em massa */
+.esp-com-precos .esp-corpo { grid-template-columns: 1fr; }
+.esp-com-precos .esp-painel { display: none; }
+.esp-precos { display: grid; gap: 14px; }
+.esp-precos-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 4px 2px; }
+.esp-precos-topo h2 { margin: 0 0 2px; font-size: 22px; }
+.esp-precos-topo .esp-dica { margin: 0; max-width: 640px; }
+.esp-precos-salvar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; position: sticky; top: 8px; }
+.esp-precos-contador { font-size: 14px; color: var(--esp-texto-2); font-weight: 500; }
+.esp-precos-contador.is-alerta { color: #ff8a8f; font-weight: 700; }
+.esp-precos-cartoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.esp-precos-cartoes .esp-cartao, .esp-precos-grade { display: grid; gap: 10px; }
+.esp-precos-cartoes h3, .esp-precos-grade h3 { margin: 0; }
+.esp-precos-cartoes .esp-dica, .esp-precos-grade .esp-dica { margin: 0; }
+.esp-precos-campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.esp-campo-largo { grid-column: span 2; }
+.esp-linha-campos { display: flex; align-items: center; gap: 8px; }
+.esp-linha-campos .esp-input-curto { width: 90px; }
+.esp-precos-rolagem { overflow-x: auto; border-radius: 12px; }
+.esp-precos-tabela { border-collapse: separate; border-spacing: 4px; min-width: 100%; }
+.esp-precos-tabela thead th { font-size: 12px; font-weight: 600; text-align: center; padding: 4px; }
+.esp-precos-tabela thead th small { display: block; font-weight: 400; color: var(--esp-texto-2); }
+.esp-precos-tabela tbody th { font-size: 13px; text-align: right; padding-right: 6px; white-space: nowrap; color: var(--esp-texto-2); }
+.esp-precos-tabela td { padding: 0; }
+.esp-preco-cel { width: 100%; min-width: 112px; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.14); border-left: 4px solid var(--esp-disp); background: rgba(0, 0, 0, 0.25); color: var(--esp-texto); font: 500 13.5px/1 inherit; font-variant-numeric: tabular-nums; text-align: right; }
+.esp-preco-cel:focus { outline: 2px solid #fff; outline-offset: 1px; background: rgba(0, 0, 0, 0.4); }
+.esp-preco-cel.esp-st-reservado { border-left-color: var(--esp-res); }
+.esp-preco-cel.esp-st-bloqueado { border-left-color: var(--esp-blo); }
+.esp-preco-cel.esp-st-vendido, .esp-preco-cel:disabled { border-left-color: var(--esp-ven); opacity: 0.55; cursor: not-allowed; }
+.esp-preco-cel.is-alterada { background: rgba(242, 179, 61, 0.2); border-color: rgba(242, 179, 61, 0.7); }
+.esp-preco-cel.is-invalida { background: rgba(224, 49, 59, 0.22); border-color: #ff8a8f; }
+.esp-preco-cel::placeholder { color: rgba(255, 255, 255, 0.35); }
+@media (max-width: 1100px) { .esp-precos-cartoes { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .esp-campo-largo { grid-column: auto; } .esp-precos-salvar { position: static; } }

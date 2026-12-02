@@ -121,3 +121,15 @@ Marca: vinho `#2b0f14`/`#3d1219`, vermelho do logo `#d22630`, vermelho escuro `#
 - Banco: `database/espelho-site.sql` (duas colunas novas). Antes de rodar, o portal funciona normalmente, o site fica fora do ar
   e salvar as chaves mostra o aviso para rodar o SQL.
 - Substitui a chave fixa do R99 (`lib/espelho-publico.mjs`, removida).
+
+## R102 — Preços em massa
+
+Aba **"Preços em massa"** no Espelho (só para quem pode mexer no espelho). Três formas de pôr preço sem abrir apartamento por apartamento:
+
+1. **Gerar pela regra** — preço de cada planta no andar mais baixo + acréscimo por andar (R$ ou %), diferença por bloco e arredondamento. Pode preencher só quem ainda não tem preço. Preenche a tabela; nada é gravado até "Salvar".
+2. **Ações em massa** — escolhe bloco, planta, faixa de andares e situação (disponíveis / não vendidas / bloqueadas) e aplica desconto (% ou R$), tira desconto, reajuste %, condição especial, bloquear ou liberar. Vale na hora.
+3. **Tabela (planilha)** — uma grade por bloco (andar × final). Digita, ou cola um bloco do Excel (Ctrl+V) a partir da célula clicada; Enter desce um andar. Amarelo = alterado, vermelho = valor ilegível. "Salvar N preços" grava tudo de uma vez.
+
+Regras: vendidas nunca mudam; no máximo 600 preços por gravação; cada mudança vai para o histórico (`acao = 'preco'`); se alguém mudou a situação do apartamento enquanto se editava, aquele preço fica de fora e é avisado.
+
+Arquivos: `lib/espelho-precos.mjs` (regra, colagem, escopo, validação), `aplicarPrecos` em `lib/espelho-vendas-repo.mjs`, rota `POST /api/portal/espelho/precos` (área `espelho_editar`). Testes: `tests/espelho-precos-r102.test.mjs`. Não precisa de SQL novo.

@@ -40,6 +40,7 @@ export default function EspelhoMontado({ modo, podeEditar = false, podeSite = fa
           ...(modo === 'equipe' ? { historico: (id: string) => pedir(`/api/portal/espelho/historico/${encodeURIComponent(id)}`) } : {}),
           ...(modo === 'equipe' && podeEditar ? {
             acao: (pedido: unknown) => pedir('/api/portal/espelho/acoes', { method: 'POST', body: JSON.stringify(pedido) }),
+            precos: (lista: unknown) => pedir('/api/portal/espelho/precos', { method: 'POST', body: JSON.stringify({ empreendimento: empreendimentoId, precos: lista }) }),
             config: (dados: unknown) => pedir(`/api/portal/espelho/config?emp=${emp}`, { method: 'PATCH', body: JSON.stringify(dados) }),
           } : {}),
         };
