@@ -48,12 +48,12 @@ jobs:
             echo
             echo "## Versões resolvidas"
             echo '```'
-            npm ls cross-spawn flatted postcss minimatch next --all 2>&1 | head -n 60
+            npm ls eslint cross-spawn flatted postcss minimatch next --all 2>&1 | head -n 60
             echo '```'
           } > /tmp/relatorio.md
           tc=0; npm run typecheck > /tmp/tc.txt 2>&1 || tc=$?
           ts=0; npm test > /tmp/ts.txt 2>&1 || ts=$?
-          lt=0; npx eslint . --ext .js,.mjs,.ts,.tsx > /tmp/lt.txt 2>&1 || lt=$?
+          lt=0; npx eslint . > /tmp/lt.txt 2>&1 || lt=$?
           bd=0; npm run build > /tmp/bd.txt 2>&1 || bd=$?
           {
             echo
