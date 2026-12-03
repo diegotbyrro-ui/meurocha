@@ -986,7 +986,7 @@
 .erm21 .erm34-zones{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none;mask-image:url('/experiencia/easy-rota-do-mar/erm34-pavimento-limpo.webp');mask-size:100% 100%;-webkit-mask-image:url('/experiencia/easy-rota-do-mar/erm34-pavimento-limpo.webp');-webkit-mask-size:100% 100%}
 /* R35: cores contidas nas oito poligonais individuais, sem faixas no corredor.
    Realce sutil quando selecionado ou sob mouse/teclado; sem bordas grossas. */
-.erm21 .erm34-zone{fill:var(--erm33-accent);fill-opacity:.052;stroke:var(--erm33-accent);stroke-opacity:.85;stroke-width:1.5;vector-effect:non-scaling-stroke;transition:fill-opacity .18s ease,stroke .18s ease,stroke-width .18s ease;stroke-linejoin:round}
+.erm21 .erm34-zone{fill:var(--erm33-accent);fill-opacity:.052;stroke:var(--erm33-accent);stroke-opacity:.85;stroke-width:1.5;vector-effect:non-scaling-stroke;transition:fill-opacity .18s ease,stroke .18s ease,stroke-width .18s ease;stroke-linejoin:round;pointer-events:fill;cursor:pointer}
 .erm21 .erm34-zone.isHovered{fill-opacity:.12;stroke:var(--erm33-accent);stroke-opacity:1;stroke-width:2.2}
 .erm21 .erm34-zone.isSelected{fill-opacity:.15;stroke:var(--erm33-accent);stroke-opacity:1;stroke-width:2.8}
 .erm21 .erm34-zone.isSelected.isHovered{fill-opacity:.18;stroke-opacity:1}

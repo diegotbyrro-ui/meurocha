@@ -465,7 +465,7 @@ test('R32: todas as plantas WebP oficiais e pavimento completo estão no pacote'
   }
 });
 test('R32: planta clicável e seletores abrem tipologia correta e possuem controles de retorno',()=>{
-  for(const x of ['erm32-building','erm32-unit','setSelectedEnding(p.ending)',"chooseTab(\'plantas\')", 'erm32-back','erm32-navArrow','erm32-endingPicker','erm32-lightbox'])
+  for(const x of ['erm32-building','erm32-unit','abrirPlantaDaUnidade(p.ending)',"chooseTab(\'plantas\')", 'erm32-back','erm32-navArrow','erm32-endingPicker','erm32-lightbox'])
     assert.ok(client.includes(x),x);
   assert.match(css,/\.erm21 \.erm32-building>img\{[^}]*object-fit:contain/);
   assert.match(css,/\.erm21 \.erm32-planPhoto img\{[^}]*object-fit:contain/);
@@ -514,7 +514,7 @@ test('R34: oito zonas por tipologia com contornos restritos e sem circulacao cen
     const pointInside=(x,y)=>{ let inside=false; for(let i=0,j=pts.length-1;i<pts.length;j=i++){
       const a=pts[i],b=pts[j]; if((a[1]>y)!==(b[1]>y) && x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) inside=!inside;
     } return inside; };
-    for(const x of [350,650,900,1450,1700,1850]) for(const y of [445,470,490,505])
+    for(const x of [375,650,900,1450,1700,1850]) for(const y of [445,470,490,505])
       assert.equal(pointInside(x,y),false,`Corredor ${x},${y} invadido pela unidade ${zone.ending}`);
   }
   assert.match(client,/className=\{`erm34-zone erm33-\$\{key\}/);
@@ -597,21 +597,35 @@ test('R35: oito recortes independentes respeitam as divisas indicadas e nao se s
   for(let x=0;x<2500;x+=10)for(let y=0;y<957;y+=10){
     const found=polygons.filter(p=>contains(p.p,x,y)).map(p=>p.n);
     assert.ok(found.length<=1,`Apartamentos sobrepostos em ${x},${y}: ${found}`);
-    if(x>=290&&x<=1905&&y>=438&&y<=512)assert.equal(found.length,0,`Corredor colorido em ${x},${y}`);
+    if(x>=355&&x<=1975&&y>=438&&y<=512)assert.equal(found.length,0,`Corredor colorido em ${x},${y}`);
     if(x>=1139&&x<=1310&&y>=120&&y<=843)assert.equal(found.length,0,`Escada ou elevador colorido em ${x},${y}`);
   }
   assert.equal(polygons.find(p=>p.n===8).p.length,6);
   assert.equal(polygons.find(p=>p.n===4).p.length,6);
+  const finalEm=(x,y)=>polygons.find(p=>contains(p.p,x,y))?.n;
+  // A divisa dos Slim passa junto à parede da cozinha. O recuo externo do 07
+  // e a extensão inferior do 02 seguem o contorno da planta.
+  for(const [x,y,n] of [
+    [500,225,8], [500,675,1], [630,345,7], [630,685,2],
+    [865,125,7], [1010,125,undefined], [870,821,2], [700,821,undefined],
+    [1500,345,6], [1690,670,3], [2005,450,5], [2005,490,4], [1955,470,undefined],
+  ]) assert.equal(finalEm(x,y),n,`Unidade sob o ponto ${x},${y}`);
+  const marcadores=client.slice(client.indexOf('const r32UnitPoints:'),client.indexOf('const r74Plan3D'));
+  for(const [,ending,x,y] of marcadores.matchAll(/ending:(\d+),x:([\d.]+),y:([\d.]+)/g)) {
+    assert.equal(finalEm(Number(x)*25,Number(y)*9.57),Number(ending),`Marcador ${ending} fora da unidade`);
+  }
 });
 test('R35: cores seguem unidade com hover/foco e clique preserva a planta tecnica',()=>{
   assert.match(client,/r35Zones\.map/);
   assert.match(client,/hoveredEnding===zone\.ending\?'isHovered'/);
   assert.match(client,/onMouseEnter=\{\(\) => setHoveredEnding\(p\.ending\)\}/);
   assert.match(client,/onFocus=\{\(\) => setHoveredEnding\(p\.ending\)\}/);
-  assert.match(client,/setHoveredEnding\(null\);setHighlightedType\(type\);setSelectedType\(type\);setSelectedEnding\(p\.ending\)/);
+  assert.match(client,/onClick=\{\(\) => abrirPlantaDaUnidade\(zone\.ending\)\}/);
+  assert.match(client,/setHoveredEnding\(null\);\s*setHighlightedType\(type\);\s*setSelectedType\(type\);\s*setSelectedEnding\(ending\)/);
   assert.match(css,/\.erm21 \.erm34-zone\.isHovered\{/);
   assert.match(css,/\.erm21 \.erm34-zone\.isSelected\{/);
   assert.match(css,/stroke-width:1\.5/);
+  assert.match(css,/\.erm21 \.erm34-zone\{[^}]*pointer-events:fill/);
   assert.match(client,/erm34-pavimento-limpo\.webp/);
   assert.match(client,/r32UnitPoints\.map/);
 });
@@ -645,7 +659,7 @@ test('R36: quatro legendas de dados reais sem perspectivas no quadro inicial',()
 test('R36: detalhes surgem ao clicar em uma das oito unidades, com retorno funcional',()=>{
   const overview=client.slice(client.indexOf('className="erm34-planStage"'),client.indexOf('className="erm36-typesRow"'));
   assert.match(overview,/r32UnitPoints\.map/);
-  assert.match(overview,/onClick=\{\(\) => \{setHoveredEnding\(null\);setHighlightedType\(type\);setSelectedType\(type\);setSelectedEnding\(p\.ending\);setPlant3D\(false\);chooseTab\('plantas'\);\}\}/);
+  assert.match(overview,/onClick=\{\(\) => abrirPlantaDaUnidade\(p\.ending\)\}/);
   assert.match(client,/VOLTAR AO PAVIMENTO TIPO/);
   assert.match(client,/r32Asset\(r32PlanFile\[selectedType\]\)/);
   assert.match(client,/erm33-viewSwitch/);

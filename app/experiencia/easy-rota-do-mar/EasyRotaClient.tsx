@@ -88,10 +88,10 @@ const typeKeys: TypeKey[] = ['slim', 'premium', 'master', 'spazzio'];
 // de tipologias/terminacoes do book (paginas 13 e 14). Pontos de toque sao aproximados
 // sobre os identificadores visuais; nao indicam disponibilidade comercial.
 const r32UnitPoints: { ending: number; x: number; y: number }[] = [
-  {ending:8,x:15.1,y:43.9},{ending:7,x:31.0,y:44.0},
-  {ending:6,x:66.9,y:44.0},{ending:5,x:82.0,y:43.9},
-  {ending:1,x:15.1,y:59.0},{ending:2,x:31.0,y:59.0},
-  {ending:3,x:66.9,y:59.0},{ending:4,x:82.0,y:59.0},
+  {ending:8,x:11.4,y:38},{ending:7,x:33.5,y:38},
+  {ending:6,x:64.6,y:38},{ending:5,x:87.6,y:38},
+  {ending:1,x:11.4,y:62},{ending:2,x:33.5,y:62},
+  {ending:3,x:64.6,y:62},{ending:4,x:87.6,y:62},
 ];
 // R74: plantas 3D sem modificar a estrutura das plantas baixas. Slim, Premium e Master foram
 // montadas sobre a propria planta tecnica oficial: o piso e a planta, e paredes, portas, janelas
@@ -112,14 +112,14 @@ const r74Plan3D: Record<TypeKey,string> = {
 // Geometria ilustrativa sobre o quadro original 2500 x 957, nao delimita area privativa legal.
 const r32Asset = (name: string) => `${BRAND_ASSETS}erm32-${name}.webp`;
 const r35Zones: {ending:number; points:string}[] = [
-  {ending:8,points:'32,162 784,162 784,422 280,422 280,470 32,470'},
-  {ending:7,points:'787,105 958,105 958,154 1136,154 1136,420 787,420'},
-  {ending:6,points:'1320,157 1505,157 1505,105 1662,105 1662,157 1909,157 1909,419 1320,419'},
-  {ending:5,points:'1915,58 2465,58 2465,474 2042,474 2042,424 1915,424'},
-  {ending:1,points:'32,482 281,482 281,524 784,524 784,777 32,777'},
-  {ending:2,points:'787,526 1134,526 1134,781 1101,781 1101,846 787,846'},
-  {ending:3,points:'1321,525 1909,525 1909,782 1664,782 1664,845 1321,845'},
-  {ending:4,points:'1915,525 2042,525 2042,486 2465,486 2465,897 1915,897'},
+  {ending:8,points:'30,155 540,155 540,426 351,426 351,472 30,472'},
+  {ending:7,points:'540,155 790,155 790,100 947,100 947,155 1137,155 1137,426 540,426'},
+  {ending:6,points:'1318,155 1505,155 1505,101 1666,101 1666,155 1913,155 1913,426 1318,426'},
+  {ending:5,points:'1913,55 2465,55 2465,473 1979,473 1979,426 1913,426'},
+  {ending:1,points:'30,472 351,472 351,518 540,518 540,782 30,782'},
+  {ending:2,points:'540,518 1105,518 1105,845 790,845 790,782 540,782'},
+  {ending:3,points:'1328,518 1913,518 1913,781 1665,781 1665,846 1328,846'},
+  {ending:4,points:'1913,518 1979,518 1979,473 2465,473 2465,895 1913,895'},
 ];
 
 const r32PlanFile: Record<TypeKey, string> = {
@@ -462,6 +462,15 @@ export default function EasyRotaClient() {
   const setTypeAndShow = (type: TypeKey) => { setType(type); setTab('plantas'); };
   const stepType = (dir: number) => setType(typeKeys[(typeKeys.indexOf(selectedType) + dir + typeKeys.length) % typeKeys.length]);
   const chooseTab = (newTab: string) => { tone(); setTab(newTab); setImageIndex(0); setVideoIndex(0); };
+  const abrirPlantaDaUnidade = (ending: number) => {
+    const type = endingToType[ending];
+    setHoveredEnding(null);
+    setHighlightedType(type);
+    setSelectedType(type);
+    setSelectedEnding(ending);
+    setPlant3D(false);
+    chooseTab('plantas');
+  };
   // R76: video da aba atual; ao terminar, o proximo entra (e volta ao primeiro no fim da lista).
   const r76Aba: R76Aba = tab === 'empreendimento' || tab === 'shorts' ? tab : 'perspectivas';
   const r76Lista = r76Videos[r76Aba];
@@ -807,7 +816,7 @@ export default function EasyRotaClient() {
               {vistaPlantas === 'predio' && <PredioExplorar empreendimentoId="easy-rota-do-mar"
                 nomesPlanta={Object.fromEntries(typeKeys.map((k) => [k, types[k].name]))}
                 aoVerPlanta={(planta, terminacao) => { const k = (typeKeys as string[]).includes(planta) ? planta as TypeKey : endingToType[terminacao]; setSelectedType(k); setSelectedEnding(terminacao); setPlant3D(false); chooseTab('plantas'); }} />}
-              {vistaPlantas === 'pavimento' && <p className="erm32-hint">Selecione uma tipologia abaixo para destacar suas duas terminações. Toque no número de um apartamento para abrir a planta baixa.</p>}
+              {vistaPlantas === 'pavimento' && <p className="erm32-hint">Selecione uma tipologia para destacar suas duas terminações. Toque em um apartamento para abrir a planta baixa.</p>}
               {vistaPlantas === 'pavimento' && <div className="erm32-building erm33-building" aria-label="Pavimento tipo com oito terminações interativas e cores por tipologia">
                 <div className="erm34-planStage">
                   <img src={`${BRAND_ASSETS}erm34-pavimento-limpo.webp`} alt="Pavimento tipo oficial sem rotulos impressos, com oito unidades e circulacao preservada" draggable={false} />
@@ -815,7 +824,9 @@ export default function EasyRotaClient() {
                     {r35Zones.map((zone) => {
                       const key = endingToType[zone.ending];
                       return <polygon key={zone.ending} points={zone.points}
-                        className={`erm34-zone erm33-${key} ${activeHighlightType===key?'isTypeHighlighted':''} ${activeHighlightType!==null&&activeHighlightType!==key?'isTypeMuted':''} ${hoveredEnding===zone.ending?'isHovered':''}`} />;
+                        className={`erm34-zone erm33-${key} ${activeHighlightType===key?'isTypeHighlighted':''} ${activeHighlightType!==null&&activeHighlightType!==key?'isTypeMuted':''} ${hoveredEnding===zone.ending?'isHovered':''}`}
+                        onMouseEnter={() => setHoveredEnding(zone.ending)} onMouseLeave={() => setHoveredEnding(null)}
+                        onClick={() => abrirPlantaDaUnidade(zone.ending)} />;
                     })}
                   </svg>
                   {r32UnitPoints.map((p) => {
@@ -824,7 +835,7 @@ export default function EasyRotaClient() {
                       aria-label={`Ver planta ${types[type].name}, terminação ${String(p.ending).padStart(2,'0')}`} title={`${String(p.ending).padStart(2,'0')} · ${types[type].name}`}
                       onMouseEnter={() => setHoveredEnding(p.ending)} onMouseLeave={() => setHoveredEnding(null)}
                       onFocus={() => setHoveredEnding(p.ending)} onBlur={() => setHoveredEnding(null)}
-                      onClick={() => {setHoveredEnding(null);setHighlightedType(type);setSelectedType(type);setSelectedEnding(p.ending);setPlant3D(false);chooseTab('plantas');}}>
+                      onClick={() => abrirPlantaDaUnidade(p.ending)}>
                       <span className="erm33-unitLabel"><b>{String(p.ending).padStart(2,'0')}</b><span>{types[type].name.toUpperCase()}</span></span>
                     </button>;
                   })}
