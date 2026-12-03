@@ -71,7 +71,6 @@
   let hashProcessado = '';
   let inicioToque;
   let navegarPara = null;
-  let aplicarVistaTimer;
 
   const camada = criar('div', 'captura');
   const marcadores = criar('div', 'marcadores');
@@ -96,7 +95,6 @@
     faixa.focus({preventScroll: true});
   };
   const voltar = () => {
-    clearTimeout(aplicarVistaTimer);
     if (ativa && !ativa.criado_em && !ativa.texto.trim()) excluir(ativa);
     ativa = null;
     navegarPara = null;
@@ -124,11 +122,14 @@
   const tela = () => contexto?.pagina === rota() ? contexto.id : '';
   const ancoraContexto = () => contexto?.pagina === rota() && contexto.seletor
     ? document.querySelector(contexto.seletor) : null;
-  const naTela = (nota) => nota?.pagina === rota() && (!nota.contexto || nota.contexto === tela());
+  const vistaRemovida = (nota) => nota?.contexto === 'plantas:entorno';
+  const naTela = (nota) => nota?.pagina === rota() && (!nota.contexto || nota.contexto === tela() || vistaRemovida(nota));
+  const pontoVisivel = (nota) => naTela(nota) && !vistaRemovida(nota);
   const acharElemento = (nota) => {
     try { return nota.ancora ? document.querySelector(nota.ancora) : ancoraContexto(); } catch { return null; }
   };
   function ponto(nota) {
+    if (vistaRemovida(nota)) return {x: innerWidth / 2, y: innerHeight / 2};
     const rect = acharElemento(nota)?.getBoundingClientRect();
     if (rect?.width && rect.height) return {x: rect.left + rect.width * nota.x, y: rect.top + rect.height * nota.y};
     return {
@@ -187,22 +188,6 @@
     return caminho && caminho.length <= 700 && document.querySelector(caminho) === el ? caminho : '';
   }
 
-  function controlesEntorno() {
-    try {
-      const externo = document.querySelector('#easy-entorno-projeto iframe')?.contentDocument;
-      return externo?.querySelector('iframe')?.contentWindow?.rochaEntornoProjeto;
-    } catch {
-      return null;
-    }
-  }
-
-  function restaurarVista(nota, tentativa = 0) {
-    clearTimeout(aplicarVistaTimer);
-    if (!nota.vista || nota.id !== ativa?.id || !naTela(nota)) return;
-    if (controlesEntorno()?.restaurar?.(nota.vista)) return;
-    if (tentativa < 60) aplicarVistaTimer = setTimeout(() => restaurarVista(nota, tentativa + 1), 350);
-  }
-
   function marcar(clientX, clientY) {
     camada.style.pointerEvents = 'none';
     const alvo = document.elementFromPoint(clientX, clientY);
@@ -223,7 +208,6 @@
       titulo: (contexto?.pagina === rota() ? contexto.titulo : document.title || rota()).trim().slice(0, 140),
       ancora: caminho, x: rect?.width ? limitar((clientX - rect.left) / rect.width) : pagina_x,
       y: rect?.height ? limitar((clientY - rect.top) / rect.height) : pagina_y, pagina_x, pagina_y, texto: '',
-      vista: tela() === 'plantas:entorno' && dentro ? controlesEntorno()?.capturar?.() ?? null : null,
     };
     notas = notas.slice(-(limite - 1)).concat(nota);
     salvar();
@@ -240,7 +224,7 @@
   }
 
   function trazer(nota) {
-    if (!naTela(nota)) return;
+    if (!pontoVisivel(nota)) return;
     const {y} = ponto(nota);
     if (y < 80 || y > innerHeight - 90) {
       const alvo = acharElemento(nota);
@@ -270,8 +254,7 @@
       return;
     }
     editar(nota);
-    restaurarVista(nota);
-    navegarPara = nota.contexto && nota.contexto !== tela() ? nota : null;
+    navegarPara = naTela(nota) ? null : nota;
     if (navegarPara && contexto?.pagina === rota()) {
       window.dispatchEvent(new CustomEvent(eventos + 'ir', {detail: nota}));
     }
@@ -284,8 +267,8 @@
     faixa.textContent = posicionando ? 'Marcar no centro' : 'Marcar outro ponto';
     if (foco || posicionando) dica.textContent = posicionando ? 'Clique ou toque onde quer marcar.' : '';
     dica.hidden = !dica.textContent;
-    const atuais = aberto ? notas.filter(naTela) : [];
-    if (aberto && naTela(revisada) && !atuais.some(n => n.id === revisada.id)) atuais.push(revisada);
+    const atuais = aberto ? notas.filter(pontoVisivel) : [];
+    if (aberto && pontoVisivel(revisada) && !atuais.some(n => n.id === revisada.id)) atuais.push(revisada);
     marcadores.replaceChildren(...atuais.map(nota => {
       const el = botao(String(nota.numero), 'pino', () => mostrar(nota));
       el.setAttribute('aria-label', 'Abrir anotação ' + nota.numero);
@@ -317,6 +300,9 @@
     const cabecalho = criar('div', 'cabecalho');
     cabecalho.append(titulo, fechar);
     caixa.replaceChildren(cabecalho);
+    if (vistaRemovida(nota)) {
+      caixa.append(criar('p', 'enviada', 'Esta anotação é de uma vista anterior do mapa.'));
+    }
     if (nota.criado_em) {
       caixa.append(criar('p', 'enviada', 'Enviada à Rocha'), criar('p', 'mensagem', nota.texto));
       if (foco) fechar.focus({preventScroll: true});
@@ -427,7 +413,7 @@
     if (contextoNovo === chaveVisivel) { posicionar(); return; }
     chaveVisivel = contextoNovo;
     renderizar(!!ativa && naTela(ativa));
-    if (ativa) { trazer(ativa); restaurarVista(ativa); }
+    if (ativa) trazer(ativa);
   });
   new MutationObserver(() => {
     if (paginaAtual !== rota()) {

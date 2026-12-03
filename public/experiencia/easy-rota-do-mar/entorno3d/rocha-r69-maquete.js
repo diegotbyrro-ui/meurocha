@@ -71,9 +71,10 @@
     try { localStorage.setItem(CHAVE, JSON.stringify(estado.ajuste)); } catch (_) { /* opcional */ }
   }
 
-  function posicao(centro = estado.centro, a = estado.ajuste) {
-    const lat = centro.lat + a.norte / M_GRAU;
-    const lng = centro.lng + a.leste / (M_GRAU * Math.cos(lat * Math.PI / 180));
+  function posicao() {
+    const a = estado.ajuste;
+    const lat = estado.centro.lat + a.norte / M_GRAU;
+    const lng = estado.centro.lng + a.leste / (M_GRAU * Math.cos(lat * Math.PI / 180));
     return { lat, lng, altitude: a.altura };
   }
 
@@ -203,10 +204,10 @@
     mostrar();
   }
 
-  function iniciar(mapa, maps3d, centro, modoEmpreendimento = false) {
+  function iniciar(mapa, maps3d, centro) {
     if (!mapa || !maps3d || !centro || !Number.isFinite(centro.lat) || !Number.isFinite(centro.lng)) return null;
     if (estado.modelo) return estado.modelo;
-    const ajustando = !modoEmpreendimento && parametro('ajustepredio') === '1';
+    const ajustando = parametro('ajustepredio') === '1';
     if (!FIXO.publica && !ajustando) return null;
     if (typeof maps3d.Model3DElement !== 'function') {
       console.warn('[Rocha R69] Model3DElement indisponivel; o mapa segue sem a maquete.');
@@ -216,8 +217,8 @@
     estado.centro = { lat: centro.lat, lng: centro.lng };
     estado.ajuste = ajustando ? lerAjuste() : Object.assign({}, FIXO);
     const a = estado.ajuste;
-    let src = modoEmpreendimento ? 'easy-rota-projeto-tarde.glb' : ARQUIVO;
-    try { src = new URL(src, document.baseURI).href; } catch (_) { /* caminho relativo */ }
+    let src = ARQUIVO;
+    try { src = new URL(ARQUIVO, document.baseURI).href; } catch (_) { /* caminho relativo */ }
     const modelo = new maps3d.Model3DElement({
       src,
       position: posicao(),
@@ -237,5 +238,5 @@
     return modelo;
   }
 
-  window.rochaR69Maquete = { iniciar, FIXO, ALTURA_PINO, centro: (alvo) => posicao(alvo, FIXO) };
+  window.rochaR69Maquete = { iniciar, FIXO, ALTURA_PINO };
 })();

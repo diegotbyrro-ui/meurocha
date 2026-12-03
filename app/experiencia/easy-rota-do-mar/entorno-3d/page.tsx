@@ -15,8 +15,7 @@ function validCoordinate(value: string | undefined, min: number, max: number): n
   return Number.isFinite(parsed) && parsed >= min && parsed <= max ? parsed : null;
 }
 
-export default async function Entorno3DPage({searchParams}: {searchParams: Promise<{modo?: string}>}) {
-  const compacto = (await searchParams).modo === 'empreendimento';
+export default function Entorno3DPage() {
   // Uma chave do navegador e publica por natureza. Restrinja-a por referer/domino
   // e exclusivamente a Maps JavaScript API no Google Cloud Console.
   const key = process.env.ROCHA_GOOGLE_MAPS_BROWSER_KEY?.trim() ?? '';
@@ -25,5 +24,5 @@ export default async function Entorno3DPage({searchParams}: {searchParams: Promi
   const altitude = validCoordinate(process.env.ROCHA_ENTORNO3D_SITE_ALTITUDE, -100, 1000) ?? 60;
   const confirmed = process.env.ROCHA_ENTORNO3D_SITE_CONFIRMED === 'true' && lat !== null && lng !== null;
   const site: Site | null = confirmed ? { lat: lat!, lng: lng!, altitude } : null;
-  return <Entorno3DFrame apiKey={key} confirmed={confirmed} site={site} compacto={compacto} />;
+  return <Entorno3DFrame apiKey={key} confirmed={confirmed} site={site} />;
 }

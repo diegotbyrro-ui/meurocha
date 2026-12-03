@@ -81,9 +81,9 @@ test('R69: maquete em glTF 2.0 puro (sem extensoes), so PBR basico e leve', () =
 
 test('R69: pagina carrega a maquete antes do pino e o pino sobe acima dos predios', () => {
   assert.match(html, /<link rel="stylesheet" href="rocha-r69-maquete\.css\?v=r69">/);
-  assert.match(html, /<script src="rocha-r69-maquete\.js\?v=r73-projeto"><\/script>/);
+  assert.match(html, /<script src="rocha-r69-maquete\.js\?v=r73"><\/script>/);
   assert.match(html, /<script src="rocha-r62-pin\.js\?v=r71"><\/script>/);
-  const gancho = html.indexOf('window.rochaR69Maquete.iniciar(map,result,alvoEmpreendimento(),modoEmpreendimento);');
+  const gancho = html.indexOf('window.rochaR69Maquete.iniciar(map,result,alvoEmpreendimento());');
   assert.ok(gancho > 0 && gancho < html.indexOf('if(cameraNoEspaco)aoChegar.push(iniciarPino);'));
   assert.match(pino, /window\.rochaR62PinAltitude = function \(altitude\) \{/);
   assert.match(pino, /position: \{ \.\.\.\(pinPosicao \|\| coordinates\(site, offset\)\), altitude: pinAltitude \}/);

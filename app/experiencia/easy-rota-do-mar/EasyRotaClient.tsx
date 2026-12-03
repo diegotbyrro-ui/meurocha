@@ -341,7 +341,7 @@ export default function EasyRotaClient() {
   const [hoveredEnding, setHoveredEnding] = useState<number | null>(null);
   const [highlightedType, setHighlightedType] = useState<TypeKey | null>(null);
   // R104: na seção Plantas, o prédio 3D (andares e apartamentos) vem primeiro; o pavimento tipo continua a um toque.
-  const [vistaPlantas, setVistaPlantas] = useState<'entorno' | 'predio' | 'pavimento'>('entorno');
+  const [vistaPlantas, setVistaPlantas] = useState<'predio' | 'pavimento'>('predio');
   const [hoveredLegend, setHoveredLegend] = useState<TypeKey | null>(null);
   const [plant3D, setPlant3D] = useState(false);
   const [r32Expanded, setR32Expanded] = useState(false);
@@ -518,7 +518,7 @@ export default function EasyRotaClient() {
       ? tab === 'tipologias'
         ? vistaPlantas === 'pavimento'
           ? { id: 'plantas:tipologias', titulo: 'Pavimento · oito terminações', seletor: '.erm34-planStage' }
-          : { id: `plantas:${vistaPlantas}`, titulo: vistaPlantas === 'entorno' ? 'Entorno 3D' : 'Prédio 3D · andares', seletor: vistaPlantas === 'entorno' ? '#easy-entorno-projeto' : '.ermx-predio' }
+          : { id: 'plantas:predio', titulo: 'Prédio 3D · andares', seletor: '.ermx-raiz' }
         : { id: `plantas:detalhe:${selectedEnding}:${plant3D ? '3d' : 'tecnica'}`, titulo: `${selected.name} · terminação ${selectedEnding} · ${plant3D ? '3D' : 'técnica'}`, seletor: '.erm32-planPhoto' }
       : section === 'imagens' && image
         ? { id: `imagens:${tab}:${image.id}`, titulo: image.name, seletor: '.erm20-galleryPhoto' }
@@ -529,7 +529,7 @@ export default function EasyRotaClient() {
       setMasterImage(partes[1] === 'pavimento' ? 'pavimento' : 'implantacao');
       setMasterZoom(1); setMasterOffset({x:0,y:0}); goto('lazer');
     } else if (partes[0] === 'plantas') {
-      if (partes[1] === 'tipologias' || partes[1] === 'entorno' || partes[1] === 'predio') {
+      if (partes[1] === 'tipologias' || partes[1] === 'predio') {
         setVistaPlantas(partes[1] === 'tipologias' ? 'pavimento' : partes[1]);
         goto('plantas','tipologias');
       }
@@ -801,7 +801,7 @@ export default function EasyRotaClient() {
             <div className="erm32-masterMoved">
               <UiIcon name="floor" size={24}/>
               <p>Conheça os ambientes na implantação interativa acima. Os pontos apresentados utilizam fotografias do material enviado; novos ambientes poderão ser incluídos após conferência.</p>
-              <button type="button" onClick={() => { setVistaPlantas('pavimento'); goto('plantas','tipologias'); setSelectedNav('plantas'); }}>EXPLORAR PAVIMENTO TIPO <UiIcon name="arrow" size={16}/></button>
+              <button type="button" onClick={() => { goto('plantas','tipologias'); setSelectedNav('plantas'); }}>EXPLORAR PAVIMENTO TIPO <UiIcon name="arrow" size={16}/></button>
             </div>
           </div>}
           {section === 'plantas' && <div className="erm20-content erm20-plans erm32-plans erm33-plans">
@@ -811,18 +811,12 @@ export default function EasyRotaClient() {
                 <h1>ESCOLHA A PLANTA QUE COMBINA COM VOCÊ</h1>
               </div>
               <div className="ermx-vistas" role="group" aria-label="Forma de ver">
-                <button type="button" aria-pressed={vistaPlantas === 'entorno'} className={vistaPlantas === 'entorno' ? 'active' : ''} onClick={() => setVistaPlantas('entorno')}>ENTORNO 3D</button>
                 <button type="button" aria-pressed={vistaPlantas === 'predio'} className={vistaPlantas === 'predio' ? 'active' : ''} onClick={() => setVistaPlantas('predio')}>PRÉDIO 3D · ANDARES</button>
                 <button type="button" aria-pressed={vistaPlantas === 'pavimento'} className={vistaPlantas === 'pavimento' ? 'active' : ''} onClick={() => setVistaPlantas('pavimento')}>PAVIMENTO TIPO</button>
               </div>
-              {vistaPlantas === 'entorno' && <div className="ermx-entorno" id="easy-entorno-projeto">
-                <iframe src="/experiencia/easy-rota-do-mar/entorno-3d?modo=empreendimento"
-                  title="Torres Norte e Sul e áreas comuns no entorno 3D do Google Maps"
-                  referrerPolicy="strict-origin-when-cross-origin" allow="fullscreen" />
-              </div>}
-              {vistaPlantas === 'predio' && <div className="ermx-predio"><PredioExplorar empreendimentoId="easy-rota-do-mar"
+              {vistaPlantas === 'predio' && <PredioExplorar empreendimentoId="easy-rota-do-mar"
                 nomesPlanta={Object.fromEntries(typeKeys.map((k) => [k, types[k].name]))}
-                aoVerPlanta={(planta, terminacao) => { const k = (typeKeys as string[]).includes(planta) ? planta as TypeKey : endingToType[terminacao]; setSelectedType(k); setSelectedEnding(terminacao); setPlant3D(false); chooseTab('plantas'); }} /></div>}
+                aoVerPlanta={(planta, terminacao) => { const k = (typeKeys as string[]).includes(planta) ? planta as TypeKey : endingToType[terminacao]; setSelectedType(k); setSelectedEnding(terminacao); setPlant3D(false); chooseTab('plantas'); }} />}
               {vistaPlantas === 'pavimento' && <p className="erm32-hint">Selecione uma tipologia para destacar suas duas terminações. Toque em um apartamento para abrir a planta baixa.</p>}
               {vistaPlantas === 'pavimento' && <div className="erm32-building erm33-building" aria-label="Pavimento tipo com oito terminações interativas e cores por tipologia">
                 <div className="erm34-planStage">

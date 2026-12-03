@@ -2413,7 +2413,3 @@
   .ermx-lado{max-height:none}
   .ermx-andares{max-height:340px}
 }
-
-.erm21 .ermx-vistas{flex-wrap:wrap}
-.erm21 .ermx-entorno{height:clamp(425px,58vh,760px);overflow:hidden;border:1px solid #80bdcf;border-radius:12px;background:#061c29}
-.erm21 .ermx-entorno iframe{display:block;width:100%;height:100%;border:0}
