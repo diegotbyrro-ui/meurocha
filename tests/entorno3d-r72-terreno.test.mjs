@@ -74,7 +74,7 @@ test('R72: maquete traz o terreno da implantacao e o predio-garagem, sem extenso
 test('R72: o Google achata so o lote (arvores e construcoes), acompanhando a maquete', () => {
   assert.match(js, /const LOTE_ACHATAR = \[\[-45\.08, -27\.98\], \[30\.38, -33\.65\], \[25\.09, 73\.4\], \[-22\.01, 77\.69\], \[-23\.23, 64\.35\], \[-36\.57, 65\.56\]\];/);
   assert.match(js, /const CHAVE = 'rocha69-maquete-ajuste-v3';/, 'Ajustes antigos (giro 38, altura 0) nao valem mais');
-  assert.match(html, /<script src="rocha-r69-maquete\.js\?v=r73"><\/script>/);
+  assert.match(html, /<script src="rocha-r69-maquete\.js\?v=r73-projeto"><\/script>/);
   const r = carregar();
   const f = r.mapa.filhos.find((x) => x.tagName === 'gmp-flattener');
   assert.ok(f, 'Achatador no mapa');

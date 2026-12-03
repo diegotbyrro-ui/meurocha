@@ -341,7 +341,7 @@ export default function EasyRotaClient() {
   const [hoveredEnding, setHoveredEnding] = useState<number | null>(null);
   const [highlightedType, setHighlightedType] = useState<TypeKey | null>(null);
   // R104: na seção Plantas, o prédio 3D (andares e apartamentos) vem primeiro; o pavimento tipo continua a um toque.
-  const [vistaPlantas, setVistaPlantas] = useState<'predio' | 'pavimento'>('predio');
+  const [vistaPlantas, setVistaPlantas] = useState<'entorno' | 'predio' | 'pavimento'>('entorno');
   const [hoveredLegend, setHoveredLegend] = useState<TypeKey | null>(null);
   const [plant3D, setPlant3D] = useState(false);
   const [r32Expanded, setR32Expanded] = useState(false);
@@ -362,7 +362,6 @@ export default function EasyRotaClient() {
   const [openLightbox, setOpenLightbox] = useState(false);
   const [mapChoice, setMapChoice] = useState('Mobilidade');
   const [location3dEnabled, setLocation3dEnabled] = useState(true);
-  const [r88Open, setR88Open] = useState(false);
 
   const tone = useCallback(() => {
     if (!soundOn || typeof window === 'undefined') return;
@@ -514,10 +513,12 @@ export default function EasyRotaClient() {
   const r88Context: ContextoR88 | null = section === 'lazer'
     ? masterImage === 'implantacao'
       ? { id: 'lazer:implantacao', titulo: 'Masterplan · implantação', seletor: '.erm39-mapCanvas' }
-      : { id: 'lazer:pavimento', titulo: 'Pavimento tipo', seletor: '.erm20-masterVisual', transformacao: `translate(${masterOffset.x}px,${masterOffset.y}px) scale(${masterZoom})` }
+      : { id: 'lazer:pavimento', titulo: 'Pavimento tipo', seletor: '.erm20-masterVisual' }
     : section === 'plantas'
       ? tab === 'tipologias'
-        ? { id: 'plantas:tipologias', titulo: 'Pavimento · oito terminações', seletor: '.erm34-planStage' }
+        ? vistaPlantas === 'pavimento'
+          ? { id: 'plantas:tipologias', titulo: 'Pavimento · oito terminações', seletor: '.erm34-planStage' }
+          : { id: `plantas:${vistaPlantas}`, titulo: vistaPlantas === 'entorno' ? 'Entorno 3D' : 'Prédio 3D · andares', seletor: vistaPlantas === 'entorno' ? '#easy-entorno-projeto' : '.ermx-predio' }
         : { id: `plantas:detalhe:${selectedEnding}:${plant3D ? '3d' : 'tecnica'}`, titulo: `${selected.name} · terminação ${selectedEnding} · ${plant3D ? '3D' : 'técnica'}`, seletor: '.erm32-planPhoto' }
       : section === 'imagens' && image
         ? { id: `imagens:${tab}:${image.id}`, titulo: image.name, seletor: '.erm20-galleryPhoto' }
@@ -528,7 +529,10 @@ export default function EasyRotaClient() {
       setMasterImage(partes[1] === 'pavimento' ? 'pavimento' : 'implantacao');
       setMasterZoom(1); setMasterOffset({x:0,y:0}); goto('lazer');
     } else if (partes[0] === 'plantas') {
-      if (partes[1] === 'tipologias') goto('plantas','tipologias');
+      if (partes[1] === 'tipologias' || partes[1] === 'entorno' || partes[1] === 'predio') {
+        setVistaPlantas(partes[1] === 'tipologias' ? 'pavimento' : partes[1]);
+        goto('plantas','tipologias');
+      }
       else {
         const n = Number(partes[2]);
         if (n >= 1 && n <= 8) {
@@ -552,7 +556,6 @@ export default function EasyRotaClient() {
           id: `tela:${section}:${tab}:${section === 'videos' ? r76Indice : 0}`,
           titulo: `${sections.find(item => item.id === section)?.label || section} · ${subtabs[section].find(item => item.id === tab)?.label || tab}`,
           seletor: '.erm20-main',
-          congelar: section === 'videos' || section === 'localizacao',
         };
   const r89Navegar = (nota: MarcacaoR88) => {
     if (nota.contexto === 'tela:abertura') {
@@ -571,6 +574,7 @@ export default function EasyRotaClient() {
       }
       return;
     }
+    setStarted(true); setCentralMenuOpen(false); setSoundPrompt(false);
     r88Navegar(nota);
   };
   const showLiveMarker = 'Reprodução visual baseada no vídeo. Imagem 360° e orientação geográfica real exigem arquivos próprios de captura.';
@@ -578,8 +582,7 @@ export default function EasyRotaClient() {
   return <main className="erm20 erm21 erm22 erm23" style={{ '--erm-dark': palette.dark, '--erm-deep': palette.deep, '--erm-accent': palette.accent, '--erm-cream': palette.light } as CSSProperties}>
     <audio ref={music} src={`${BRAND_ASSETS}erm-ambiente-original.mp3`} loop preload="none" aria-hidden="true" />
     <audio ref={waveClick} src={`${BRAND_ASSETS}erm-onda-natural-r28.mp3`} preload="auto" aria-hidden="true" />
-    <AnotacoesIntegradas contexto={r89Context} aberto={r88Open} onAbrirChange={setR88Open} onNavegar={r89Navegar} />
-    {(!started || centralMenuOpen) && <button type="button" className="erm89-globalButton" onClick={() => setR88Open(v => !v)} aria-label={r88Open ? 'Fechar anotações' : 'Fazer anotação'}>{r88Open ? '✕ Fechar anotações' : '↗ Fazer anotação'}</button>}
+    <AnotacoesIntegradas contexto={r89Context} onNavegar={r89Navegar} />
     {!started && <section className="erm20-splash erm23-splash" aria-label="Abertura Easy Rota do Mar">
       <div className="erm23-backgroundGrid" aria-hidden="true" />
       <div className="erm23-backgroundGlow" aria-hidden="true" />
@@ -643,14 +646,12 @@ export default function EasyRotaClient() {
           {disponibilidadeNoSite ? <button type="button" onClick={() => { window.location.href = '/experiencia/easy-rota-do-mar/disponibilidade'; }}><span><UiIcon name="layers" size={17}/></span>Disponibilidade</button> : null}
         </nav>
         <div className="erm20-sideTools">
-          <button type="button" className="erm87-sideAnnotate" onClick={() => setR88Open(v => !v)} title="Fazer anotações diretamente nesta tela"><UiIcon name="arrow" size={18}/> {r88Open ? "Fechar anotações" : "Fazer anotação"}</button>
           <div className="erm22-soundTools"><button type="button" className="erm22-soundToggle" onClick={toggleMusic} aria-label={soundOn ? "Desativar música ambiente" : "Ativar música ambiente"} aria-pressed={soundOn}><UiIcon name={soundOn ? "music" : "mute"} size={19}/><span>{soundOn ? "Trilha ligada" : "Trilha desligada"}</span></button><label className="erm20-volume"><span className="erm20-srOnly">Volume da trilha sonora</span><input type="range" min="0" max="100" value={volume} onChange={(e: ChangeEvent<HTMLInputElement>) => setVolume(Number(e.target.value))} aria-label="Volume da trilha sonora" /></label>{audioError && <small role="status">Seu navegador bloqueou o áudio. Toque novamente para ativar.</small>}</div>
           <div className="erm20-toolIcons"><button onClick={() => { setCentralMenuOpen(true); setMenuOpen(false); }} aria-label="Voltar ao menu principal" type="button"><UiIcon name="home" size={20}/></button><button onClick={fullScreen} aria-label="Tela cheia" type="button">⛶</button><button type="button" aria-label="Ajuda" onClick={() => setHelp(true)}>ⓘ</button></div>
         </div>
       </aside>
 
       <section className="erm20-main">
-        <button type="button" className="erm87-mobileAnnotate" onClick={() => setR88Open(v => !v)} title="Fazer anotações diretamente nesta tela"><UiIcon name="arrow" size={17}/> Anotar</button>
         {section !== 'plantas' && section !== 'lazer' && section !== 'institucional' && !(section === 'localizacao' && tab === 'ultratour') && <nav className="erm21-subTabs" aria-label="Abas da seção">{subtabs[section].map((t) => <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} onClick={() => chooseTab(t.id)}>{t.label}</button>)}</nav>}
         <div className="erm20-panel" key={section}>
           {section === 'localizacao' && <div className={`erm20-content erm20-location ${tab === 'ultratour' && location3dEnabled ? 'erm59-location3dOn' : ''}`}>
@@ -800,7 +801,7 @@ export default function EasyRotaClient() {
             <div className="erm32-masterMoved">
               <UiIcon name="floor" size={24}/>
               <p>Conheça os ambientes na implantação interativa acima. Os pontos apresentados utilizam fotografias do material enviado; novos ambientes poderão ser incluídos após conferência.</p>
-              <button type="button" onClick={() => { goto('plantas','tipologias'); setSelectedNav('plantas'); }}>EXPLORAR PAVIMENTO TIPO <UiIcon name="arrow" size={16}/></button>
+              <button type="button" onClick={() => { setVistaPlantas('pavimento'); goto('plantas','tipologias'); setSelectedNav('plantas'); }}>EXPLORAR PAVIMENTO TIPO <UiIcon name="arrow" size={16}/></button>
             </div>
           </div>}
           {section === 'plantas' && <div className="erm20-content erm20-plans erm32-plans erm33-plans">
@@ -810,12 +811,18 @@ export default function EasyRotaClient() {
                 <h1>ESCOLHA A PLANTA QUE COMBINA COM VOCÊ</h1>
               </div>
               <div className="ermx-vistas" role="group" aria-label="Forma de ver">
+                <button type="button" aria-pressed={vistaPlantas === 'entorno'} className={vistaPlantas === 'entorno' ? 'active' : ''} onClick={() => setVistaPlantas('entorno')}>ENTORNO 3D</button>
                 <button type="button" aria-pressed={vistaPlantas === 'predio'} className={vistaPlantas === 'predio' ? 'active' : ''} onClick={() => setVistaPlantas('predio')}>PRÉDIO 3D · ANDARES</button>
                 <button type="button" aria-pressed={vistaPlantas === 'pavimento'} className={vistaPlantas === 'pavimento' ? 'active' : ''} onClick={() => setVistaPlantas('pavimento')}>PAVIMENTO TIPO</button>
               </div>
-              {vistaPlantas === 'predio' && <PredioExplorar empreendimentoId="easy-rota-do-mar"
+              {vistaPlantas === 'entorno' && <div className="ermx-entorno" id="easy-entorno-projeto">
+                <iframe src="/experiencia/easy-rota-do-mar/entorno-3d?modo=empreendimento"
+                  title="Torres Norte e Sul e áreas comuns no entorno 3D do Google Maps"
+                  referrerPolicy="strict-origin-when-cross-origin" allow="fullscreen" />
+              </div>}
+              {vistaPlantas === 'predio' && <div className="ermx-predio"><PredioExplorar empreendimentoId="easy-rota-do-mar"
                 nomesPlanta={Object.fromEntries(typeKeys.map((k) => [k, types[k].name]))}
-                aoVerPlanta={(planta, terminacao) => { const k = (typeKeys as string[]).includes(planta) ? planta as TypeKey : endingToType[terminacao]; setSelectedType(k); setSelectedEnding(terminacao); setPlant3D(false); chooseTab('plantas'); }} />}
+                aoVerPlanta={(planta, terminacao) => { const k = (typeKeys as string[]).includes(planta) ? planta as TypeKey : endingToType[terminacao]; setSelectedType(k); setSelectedEnding(terminacao); setPlant3D(false); chooseTab('plantas'); }} /></div>}
               {vistaPlantas === 'pavimento' && <p className="erm32-hint">Selecione uma tipologia para destacar suas duas terminações. Toque em um apartamento para abrir a planta baixa.</p>}
               {vistaPlantas === 'pavimento' && <div className="erm32-building erm33-building" aria-label="Pavimento tipo com oito terminações interativas e cores por tipologia">
                 <div className="erm34-planStage">

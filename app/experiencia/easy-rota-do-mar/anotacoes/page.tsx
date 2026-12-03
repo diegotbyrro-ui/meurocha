@@ -4,7 +4,7 @@ import './anotacoes.css';
 
 export const metadata: Metadata = {
   title: 'Anotações | Easy Rota do Mar | Rocha Empreendimentos',
-  description: 'Marque pontos com setas e escreva observações sobre plantas e imagens do Easy Rota do Mar.',
+  description: 'Marque pontos numerados e escreva observações sobre plantas e imagens do Easy Rota do Mar.',
   robots: { index: false, follow: false, nocache: true },
 };
 

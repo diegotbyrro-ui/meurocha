@@ -1,0 +1,8 @@
+.rocha-anot-recebidas { display: grid; gap: 20px; }
+.rocha-anot-recebidas ul { padding: 0; margin: 0; list-style: none; display: grid; gap: 12px; }
+.rocha-anot-recebidas li { padding: 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+.rocha-anot-recebidas h2 { font-size: 17px; margin: 0 0 4px; }
+.rocha-anot-recebidas .rocha-anot-numero { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 5px; border-radius: 20px; background: #a51c2c; color: #fff; font-weight: 700; }
+.rocha-anot-recebidas .rocha-anot-origem { font-size: 12px; overflow-wrap: anywhere; color: var(--r-ink-3); }
+.rocha-anot-recebidas .rocha-anot-texto { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rocha-anot-recebidas nav { display: flex; gap: 8px; }

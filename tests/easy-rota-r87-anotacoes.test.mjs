@@ -17,19 +17,16 @@ test('R87: a subtela tem rota e não altera a estrutura das seções 3D', () => 
   const principal = ler(cliente);
   assert.match(principal, /erm59-location3dFrame/);
   assert.match(principal, /<AnotacoesIntegradas/);
-  assert.match(principal, /erm87-sideAnnotate/);
-  assert.match(principal, /erm87-mobileAnnotate/);
-  assert.equal((principal.match(/erm87-sideAnnotate/g) || []).length, 1);
-  assert.equal((principal.match(/erm87-mobileAnnotate/g) || []).length, 1);
-  assert.match(ler(pagina), /import '\.\/anotacoes\/anotacoes\.css'/);
+  assert.match(ler('app/layout.tsx'), /rocha-anotacoes\.js/);
+  assert.match(ler(paginaEditor), /import '\.\/anotacoes\.css'/);
 });
 
 test('R87: notas com coordenadas relativas, edição e exclusão', () => {
   const s = ler(editor);
   assert.match(s, /clientX - rect\.left/);
   assert.match(s, /clientY - rect\.top/);
-  assert.match(s, /n\.x \* 100/);
-  assert.match(s, /n\.y \* 100/);
+  assert.match(s, /n\.x\) \* 100/);
+  assert.match(s, /n\.y\) \* 100/);
   assert.match(s, /atualizarLista\(lista\.map/);
   assert.match(s, /atualizarLista\(lista\.filter/);
   assert.match(s, /LIMITE_NOTAS = 40/);

@@ -5,11 +5,11 @@ import Link from 'next/link';
 import styles from './entorno3d.module.css';
 
 type Site = { lat: number; lng: number; altitude: number };
-type Props = { apiKey: string; confirmed: boolean; site: Site | null };
+type Props = { apiKey: string; confirmed: boolean; site: Site | null; compacto: boolean };
 const base = '/experiencia/easy-rota-do-mar';
 const iframeSource = base + '/entorno3d/index.html';
 
-export default function Entorno3DFrame({ apiKey, confirmed, site }: Props) {
+export default function Entorno3DFrame({ apiKey, confirmed, site, compacto }: Props) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [bridgeIssue, setBridgeIssue] = useState(false);
   const [embedded, setEmbedded] = useState(false);
@@ -52,7 +52,7 @@ export default function Entorno3DFrame({ apiKey, confirmed, site }: Props) {
     };
   }, [sendConfig]);
 
-  return <div className={`${styles.page} ${embedded ? styles.embedded : ''}`}>
+  return <div className={`${styles.page} ${embedded || compacto ? styles.embedded : ''}`}>
     <header className={styles.toolbar}>
       <Link className={styles.back} href={base} aria-label="Voltar à plataforma Easy Rota do Mar">← Voltar à plataforma</Link>
       <span className={styles.title}>ROCHA EMPREENDIMENTOS <b>· ENTORNO 3D</b></span>
@@ -66,7 +66,7 @@ export default function Entorno3DFrame({ apiKey, confirmed, site }: Props) {
       Reinicie o Next.js e atualize a página. Nenhuma chave deve ser compartilhada.
       <button type="button" onClick={() => window.location.reload()}>Recarregar mapa 3D</button>
     </div>}
-    <iframe ref={frameRef} className={styles.frame} src={iframeSource} onLoad={sendConfig}
+    <iframe ref={frameRef} className={styles.frame} src={compacto ? iframeSource + '?modo=empreendimento' : iframeSource} onLoad={sendConfig}
       title="Mapa tridimensional Easy Rota do Mar — Google Maps e fotografias reais"
       referrerPolicy="strict-origin-when-cross-origin" allow="fullscreen" />
   </div>;

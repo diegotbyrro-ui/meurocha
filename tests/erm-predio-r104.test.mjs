@@ -81,7 +81,7 @@ test('rota, apresentação e cores', () => {
   assert.match(rota, /perfil\.admin \|\| perfil\.areas\?\.espelho_ver/);
   const cliente = ler('app/experiencia/easy-rota-do-mar/EasyRotaClient.tsx');
   assert.match(cliente, /<PredioExplorar empreendimentoId="easy-rota-do-mar"/);
-  assert.match(cliente, /useState<'predio' \| 'pavimento'>\('predio'\)/);
+  assert.match(cliente, /useState<'entorno' \| 'predio' \| 'pavimento'>\('entorno'\)/);
   assert.match(ler('app/experiencia/easy-rota-do-mar/PredioExplorar.tsx'), /\/apresentacao`/);
   assert.match(ler('lib/espelho-predio-glb.mjs'), /\.\.\.\(opcoes\.cores \|\| \{\}\)/);
   assert.match(ler('lib/espelho-andar-3d.mjs'), /\.\.\.\(opcoes\.cores \|\| \{\}\)/);
