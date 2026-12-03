@@ -30,6 +30,10 @@ test('sem publicação: só estrutura (sem situação, preço, cliente ou anota�
   assert.equal(r.modo, 'estrutura');
   assert.equal(r.unidades.length, 32);
   assert.equal(r.config.exibir_precos_site, false);
+  assert.deepEqual(r.config.blocos.map(({ id, nome }) => [id, nome]), [
+    ['A', 'Torre Norte'],
+    ['B', 'Torre Sul'],
+  ]);
   for (const u of r.unidades) assert.deepEqual(Object.keys(u).sort(), ['andar', 'area_privativa', 'bloco', 'id', 'numero', 'terminacao', 'tipologia']);
   assert.doesNotMatch(JSON.stringify(r), /Fulano|Beltrano|segredo|interno|vendido|disponivel|300000/);
 });

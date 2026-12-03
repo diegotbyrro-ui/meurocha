@@ -17,8 +17,8 @@ O site e o portal do corretor se atualizam sozinhos a cada 30 segundos.
 3. Ele cria as tabelas e já carrega as 208 unidades do Easy Rota do Mar (2 blocos × 13 andares × 8 finais), **sem preço**.
 4. No portal, abra **Espelho de vendas**, clique no número de um andar (aba Tabela) ou em "Selecionar bloco inteiro" e use **Mesmo preço** / **Reajuste %** para preencher a tabela.
 
-Conferir: os nomes dos blocos (A e B) e a numeração (andar + final: 101…1308) foram supostos.
-Se forem outros, ajuste no SQL antes de rodar (ou fale com o desenvolvedor para trocar depois).
+No Espelho, o bloco A aparece como Torre Norte (frente) e o bloco B como Torre Sul (atrás).
+A numeração da carga inicial (101…1308) é provisória e deve ser conferida com o cadastro comercial.
 
 ## Como usar (equipe)
 - **Um apartamento:** clique nele (no prédio ou na tabela). O painel da direita mostra planta 3D, valores e as ações.
@@ -59,7 +59,7 @@ Marca: vinho `#2b0f14`/`#3d1219`, vermelho do logo `#d22630`, vermelho escuro `#
 - three.js fica em `public/vendor/three/` (carregado só quando o 3D abre). Peças: `lib/espelho-modelos.mjs` (onde fica cada apartamento no modelo) e `lib/espelho-predio-glb.mjs` (visualizador).
 - Se o navegador não tiver WebGL, o empreendimento não tiver modelo ou o arquivo falhar, a tela volta sozinha para o prédio desenhado em CSS.
 - Para um prédio novo: `scripts/modelo-3d/LEIA-ME.md`.
-- Conferir com a planta real: a posição dos finais 1–4 (frente) e 5–8 (fundos) e qual torre é o Bloco A estão em `lib/espelho-modelos.mjs`.
+- A posição dos finais 1–4 (frente) e 5–8 (fundos) e a identificação das torres ficam em `lib/espelho-modelos.mjs`.
 
 ## R95 - Andares (navegar pelo prédio andar por andar)
 
