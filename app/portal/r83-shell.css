@@ -93,5 +93,5 @@
 .rocha-portal.r83-shell .r83-comece-item small{font-size:14px;color:var(--r-ink-2);line-height:1.5}
 .rocha-portal.r83-shell .r83-comece-cta{margin-top:auto;padding-top:8px;font-weight:600;color:var(--r-brand-hover);text-decoration:underline;text-underline-offset:3px}
 .rocha-portal.r83-shell .r83-btn-sec{background:var(--r-surface);color:var(--r-ink);border:1px solid var(--r-line-strong)}
-@media(max-width:1180px){.rocha-portal.r83-shell .r83-comece-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1320px){.rocha-portal.r83-shell .r83-comece-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.rocha-portal.r83-shell .r83-comece-grid{grid-template-columns:1fr}}

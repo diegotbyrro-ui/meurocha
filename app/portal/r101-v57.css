@@ -23,15 +23,18 @@
     --r101-vidro-forte: rgba(14, 20, 32, 0.64);
     --r101-borda: rgba(255, 255, 255, 0.16);
     --r101-raio: 22px;
+    --r101-menu-esquerda: 20px;
+    --r101-menu-aberto: 292px;
+    --r101-recuo-trilho: 104px;
   }
 
   /* ---------- Estrutura: trilho fixo à esquerda, conteúdo ocupa a largura ---------- */
   html .rocha-portal.r83-shell { display: block; grid-template-columns: none; min-height: 100vh; }
-  html .rocha-portal.r83-shell .r83-workspace { margin-left: 104px; min-height: 100vh; display: flex; flex-direction: column; background: transparent; }
+  html .rocha-portal.r83-shell .r83-workspace { margin-left: var(--r101-recuo-trilho); min-height: 100vh; display: flex; flex-direction: column; background: transparent; }
 
   /* ---------- Trilho de ícones ---------- */
   html .rocha-portal.r83-shell .r83-sidebar {
-    position: fixed; z-index: 40; left: 20px; top: 50%; transform: translateY(-50%);
+    position: fixed; z-index: 40; left: var(--r101-menu-esquerda); top: 50%; transform: translateY(-50%);
     width: 64px; max-height: calc(100vh - 150px); height: auto;
     display: flex; flex-direction: column; gap: 4px;
     padding: 10px 8px; border-radius: 34px; overflow-x: clip; overflow-y: auto; scrollbar-width: none;
@@ -42,7 +45,7 @@
   }
   html .rocha-portal.r83-shell .r83-sidebar::-webkit-scrollbar { display: none; }
   html .rocha-portal.r83-shell .r83-sidebar:hover,
-  html .rocha-portal.r83-shell .r83-sidebar:focus-within { width: 292px; border-radius: 26px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5); }
+  html .rocha-portal.r83-shell .r83-sidebar:focus-within { width: var(--r101-menu-aberto); border-radius: 26px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5); }
   html .rocha-portal.r83-shell .r83-sidebar .r83-brand,
   html .rocha-portal.r83-shell .r83-sidebar .r85-quem { display: none; }
   html .rocha-portal.r83-shell .r83-sidebar .r83-nav { gap: 4px; }
@@ -116,6 +119,14 @@
 
   /* ---------- Conteúdo ---------- */
   html .rocha-portal.r83-shell .rocha-portal-main { padding: 18px 28px 64px 8px; max-width: 1400px; }
+  @media (width > 1060px) {
+    html .rocha-portal.r83-shell .rocha-portal-main {
+      /* Reserva o espaço do menu aberto para os cartões manterem a posição ao abrir o menu. */
+      --r101-recuo-conteudo: calc(var(--r101-menu-esquerda) + var(--r101-menu-aberto) + 36px - var(--r101-recuo-trilho));
+      width: calc(100% - var(--r101-recuo-conteudo));
+      margin-inline-start: max(var(--r101-recuo-conteudo), (100% - 1400px) / 2);
+    }
+  }
   html .rocha-portal.r83-shell .rocha-portal-foot { background: transparent; border-top: 0; color: rgba(255, 255, 255, 0.6); padding: 18px 28px 24px 8px; }
 
   /* Cartões: vidro mais forte, cantos maiores (o mesmo seletor-base do R91) */
@@ -166,10 +177,11 @@
   html .rocha-portal .r83-comece h2, html .rocha-portal .r81-section-heading h2 { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5); }
 
   /* ---------- Celular e telas menores ---------- */
-  @media (max-width: 1100px) {
-    html .rocha-portal.r83-shell .r101-pilulas a { padding: 0 11px; font-size: 13px; }
+  @media (max-width: 1200px) {
+    html .rocha-portal.r83-shell .r101-pilulas { gap: 4px; }
+    html .rocha-portal.r83-shell .r101-pilulas a { padding: 0 8px; font-size: 13px; }
   }
-  @media (max-width: 900px) {
+  @media (max-width: 1060px) {
     html .rocha-portal.r83-shell .r83-sidebar { display: none; }
     html .rocha-portal.r83-shell .r83-workspace { margin-left: 0; }
     html .rocha-portal.r83-shell .r83-topbar { grid-template-columns: auto 1fr auto; padding: 10px 14px; min-height: 64px; }
