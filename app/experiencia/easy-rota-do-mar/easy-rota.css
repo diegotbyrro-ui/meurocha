@@ -2335,3 +2335,81 @@
 .erm21 .erm76-player .erm20-filmStatus{z-index:1;pointer-events:none}
 @keyframes erm76Entrar{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.erm21 .erm76-video{animation:none}}
+/* R104 - Prédio 3D na seção Plantas (lib/erm-predio-explorar.mjs) */
+.erm21 .ermx-vistas{display:flex;gap:6px;margin:2px 0 12px}
+.erm21 .ermx-vistas button{border:1px solid #80bdcf;background:#fff;color:#064361;border-radius:7px;padding:8px 14px;font:700 11px/1 'Segoe UI',sans-serif;letter-spacing:.12em;cursor:pointer}
+.erm21 .ermx-vistas button.active{background:#0a76a3;border-color:#0a76a3;color:#fff;box-shadow:0 4px 14px #0a76a340}
+.ermx-raiz{width:100%}
+.ermx{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:stretch}
+.ermx-cena{position:relative;height:clamp(440px,60vh,640px);border-radius:10px;overflow:hidden;border:1px solid #80bdcf;
+  background:radial-gradient(120% 90% at 50% 15%,#1d5f86 0%,#0d3d5e 45%,#062437 100%);box-shadow:0 8px 26px #00415c26}
+.ermx-palco,.ermx-3d{position:absolute;inset:0}
+.ermx-3d .esp-glb,.ermx-3d canvas{width:100%;height:100%;display:block}
+.ermx-3d .esp-glb-aviso,.ermx-aviso{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#d9eef7;font:500 14px/1.4 'Segoe UI',sans-serif}
+.ermx-aviso button{margin-left:6px;border:1px solid #9bd3e6;background:transparent;color:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}
+.ermx-trilha{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;border-radius:999px;background:#03182699;backdrop-filter:blur(8px);color:#cfe9f4;font:600 12px/1 'Segoe UI',sans-serif;z-index:2}
+.ermx-trilha button{background:none;border:0;color:#9fdcf0;font:inherit;cursor:pointer;padding:0}
+.ermx-trilha strong{color:#fff}
+.ermx-controles{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;z-index:2}
+.ermx-controles button{min-width:36px;height:36px;border-radius:999px;border:1px solid #ffffff38;background:#03182699;backdrop-filter:blur(8px);color:#fff;font:600 16px/1 'Segoe UI',sans-serif;cursor:pointer}
+.ermx-controles button.ermx-texto{font-size:12px;padding:0 14px}
+.ermx-controles button:hover{background:#0a76a3}
+.ermx-tip{position:absolute;z-index:3;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;min-width:170px;max-width:230px;padding:9px 12px;border-radius:10px;background:#031826e6;color:#fff;box-shadow:0 10px 30px #0008;display:grid;gap:2px;font:400 12px/1.35 'Segoe UI',sans-serif}
+.ermx-tip.is-on{opacity:1;transform:none}
+.ermx-tip strong{font-size:14px}
+.ermx-tip em{font-style:normal;font-weight:700}
+.ermx-tip small{color:#9fdcf0}
+.ermx-lado{display:flex;flex-direction:column;gap:10px;min-height:0;max-height:clamp(440px,60vh,640px);padding:14px;border-radius:10px;background:#fff;border:1px solid #80bdcf;color:#064361;box-shadow:0 5px 22px #00415c17;font-family:'Segoe UI',sans-serif}
+.ermx-lado-topo h3{margin:2px 0 0;font:400 22px/1.15 Georgia,serif;letter-spacing:.02em;color:#003e62}
+.ermx-eyebrow{font:700 10.5px/1 'Segoe UI',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#0a76a3}
+.ermx-previa{margin:8px 0 0;padding:7px 9px;border-radius:7px;background:#fff6dd;border:1px solid #f1cf74;color:#6b4c00;font-size:11.5px;line-height:1.35}
+.ermx-torres{display:flex;gap:6px}
+.ermx-torres button{flex:1;border:1px solid #80bdcf;background:#f2f9fc;color:#064361;border-radius:7px;padding:8px 6px;font:700 12px/1 'Segoe UI',sans-serif;cursor:pointer}
+.ermx-torres button[aria-pressed="true"]{background:#0a76a3;border-color:#0a76a3;color:#fff}
+.ermx-andares{flex:1;min-height:0;overflow-y:auto;display:grid;gap:4px;padding-right:2px;align-content:start}
+.ermx-andar{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;border:1px solid #d5ebf2;background:#f7fcfe;color:#064361;cursor:pointer;text-align:left;font:inherit}
+.ermx-andar:hover,.ermx-andar:focus-visible{border-color:#0a76a3;background:#e6f5fb;outline:none}
+.ermx-andar b{font:700 15px/1 'Segoe UI',sans-serif}
+.ermx-andar small{font-size:11.5px;color:#2f7a3f;font-weight:600;white-space:nowrap}
+.ermx-andar small.is-zero{color:#8a6d6d}
+.ermx-pontos{display:flex;gap:3px}
+.ermx-pontos i{width:11px;height:11px;border-radius:3px;display:block}
+.ermx-andar-aberto{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.ermx-nav-andar{display:flex;justify-content:space-between;align-items:center}
+.ermx-nav-andar button{border:1px solid #80bdcf;background:#fff;color:#064361;border-radius:7px;padding:6px 10px;font:600 12px/1 'Segoe UI',sans-serif;cursor:pointer}
+.ermx-nav-andar span{display:flex;gap:4px}
+.ermx-aptos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ermx-apto{display:grid;gap:3px;padding:8px 4px;border-radius:8px;border:1px solid #d5ebf2;border-top:4px solid var(--cor);background:#f7fcfe;color:#064361;cursor:pointer;font:inherit;text-align:center}
+.ermx-apto strong{font-size:14px}
+.ermx-apto small{font-size:10px;color:#55788c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ermx-apto.is-sel{background:#064361;color:#fff;border-color:#064361;border-top-color:var(--cor)}
+.ermx-apto.is-sel small{color:#cfe9f4}
+.ermx-cartao{padding:12px;border-radius:10px;background:linear-gradient(180deg,#f2f9fc,#e6f3f8);border:1px solid #80bdcf;border-left:5px solid var(--cor);display:grid;gap:6px}
+.ermx-cartao p{margin:0;font-size:13px;color:#2b5d76}
+.ermx-cartao-topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ermx-cartao-topo strong{font:400 19px/1.1 Georgia,serif;color:#003e62}
+.ermx-selo{padding:4px 8px;border-radius:999px;background:var(--cor);color:#fff;font:700 10.5px/1 'Segoe UI',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.ermx .ermx-preco{font:700 18px/1.2 'Segoe UI',sans-serif;color:#064361}
+.ermx-preco small{font-weight:400;font-size:12px;color:#55788c}
+.ermx .ermx-condicao{font-size:12px;color:#0a6b4a;font-weight:600}
+.ermx-btn{justify-self:start;border:0;border-radius:7px;padding:9px 14px;background:#0a76a3;color:#fff;font:700 12px/1 'Segoe UI',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.ermx-btn:hover{background:#075f84}
+.ermx-btn-sec{border:1px solid #0a76a3;border-radius:7px;padding:8px 12px;background:#fff;color:#0a76a3;font:700 12px/1 'Segoe UI',sans-serif;cursor:pointer;align-self:flex-start}
+.ermx-dica{margin:0;font-size:12px;color:#55788c}
+.ermx-lado-rodape{border-top:1px solid #e0eff5;padding-top:8px}
+.ermx-legenda{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:#2b5d76;text-transform:capitalize}
+.ermx-legenda li{display:flex;align-items:center;gap:5px}
+.ermx-legenda i{width:10px;height:10px;border-radius:3px;display:block}
+.ermx-nota{margin:6px 0 0;font-size:10.5px;color:#7593a3;line-height:1.35}
+.ermx-modal{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 10%,#1d5f86,#062437);padding:14px;gap:10px}
+.ermx-modal-topo{display:flex;justify-content:space-between;align-items:center;color:#fff;font:600 15px/1 'Segoe UI',sans-serif}
+.ermx-fechar{border:1px solid #ffffff55;background:#ffffff14;color:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font:600 13px/1 'Segoe UI',sans-serif}
+.ermx-maquete{position:relative;flex:1;min-height:0}
+.ermx-maquete canvas{width:100%;height:100%;display:block}
+.ermx-modal .ermx-legenda{color:#d9eef7;justify-content:center}
+@media (max-width:1020px){
+  .ermx{grid-template-columns:1fr}
+  .ermx-cena{height:min(62vh,460px)}
+  .ermx-lado{max-height:none}
+  .ermx-andares{max-height:340px}
+}

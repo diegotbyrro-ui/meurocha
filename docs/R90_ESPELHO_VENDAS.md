@@ -133,3 +133,15 @@ Aba **"Preços em massa"** no Espelho (só para quem pode mexer no espelho). Tr�
 Regras: vendidas nunca mudam; no máximo 600 preços por gravação; cada mudança vai para o histórico (`acao = 'preco'`); se alguém mudou a situação do apartamento enquanto se editava, aquele preço fica de fora e é avisado.
 
 Arquivos: `lib/espelho-precos.mjs` (regra, colagem, escopo, validação), `aplicarPrecos` em `lib/espelho-vendas-repo.mjs`, rota `POST /api/portal/espelho/precos` (área `espelho_editar`). Testes: `tests/espelho-precos-r102.test.mjs`. Não precisa de SQL novo.
+
+## R104 — Prédio 3D na apresentação (seção Plantas)
+
+Na apresentação do Easy Rota do Mar, a seção **Plantas** abre com **"Prédio 3D · Andares"** (o "Pavimento tipo" continua no botão ao lado), no estilo do 5ª Avenida:
+gira o prédio, escolhe a torre e o andar (lista ao lado ou tocando no prédio), o prédio é cortado no andar com a planta real e o número de cada apartamento; tocar no apartamento abre o cartão com "Ver a planta" (leva à planta da terminação) e "Ver o andar em 3D".
+
+O que aparece depende da publicação (Espelho → "Site e vendas"):
+- **Não publicado** (hoje): cores das plantas (Slim, Premium, Master, Spazzio), sem situação nem preço.
+- **Prévia**: quem está logado no portal (equipe com acesso ao espelho) já vê a situação de cada apartamento, com o aviso "Prévia da equipe".
+- **Publicado**: todos veem disponível / reservado / vendido / indisponível (bloqueado aparece como indisponível) e o preço só se "mostrar preços" estiver ligado. Atualiza a cada 30 s.
+
+Arquivos: `lib/erm-predio-explorar.mjs`, `app/experiencia/easy-rota-do-mar/PredioExplorar.tsx`, rota `GET /api/publico/espelho/[emp]/apresentacao` (`espelhoApresentacao` em `lib/espelho-vendas-repo.mjs`, sem cache), CSS `.ermx-*` em `easy-rota.css`. O prédio e a maquete do andar aceitam `cores` (pintar por planta). Testes: `tests/erm-predio-r104.test.mjs`.

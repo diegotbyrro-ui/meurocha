@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent } from 'react';
+import PredioExplorar from './PredioExplorar';
 import AnotacoesIntegradas, { type ContextoR88, type MarcacaoR88 } from './anotacoes/Integradas';
 
 type Section = 'localizacao' | 'lazer' | 'plantas' | 'imagens' | 'videos' | 'ficha' | 'institucional' | 'simulacao';
@@ -339,6 +340,8 @@ export default function EasyRotaClient() {
   const [selectedEnding, setSelectedEnding] = useState(4);
   const [hoveredEnding, setHoveredEnding] = useState<number | null>(null);
   const [highlightedType, setHighlightedType] = useState<TypeKey | null>(null);
+  // R104: na seção Plantas, o prédio 3D (andares e apartamentos) vem primeiro; o pavimento tipo continua a um toque.
+  const [vistaPlantas, setVistaPlantas] = useState<'predio' | 'pavimento'>('predio');
   const [hoveredLegend, setHoveredLegend] = useState<TypeKey | null>(null);
   const [plant3D, setPlant3D] = useState(false);
   const [r32Expanded, setR32Expanded] = useState(false);
@@ -797,8 +800,15 @@ export default function EasyRotaClient() {
                 <SectionBanner title="PAVIMENTO TIPO" caption="08 terminações · 04 opções de planta" />
                 <h1>ESCOLHA A PLANTA QUE COMBINA COM VOCÊ</h1>
               </div>
-              <p className="erm32-hint">Selecione uma tipologia abaixo para destacar suas duas terminações. Toque no número de um apartamento para abrir a planta baixa.</p>
-              <div className="erm32-building erm33-building" aria-label="Pavimento tipo com oito terminações interativas e cores por tipologia">
+              <div className="ermx-vistas" role="group" aria-label="Forma de ver">
+                <button type="button" aria-pressed={vistaPlantas === 'predio'} className={vistaPlantas === 'predio' ? 'active' : ''} onClick={() => setVistaPlantas('predio')}>PRÉDIO 3D · ANDARES</button>
+                <button type="button" aria-pressed={vistaPlantas === 'pavimento'} className={vistaPlantas === 'pavimento' ? 'active' : ''} onClick={() => setVistaPlantas('pavimento')}>PAVIMENTO TIPO</button>
+              </div>
+              {vistaPlantas === 'predio' && <PredioExplorar empreendimentoId="easy-rota-do-mar"
+                nomesPlanta={Object.fromEntries(typeKeys.map((k) => [k, types[k].name]))}
+                aoVerPlanta={(planta, terminacao) => { const k = (typeKeys as string[]).includes(planta) ? planta as TypeKey : endingToType[terminacao]; setSelectedType(k); setSelectedEnding(terminacao); setPlant3D(false); chooseTab('plantas'); }} />}
+              {vistaPlantas === 'pavimento' && <p className="erm32-hint">Selecione uma tipologia abaixo para destacar suas duas terminações. Toque no número de um apartamento para abrir a planta baixa.</p>}
+              {vistaPlantas === 'pavimento' && <div className="erm32-building erm33-building" aria-label="Pavimento tipo com oito terminações interativas e cores por tipologia">
                 <div className="erm34-planStage">
                   <img src={`${BRAND_ASSETS}erm34-pavimento-limpo.webp`} alt="Pavimento tipo oficial sem rotulos impressos, com oito unidades e circulacao preservada" draggable={false} />
                   <svg className="erm34-zones" viewBox="0 0 2500 957" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
@@ -819,7 +829,7 @@ export default function EasyRotaClient() {
                     </button>;
                   })}
                 </div>
-              </div>
+              </div>}
                              {/* R36: sem imagens nos resumos; especificacoes no mesmo formato editorial do Plaza. */}
                <div className="erm36-typesRow" aria-label="Resumo de tipologias do Easy Rota do Mar">
                  {typeKeys.map((key) => <button type="button" key={key}
@@ -834,7 +844,7 @@ export default function EasyRotaClient() {
                    <p>{r32PlanDetails[key]}</p>
                  </button>)}
                </div>
-               <p className="erm36-note">Selecione a identificação de um dos oito apartamentos no pavimento para consultar sua planta. As cores indicam tipologias, não disponibilidade de unidades.</p>
+               {vistaPlantas === 'pavimento' && <p className="erm36-note">Selecione a identificação de um dos oito apartamentos no pavimento para consultar sua planta. As cores indicam tipologias, não disponibilidade de unidades.</p>}
             </>}
             {tab === 'plantas' && <>
               <div className="erm32-detailTop">
