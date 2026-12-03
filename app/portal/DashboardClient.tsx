@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { bibliotecaCategorias } from '@/lib/biblioteca.mjs';
 import { empreendimentos } from '@/lib/catalog.mjs';
-import AjudaPagina from './ajuda/AjudaPagina';
 import CabecalhoPagina from './ui/CabecalhoPagina';
 import Icone from './ui/Icone';
 
@@ -144,8 +143,7 @@ export default function DashboardClient({ eu }: { eu: { id: string; nome: string
   const primeiroNome = eu.nome.trim().split(/\s+/)[0] || eu.nome;
 
   return <section className="r81-dashboard r84i-inicio" aria-label="Visão geral da operação comercial Rocha">
-    <CabecalhoPagina area="inicio" icone="inicio" titulo={`${saudacao}, ${primeiroNome}!`} descricao="Veja o que é seu para hoje, os prazos da equipe e os empreendimentos."><Link href="/portal/ajuda" className="r84-btn-sec"><Icone nome="pergunta" tamanho={18} /> Abrir a ajuda</Link></CabecalhoPagina>
-    <AjudaPagina id="inicio" titulo="Primeira vez no portal?" passos={['Os atalhos principais ficam no topo. O menu completo fica na barra de ícones à esquerda: passe o mouse para ver os nomes (no celular, o botão Menu no topo).','Na Central dos empreendimentos você copia o CNPJ e o PIX e abre os materiais de venda.','No Simulador de entrada você monta a proposta em 4 passos e imprime para o cliente.','Viu um termo que não conhece? Clique no ponto de interrogação ao lado dele.']} />
+    <CabecalhoPagina area="inicio" icone="inicio" titulo={`${saudacao}, ${primeiroNome}!`} descricao="Veja o que é seu para hoje, os prazos da equipe e os empreendimentos." />
     <section className="r83-comece" aria-labelledby="r83-comece-titulo">
       <h2 id="r83-comece-titulo">O que você quer fazer?</h2>
       <div className="r83-comece-grid">

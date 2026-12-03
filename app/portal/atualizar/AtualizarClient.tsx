@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import AjudaPagina from '../ajuda/AjudaPagina';
-import Termo from '../ajuda/Termo';
 import Icone, { type NomeIcone } from '../ui/Icone';
 import CabecalhoPagina from '../ui/CabecalhoPagina';
 import {
@@ -227,7 +225,6 @@ function EditorLinks({
         <div className="r83u-campo">
           <div className="r83u-rotulo">
             <label htmlFor={`${id}-url`}>Link de compartilhamento</label>
-            <Termo id="link-https">https</Termo>
           </div>
           <input
             id={`${id}-url`}
@@ -350,7 +347,6 @@ function EditorPostagens({
         <div className="r83u-campo">
           <div className="r83u-rotulo">
             <label htmlFor="post-url">Link de compartilhamento</label>
-            <Termo id="link-https">https</Termo>
           </div>
           <input
             id="post-url"
@@ -602,16 +598,6 @@ export default function AtualizarClient({
         descricao="Atualize CNPJ, PIX, materiais e postagens dos empreendimentos. Não é preciso saber programar."
       />
 
-      <AjudaPagina
-        id="atualizar"
-        passos={[
-          'No passo 1, escolha o empreendimento. Os cards mostram o que ainda falta cadastrar.',
-          'No passo 2, preencha CNPJ e chave PIX. Os dados são conferidos enquanto você digita.',
-          'Nos passos 3 e 4, cole os links de materiais e das postagens prontas para os corretores. Só aceitamos links https.',
-          'No passo 5, confira o que muda e clique em Salvar e publicar no portal. Corretores e equipe veem as mudanças logo depois.',
-        ]}
-      />
-
       {rascunho && (
         <section className="r83u-aviso-rascunho" aria-labelledby="r83u-rascunho-titulo">
           <h2 id="r83u-rascunho-titulo">Você tem um rascunho não salvo</h2>
@@ -719,7 +705,7 @@ export default function AtualizarClient({
             <div className="r83u-campo">
               <div className="r83u-rotulo">
                 <label htmlFor="pag-cnpj">Número do CNPJ</label>
-                <Termo id="cnpj">CNPJ</Termo>
+                CNPJ
               </div>
               <input
                 id="pag-cnpj"
@@ -741,7 +727,7 @@ export default function AtualizarClient({
             <div className="r83u-campo">
               <div className="r83u-rotulo">
                 <label htmlFor="pag-pix-tipo">Tipo de chave PIX</label>
-                <Termo id="pix">PIX</Termo>
+                PIX
               </div>
               <select
                 id="pag-pix-tipo"

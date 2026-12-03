@@ -72,7 +72,6 @@
   }
   html .rocha-portal.r83-shell .r83-brand { border-bottom-color: var(--r-line); }
   html .rocha-portal.r83-shell .r83-nav a { color: var(--r-ink); border-radius: 12px; }
-  html .rocha-portal.r83-shell .r83-nav a small { color: var(--r-ink-3); }
   html .rocha-portal.r83-shell .r83-nav a:hover { background: rgba(255, 255, 255, 0.08); }
   html .rocha-portal.r83-shell .r83-nav a[aria-current='page'] { background: rgba(210, 38, 48, 0.22); box-shadow: inset 3px 0 0 #d22630; }
   html .rocha-portal.r83-shell .r83-nav-group { color: var(--r-ink-3); }

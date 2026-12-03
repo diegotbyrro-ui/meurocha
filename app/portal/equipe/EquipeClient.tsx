@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { nomeSetor, SETORES } from '@/lib/portal-acesso.mjs';
-import AjudaPagina from '../ajuda/AjudaPagina';
 import Icone from '../ui/Icone';
 import CabecalhoPagina from '../ui/CabecalhoPagina';
 import './equipe.css';
@@ -120,16 +119,6 @@ export default function EquipeClient({ eu }: { eu: { id: string } }) {
         <Icone nome="mais" tamanho={18} /> Adicionar pessoa
       </button>
     </CabecalhoPagina>
-
-    <AjudaPagina
-      id="equipe"
-      passos={[
-        'Para cadastrar alguém, clique em Adicionar pessoa, preencha os dados e defina uma senha (ou use Gerar senha).',
-        'Depois de salvar, copie a mensagem de acesso e envie para a pessoa. A senha aparece só nessa tela.',
-        'Use Editar para mudar o nome ou o setor. Use Trocar senha se a pessoa esqueceu.',
-        'Desativar tira o acesso da pessoa ao portal, sem apagar nada. Você não pode desativar o seu próprio acesso.',
-      ]}
-    />
 
     {criada ? <section className="r84-cartao r85e-sucesso" aria-labelledby="sucesso-titulo">
       <div className="r85e-sucesso-topo">

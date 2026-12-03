@@ -1,7 +1,7 @@
 /* R101 - Layout "vidro sobre foto", como no vídeo de referência (Glassy Dashboard), com a identidade da Rocha.
    - Fundo (R103): foto aérea de Maceió/AL feita pelo drone da Rocha (mar e lagoa Mundaú), com véu escuro azulado para dar leitura.
    - Menu: trilho de ícones flutuando à esquerda; abre com os nomes ao passar o mouse (ou pelo teclado).
-   - Topo: marca à esquerda, atalhos em pílulas no centro, ajuda/sair/iniciais em botões redondos à direita.
+   - Topo: marca à esquerda, atalhos em pílulas no centro, sair/iniciais em botões redondos à direita.
    - Cartões: vidro fosco mais forte; "O que você quer fazer?" em cartões coloridos translúcidos.
    Só tela (impressão continua clara). Carregado por último no layout do portal. */
 @media screen {
@@ -54,24 +54,23 @@
   html .rocha-portal.r83-shell .r83-sidebar:hover .r83-nav-group,
   html .rocha-portal.r83-shell .r83-sidebar:focus-within .r83-nav-group { height: 16px; opacity: 1; }
   html .rocha-portal.r83-shell .r83-sidebar .r83-nav a {
-    display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px; border-radius: 26px; white-space: nowrap; background: transparent;
+    display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px; border-radius: 26px; overflow: hidden; background: transparent;
   }
   html .rocha-portal.r83-shell .r83-sidebar .r83-nav .r84-icone-bloco {
     width: 40px; height: 40px; flex: none; border-radius: 50%;
     background: rgba(255, 255, 255, 0.08); color: #fff; box-shadow: none;
   }
   html .rocha-portal.r83-shell .r83-sidebar .r83-nav a { min-width: 0; max-width: 100%; }
-  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a > span:last-child { opacity: 0; transition: opacity 150ms; min-width: 0; overflow: hidden; }
-  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a > span:last-child strong,
-  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a > span:last-child small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  html .rocha-portal.r83-shell .r83-sidebar:hover .r83-nav a > span:last-child,
-  html .rocha-portal.r83-shell .r83-sidebar:focus-within .r83-nav a > span:last-child { opacity: 1; }
+  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a > strong {
+    flex: none; max-width: 212px; line-height: 1.25; opacity: 0; transition: opacity 150ms;
+  }
+  html .rocha-portal.r83-shell .r83-sidebar:hover .r83-nav a > strong,
+  html .rocha-portal.r83-shell .r83-sidebar:focus-within .r83-nav a > strong { opacity: 1; }
   html .rocha-portal.r83-shell .r83-sidebar .r83-nav a:hover { background: rgba(255, 255, 255, 0.08); }
   html .rocha-portal.r83-shell .r83-sidebar .r83-nav a:hover .r84-icone-bloco { background: rgba(255, 255, 255, 0.16); }
   html .rocha-portal.r83-shell .r83-sidebar .r83-nav a[aria-current='page'] { background: rgba(255, 255, 255, 0.1); }
   html .rocha-portal.r83-shell .r83-sidebar .r83-nav a[aria-current='page'] .r84-icone-bloco { background: #fff; color: #2b0f14; }
   html .rocha-portal.r83-shell .r83-sidebar .r83-nav a[aria-current='page'] strong { color: #fff; }
-  html .rocha-portal.r83-shell .r83-sidebar .r83-nav a[aria-current='page'] small { color: rgba(255, 255, 255, 0.75); }
   html .rocha-portal.r83-shell .r83-sidebar .r83-sair { margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
   html .rocha-portal.r83-shell .r83-sidebar .r83-sair button {
     min-height: 44px; border-radius: 22px; justify-content: flex-start; padding: 0 13px; white-space: nowrap; overflow: hidden; border: 0; background: rgba(255, 255, 255, 0.06);
@@ -101,13 +100,11 @@
   html .rocha-portal.r83-shell .r101-pilulas a:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
   html .rocha-portal.r83-shell .r101-pilulas a[aria-current='page'] { background: #fff; color: #2b0f14; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
   html .rocha-portal.r83-shell .r83-topbar-actions { display: flex; align-items: center; gap: 8px; justify-self: end; }
-  html .rocha-portal.r83-shell .r83-topbar-actions .r83-topbar-help,
   html .rocha-portal.r83-shell .r83-topbar-actions form button {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%;
     background: var(--r101-vidro-forte); border: 1px solid var(--r101-borda); color: #fff; backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur);
     cursor: pointer; transition: background 150ms;
   }
-  html .rocha-portal.r83-shell .r83-topbar-actions .r83-topbar-help:hover,
   html .rocha-portal.r83-shell .r83-topbar-actions form button:hover { background: rgba(255, 255, 255, 0.18); }
   html .rocha-portal.r83-shell .r101-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   html .rocha-portal.r83-shell .r101-avatar {
@@ -125,7 +122,6 @@
   html .rocha-portal .r84-cartao,
   html .rocha-portal .r81-panel,
   html .rocha-portal .r81-kpi,
-  html .rocha-portal .r84-ajuda-pagina,
   html .rocha-portal .r81-project-search {
     background: var(--r101-vidro); border-color: var(--r101-borda); border-radius: var(--r101-raio);
     backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur);
@@ -183,7 +179,6 @@
     html .rocha-portal.r83-shell .r83-mobile-menu > summary { border-radius: 999px; background: var(--r101-vidro-forte); border: 1px solid var(--r101-borda); }
     html .rocha-portal.r83-shell .rocha-portal-main { padding: 12px 14px 48px; }
     html .rocha-portal.r83-shell .rocha-portal-foot { padding: 16px 14px 24px; }
-    html .rocha-portal.r83-shell .r83-topbar-actions .r83-topbar-help,
     html .rocha-portal.r83-shell .r83-topbar-actions form button,
     html .rocha-portal.r83-shell .r101-avatar { width: 40px; height: 40px; }
   }

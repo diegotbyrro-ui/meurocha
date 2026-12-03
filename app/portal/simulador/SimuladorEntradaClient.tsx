@@ -16,8 +16,6 @@ import {
   recalcular,
   rendaTotal,
 } from '@/lib/simulador-entrada.mjs';
-import AjudaPagina from '../ajuda/AjudaPagina';
-import Termo from '../ajuda/Termo';
 import CabecalhoPagina from '../ui/CabecalhoPagina';
 import Icone, { type NomeIcone } from '../ui/Icone';
 
@@ -125,13 +123,6 @@ const PASSOS = [
   { nome: 'Plano da entrada', icone: 'moedas' },
   { nome: 'Revisar e imprimir', icone: 'imprimir' },
 ] as const satisfies readonly { nome: string; icone: NomeIcone }[];
-
-const PASSOS_AJUDA = [
-  'Preencha a unidade e o cliente. Só o valor da unidade é obrigatório para continuar.',
-  'Informe a renda e o financiamento. A parcela e o comprometimento da renda aparecem na hora.',
-  'Divida a entrada em ato, parcelas e entrega. A caixa de status mostra se o plano fecha.',
-  'Confira os dados e clique em Imprimir proposta. Use Editar para voltar a qualquer bloco.',
-] as const;
 
 const formatadorBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const formatadorNumero = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -630,11 +621,7 @@ export default function SimuladorEntradaClient({ empreendimentoInicial }: { empr
         <div className="r82s-details-corpo">
           {editar ? (
             <Campo
-              titulo={
-                <>
-                  INCC mensal estimado (%) <Termo id="incc" />
-                </>
-              }
+              titulo="INCC mensal estimado (%)"
               valor={estado.incc}
               aoMudar={set('incc')}
               ajuda="Índice mensal estimado, entre 0 e 5. Use vírgula, como 0,5."
@@ -718,11 +705,7 @@ export default function SimuladorEntradaClient({ empreendimentoInicial }: { empr
             ajuda="Valor de tabela, sem desconto. Obrigatório."
           />
           <Campo
-            titulo={
-              <>
-                Desconto negociado (R$) <Termo id="desconto" />
-              </>
-            }
+            titulo="Desconto negociado (R$)"
             valor={estado.desconto}
             aoMudar={set('desconto')}
             placeholder="0,00"
@@ -785,18 +768,10 @@ export default function SimuladorEntradaClient({ empreendimentoInicial }: { empr
             valor={estado.valorFinanciado}
             aoMudar={set('valorFinanciado')}
             placeholder="0,00"
-            ajuda={
-              <>
-                Não passa da <Termo id="avaliacao">avaliação</Termo> do imóvel feita pelo banco.
-              </>
-            }
+            ajuda="Não passa da avaliação do imóvel feita pelo banco."
           />
           <SelectCampo
-            titulo={
-              <>
-                Sistema (<Termo id="price">PRICE</Termo> ou <Termo id="sac">SAC</Termo>)
-              </>
-            }
+            titulo="Sistema (PRICE ou SAC)"
             valor={estado.sistema}
             aoMudar={(v) => set('sistema')(v === 'SAC' ? 'SAC' : 'PRICE')}
             opcoes={OPCOES_SISTEMA}
@@ -816,22 +791,14 @@ export default function SimuladorEntradaClient({ empreendimentoInicial }: { empr
             ajuda="Quantos meses o banco vai financiar. Ex.: 420."
           />
           <Campo
-            titulo={
-              <>
-                FGTS (R$) <Termo id="fgts" />
-              </>
-            }
+            titulo="FGTS (R$)"
             valor={estado.fgts}
             aoMudar={set('fgts')}
             placeholder="0,00"
             ajuda="Saldo do FGTS usado na compra. Use 0 se não usar."
           />
           <Campo
-            titulo={
-              <>
-                Subsídio (R$) <Termo id="subsidio" />
-              </>
-            }
+            titulo="Subsídio (R$)"
             valor={estado.subsidio}
             aoMudar={set('subsidio')}
             placeholder="0,00"
@@ -853,11 +820,7 @@ export default function SimuladorEntradaClient({ empreendimentoInicial }: { empr
           {comprometido &&
             (comprometido.ok ? (
               <Resultado
-                titulo={
-                  <>
-                    Comprometimento de renda <Termo id="comprometimento" />
-                  </>
-                }
+                titulo="Comprometimento de renda"
                 valor={`${formatadorPct.format(comprometido.valor.percentual)}%`}
                 detalhe={`Limite de ${LIMITE_COMPROMETIMENTO}% da renda`}
               />
@@ -891,7 +854,7 @@ export default function SimuladorEntradaClient({ empreendimentoInicial }: { empr
       <>
         <div className="r82s-destaque">
           <span>
-            Entrada a pagar à construtora <Termo id="entrada" />
+            Entrada a pagar à construtora
           </span>
           <strong>{entrada.ok ? brl(entrada.valor.entradaTotal) : '—'}</strong>
           {entrada.ok ? (
@@ -921,11 +884,7 @@ export default function SimuladorEntradaClient({ empreendimentoInicial }: { empr
           />
           <ComRecalc campo="ato" aoClicar={recalcarCampo} desabilitado={!entrada.ok}>
             <Campo
-              titulo={
-                <>
-                  Ato/sinal (R$) <Termo id="ato" />
-                </>
-              }
+              titulo="Ato/sinal (R$)"
               valor={estado.ato}
               aoMudar={set('ato')}
               placeholder="0,00"
@@ -934,11 +893,7 @@ export default function SimuladorEntradaClient({ empreendimentoInicial }: { empr
           </ComRecalc>
           <ComRecalc campo="atoParcelado" aoClicar={recalcarCampo} desabilitado={!entrada.ok}>
             <Campo
-              titulo={
-                <>
-                  Ato parcelado · valor (R$) <Termo id="ato-parcelado" />
-                </>
-              }
+              titulo="Ato parcelado · valor (R$)"
               valor={estado.atoParceladoValor}
               aoMudar={set('atoParceladoValor')}
               placeholder="0,00"
@@ -954,11 +909,7 @@ export default function SimuladorEntradaClient({ empreendimentoInicial }: { empr
           />
           <ComRecalc campo="mensal" aoClicar={recalcarCampo} desabilitado={!entrada.ok}>
             <Campo
-              titulo={
-                <>
-                  Mensais · valor (R$) <Termo id="mensais" />
-                </>
-              }
+              titulo="Mensais · valor (R$)"
               valor={estado.mensalValor}
               aoMudar={set('mensalValor')}
               placeholder="0,00"
@@ -981,11 +932,7 @@ export default function SimuladorEntradaClient({ empreendimentoInicial }: { empr
           />
           <ComRecalc campo="intercalada" aoClicar={recalcarCampo} desabilitado={!entrada.ok}>
             <Campo
-              titulo={
-                <>
-                  Intercaladas anuais · valor (R$) <Termo id="intercaladas" />
-                </>
-              }
+              titulo="Intercaladas anuais · valor (R$)"
               valor={estado.intercaladaValor}
               aoMudar={set('intercaladaValor')}
               placeholder="0,00"
@@ -1008,11 +955,7 @@ export default function SimuladorEntradaClient({ empreendimentoInicial }: { empr
           />
           <ComRecalc campo="entrega" aoClicar={recalcarCampo} desabilitado={!entrada.ok}>
             <Campo
-              titulo={
-                <>
-                  Entrega das chaves (R$) <Termo id="entrega-chaves" />
-                </>
-              }
+              titulo="Entrega das chaves (R$)"
               valor={estado.entrega}
               aoMudar={set('entrega')}
               placeholder="0,00"
@@ -1188,10 +1131,6 @@ export default function SimuladorEntradaClient({ empreendimentoInicial }: { empr
           Começar nova simulação
         </button>
       </CabecalhoPagina>
-
-      <div className="r82s-ajuda">
-        <AjudaPagina id="simulador" passos={PASSOS_AJUDA} />
-      </div>
 
       <div className="r82s-layout">
         <div className="r82s-main">

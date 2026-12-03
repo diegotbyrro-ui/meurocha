@@ -35,7 +35,6 @@
 .rocha-portal.r83-shell .r83-nav-group{margin:16px 10px 6px;font-size:13px;font-weight:600;color:var(--r-ink-3)}
 .rocha-portal.r83-shell .r83-nav a{display:grid;gap:1px;padding:9px 10px 9px 12px;border-radius:6px;border-left:3px solid transparent;color:var(--r-ink);min-height:44px}
 .rocha-portal.r83-shell .r83-nav a strong{font-size:15px;font-weight:600}
-.rocha-portal.r83-shell .r83-nav a small{font-size:13px;color:var(--r-ink-3);line-height:1.35}
 .rocha-portal.r83-shell .r83-nav a:hover{background:var(--r-surface-2)}
 .rocha-portal.r83-shell .r83-nav a[aria-current="page"]{background:var(--r-brand-soft);border-left-color:var(--r-brand)}
 .rocha-portal.r83-shell .r83-nav a[aria-current="page"] strong{color:var(--r-brand-hover)}
@@ -47,11 +46,12 @@
 .rocha-portal.r83-shell .r83-topbar{height:auto;min-height:60px;padding:8px 32px;background:var(--r-surface);border-bottom:1px solid var(--r-line);gap:16px}
 .rocha-portal.r83-shell .r83-topbar-title{font-size:14px;font-weight:500;color:var(--r-ink-2)}
 .rocha-portal.r83-shell .r83-topbar-actions{display:flex;align-items:center;gap:8px}
-.rocha-portal.r83-shell .r83-topbar-help,.rocha-portal.r83-shell .r83-topbar-actions button{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:var(--r-radius);border:1px solid var(--r-line-strong);background:var(--r-surface);color:var(--r-ink);font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
-.rocha-portal.r83-shell .r83-topbar-help:hover,.rocha-portal.r83-shell .r83-topbar-actions button:hover{background:var(--r-surface-2)}
+.rocha-portal.r83-shell .r83-topbar-actions button{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:var(--r-radius);border:1px solid var(--r-line-strong);background:var(--r-surface);color:var(--r-ink);font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
+.rocha-portal.r83-shell .r83-topbar-actions button:hover{background:var(--r-surface-2)}
 .rocha-portal.r83-shell .r83-mobile-menu summary{list-style:none;min-height:44px;display:inline-flex;align-items:center;padding:8px 14px;border:1px solid var(--r-line-strong);border-radius:var(--r-radius);color:var(--r-ink);font-weight:600;background:var(--r-surface)}
 .rocha-portal.r83-shell .r83-mobile-menu summary::-webkit-details-marker{display:none}
 .rocha-portal.r83-shell .r83-mobile-menu nav{top:52px;min-width:260px;border-color:var(--r-line);box-shadow:0 4px 12px rgba(0,0,0,.12);padding:8px;border-radius:var(--r-radius)}
+.rocha-portal.r83-shell .r83-mobile-menu nav{max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain}
 
 /* Celular e tablet */
 @media(max-width:980px){

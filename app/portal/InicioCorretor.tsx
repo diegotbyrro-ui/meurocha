@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import './r84-inicio.css';
-import AjudaPagina from './ajuda/AjudaPagina';
 import CabecalhoPagina from './ui/CabecalhoPagina';
 import Icone, { type NomeIcone } from './ui/Icone';
 import { listarEmpreendimentos } from '@/lib/empreendimentos-central.mjs';
@@ -20,12 +19,6 @@ const ACOES: readonly AcaoCorretor[] = [
   { titulo: 'Simular a entrada do cliente', texto: 'Informe a entrada e as parcelas. O portal faz as contas e imprime a proposta.', href: '/portal/simulador', icone: 'calculadora', area: 'simulador' },
 ];
 
-const PASSOS_CORRETOR: readonly string[] = [
-  'Toque em um dos cartões coloridos abaixo para ir direto ao que você precisa.',
-  'Na Central, escolha o empreendimento e use Copiar para passar o CNPJ ou o PIX ao cliente.',
-  'Ficou com dúvida? A página de ajuda explica cada área e responde às perguntas mais comuns.',
-];
-
 export default function InicioCorretor({ nome }: { nome: string }) {
   const primeiroNome = nome.trim().split(/\s+/)[0] || nome;
   const empreendimentos = listarEmpreendimentos();
@@ -38,8 +31,6 @@ export default function InicioCorretor({ nome }: { nome: string }) {
         titulo={`Olá, ${primeiroNome}!`}
         descricao="Tudo o que você precisa para vender os empreendimentos Rocha."
       />
-
-      <AjudaPagina id="inicio-corretor" passos={PASSOS_CORRETOR} />
 
       <section className="r84c-secao" aria-labelledby="r84c-acoes-titulo">
         <h2 id="r84c-acoes-titulo">O que você quer fazer?</h2>
@@ -86,15 +77,6 @@ export default function InicioCorretor({ nome }: { nome: string }) {
           ))}
         </div>
       )}
-
-      <Link href="/portal/ajuda" className="r84c-ajuda" data-area="ajuda">
-        <span className="r84-icone-bloco" aria-hidden="true"><Icone nome="ajuda" tamanho={22} /></span>
-        <span className="r84c-ajuda-texto">
-          <strong>Ficou com alguma dúvida?</strong>
-          <small>A página de ajuda explica cada área e responde às perguntas mais comuns.</small>
-        </span>
-        <span className="r84c-ajuda-cta">Ir para a ajuda <Icone nome="setaDireita" tamanho={18} /></span>
-      </Link>
     </section>
   );
 }

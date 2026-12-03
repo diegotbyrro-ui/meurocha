@@ -292,7 +292,7 @@ test('R85 equipe e corretores: clientes usam as peças do R84 e a mensagem de ac
     assert.match(src, /CabecalhoPagina/);
     assert.match(src, /credentials: 'same-origin'/);
     assert.match(src, /r84-toast/);
-    assert.match(src, /AjudaPagina/);
+    assert.doesNotMatch(src, /<AjudaPagina/);
   }
   assert.match(equipe, /https:\/\/conviterocha\.com\.br\/portal/);
   assert.match(equipe, /Copiar mensagem/);

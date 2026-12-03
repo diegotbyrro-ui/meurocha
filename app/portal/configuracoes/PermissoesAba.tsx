@@ -69,7 +69,7 @@ export default function PermissoesAba({ euId, aoMudar }: { euId: string; aoMudar
   const pessoas = dados.pessoas.filter((p) => mostrarInativos || p.ativo);
   return <div className="cfg-secao">
     <div className="cfg-intro">
-      <p>Ligue ou desligue o que cada pessoa pode ver e mexer. <strong>Diretoria e Desenvolvedor sempre têm acesso a tudo</strong> e são os únicos que abrem esta tela. As áreas Início, Central, Simulador e Ajuda são livres para toda a equipe.</p>
+      <p>Ligue ou desligue o que cada pessoa pode ver e mexer. <strong>Diretoria e Desenvolvedor sempre têm acesso a tudo</strong> e são os únicos que abrem esta tela. As áreas Início, Central, Simulador e Glossário são livres para toda a equipe.</p>
       <p className="cfg-dica">Para criar logins, trocar senhas ou mudar o setor de alguém, use <Link href="/portal/equipe" className="cfg-link">Equipe Rocha</Link>. A mudança vale em até 30 segundos.</p>
       {dados.semAdministrador ? <p className="cfg-alerta"><Icone nome="alerta" tamanho={18} /> Ninguém ativo é da Diretoria ou Desenvolvedor. Enquanto isso, todos da equipe podem mexer aqui. Defina o setor certo em Equipe Rocha.</p> : null}
     </div>

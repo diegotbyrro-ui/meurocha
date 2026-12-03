@@ -5,11 +5,18 @@ import {join} from 'node:path';
 
 const read = (p) => readFileSync(join(process.cwd(), p), 'utf8');
 
-test('R83: menu com todas as áreas, descrição e página atual marcada', () => {
+test('R83: menu com todas as áreas, apenas os nomes e página atual marcada', () => {
   const layout = read('app/portal/layout.tsx');
   for (const href of ['/portal/central', '/portal/simulador', '/portal/tarefas', '/portal/atualizar', '/portal/biblioteca', '/portal/gestao', '/portal/ajuda']) {
     assert.equal((layout.match(new RegExp(`href="${href}"`, 'g')) || []).length >= 2, true, href);
   }
+  const menus = [...layout.matchAll(/<nav className="r83-nav"[^>]*>([\s\S]*?)<\/nav>/g)];
+  assert.equal(menus.length, 2);
+  for (const [, menu] of menus) {
+    assert.doesNotMatch(menu, /<small>/);
+    assert.match(menu, /<strong>Glossário<\/strong>/);
+  }
+  assert.doesNotMatch(layout, /r83-topbar-help/);
   assert.match(layout, /<NavAtivo \/>/);
   assert.match(layout, /r83-tema\.css/);
   assert.match(layout, /r83-shell\.css/);
@@ -29,13 +36,13 @@ test('R83: tokens de contraste e regras sem cara de IA na estrutura', () => {
   assert.doesNotMatch(css, /^(?:\s*)(?:body|html|:root)\s*[{,]/m);
 });
 
-test('R83: início explica por onde começar e as telas usam a ajuda', () => {
+test('R83: início mantém os atalhos e as telas dispensam os painéis de ajuda', () => {
   assert.match(read('app/portal/DashboardClient.tsx'), /O que você quer fazer\?/);
-  for (const p of ['app/portal/DashboardClient.tsx', 'app/portal/central/page.tsx', 'app/portal/simulador/SimuladorEntradaClient.tsx', 'app/portal/atualizar/AtualizarClient.tsx', 'app/portal/ajuda/page.tsx']) {
-    assert.match(read(p), /<AjudaPagina/, p);
+  for (const p of ['app/portal/DashboardClient.tsx', 'app/portal/InicioCorretor.tsx', 'app/portal/central/page.tsx', 'app/portal/simulador/SimuladorEntradaClient.tsx', 'app/portal/atualizar/AtualizarClient.tsx', 'app/portal/ajuda/page.tsx']) {
+    assert.doesNotMatch(read(p), /<AjudaPagina/, p);
   }
   for (const p of ['app/portal/central/CentralEmpreendimentoClient.tsx', 'app/portal/simulador/SimuladorEntradaClient.tsx', 'app/portal/atualizar/AtualizarClient.tsx']) {
-    assert.match(read(p), /import Termo from '\.\.\/ajuda\/Termo'/, p);
+    assert.doesNotMatch(read(p), /<Termo\b/, p);
   }
   for (const p of ['app/portal/biblioteca/BibliotecaClient.tsx', 'app/portal/tarefas/TarefasClient.tsx', 'app/plataforma/gestao/GestaoClient.tsx']) {
     assert.doesNotMatch(read(p), /ACERVO DIGITAL|WORKSPACE ROCHA|CADASTRO INTERNO|toUpperCase\(\) ·/, p);

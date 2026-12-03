@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { formatarCreci } from '@/lib/portal-acesso.mjs';
 import { montarCsvCorretores } from '@/lib/portal-corretores-repo.mjs';
-import AjudaPagina from '../ajuda/AjudaPagina';
 import Icone, { type NomeIcone } from '../ui/Icone';
 import CabecalhoPagina from '../ui/CabecalhoPagina';
 import './corretores.css';
@@ -179,16 +178,6 @@ export default function CorretoresClient() {
         <Icone nome="baixar" tamanho={18} /> Exportar planilha (CSV)
       </button>
     </CabecalhoPagina>
-
-    <AjudaPagina
-      id="corretores"
-      passos={[
-        'Os números do topo mostram quantos corretores há, quantos estão bloqueados e quem entrou ou se cadastrou nos últimos 7 dias.',
-        'Busque por nome, CRECI ou imobiliária. Os botões de situação mostram só os ativos ou só os bloqueados.',
-        'Bloquear tira o acesso do corretor na hora, mesmo que ele já esteja dentro do portal. Liberar desfaz isso. Nada é apagado.',
-        'Use Editar para corrigir nome, WhatsApp, imobiliária ou e-mail. O CRECI não muda por aqui.',
-      ]}
-    />
 
     <section className="r85c-numeros" aria-label="Resumo dos corretores">
       <Numero icone="usuarios" area="central" valor={resumo?.total} rotulo="Corretores cadastrados" />

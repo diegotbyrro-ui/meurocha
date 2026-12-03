@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Termo from '../ajuda/Termo';
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import Icone, { type NomeIcone } from '../ui/Icone';
@@ -43,15 +42,6 @@ const INDICE_SECOES: readonly { id: string; label: string; icone: NomeIcone }[] 
   { id: 'redes', label: 'Redes sociais', icone: 'megafone' },
   { id: 'simulador', label: 'Simulador', icone: 'calculadora' },
 ];
-
-// Explicacoes dos termos tecnicos, abertas pelo componente Termo.
-
-// Relaciona o id do item de materiais ao termo explicado.
-const TERMO_DO_ITEM: Readonly<Record<string, string>> = {
-  'book-corretores': 'book',
-  memorial: 'memorial',
-  'tabela-precos': 'tabela-precos',
-};
 
 // Icone que mostra o tipo de cada material.
 const ICONE_DO_ITEM: Partial<Record<string, NomeIcone>> = {
@@ -148,10 +138,10 @@ function NaoCadastrado({ empId }: { empId: string }) {
   );
 }
 
-function Campo({ rotulo, valor, empId, termo }: { rotulo: string; valor: string; empId: string; termo?: string }) {
+function Campo({ rotulo, valor, empId }: { rotulo: string; valor: string; empId: string }) {
   return (
     <div className="r82-campo">
-      <span className="r82-label">{termo ? <Termo id={termo}>{rotulo}</Termo> : rotulo}</span>
+      <span className="r82-label">{rotulo}</span>
       {valor ? <p className="r82-value">{valor}</p> : <NaoCadastrado empId={empId} />}
     </div>
   );
@@ -247,20 +237,17 @@ export default function CentralEmpreendimentoClient({ emp, secoes, podeEditar = 
   function renderItens(secao: SecaoMateriais) {
     return (
       <div className="r82-items">
-        {secao.itens.map((item) => {
-          const termo: string | undefined = TERMO_DO_ITEM[item.id];
-          return (
-            <article key={item.id} className="r82-item">
-              <div className="r82-item-topo">
-                <span className="r84-icone-bloco" aria-hidden="true">
-                  <Icone nome={ICONE_DO_ITEM[item.id] ?? 'documento'} tamanho={20} />
-                </span>
-                <h4>{termo ? <Termo id={termo}>{item.nome}</Termo> : item.nome}</h4>
-              </div>
-              <ListaLinks itens={emp.materiais[item.id] ?? []} prefixo={item.id} empId={emp.id} />
-            </article>
-          );
-        })}
+        {secao.itens.map((item) => (
+          <article key={item.id} className="r82-item">
+            <div className="r82-item-topo">
+              <span className="r84-icone-bloco" aria-hidden="true">
+                <Icone nome={ICONE_DO_ITEM[item.id] ?? 'documento'} tamanho={20} />
+              </span>
+              <h4>{item.nome}</h4>
+            </div>
+            <ListaLinks itens={emp.materiais[item.id] ?? []} prefixo={item.id} empId={emp.id} />
+          </article>
+        ))}
       </div>
     );
   }
@@ -293,7 +280,7 @@ export default function CentralEmpreendimentoClient({ emp, secoes, podeEditar = 
             <Campo rotulo="Razão social" valor={emp.razaoSocial} empId={emp.id} />
             {emp.cnpj ? (
               <div className="r82-campo">
-                <span className="r82-label"><Termo id="cnpj">CNPJ</Termo></span>
+                <span className="r82-label">CNPJ</span>
                 <p className="r82-big">{emp.cnpj}</p>
                 <div>
                   <BotaoCopiar
@@ -305,7 +292,7 @@ export default function CentralEmpreendimentoClient({ emp, secoes, podeEditar = 
                 </div>
               </div>
             ) : (
-              <Campo rotulo="CNPJ" valor="" empId={emp.id} termo="cnpj" />
+              <Campo rotulo="CNPJ" valor="" empId={emp.id} />
             )}
           </div>
 
@@ -317,7 +304,7 @@ export default function CentralEmpreendimentoClient({ emp, secoes, podeEditar = 
             <Campo rotulo="Tipo de chave" valor={emp.pix.tipo} empId={emp.id} />
             {emp.pix.chave ? (
               <div className="r82-campo">
-                <span className="r82-label"><Termo id="pix">Chave PIX</Termo></span>
+                <span className="r82-label">Chave PIX</span>
                 <p className="r82-mono">{emp.pix.chave}</p>
                 <div>
                   <BotaoCopiar
@@ -329,7 +316,7 @@ export default function CentralEmpreendimentoClient({ emp, secoes, podeEditar = 
                 </div>
               </div>
             ) : (
-              <Campo rotulo="Chave PIX" valor="" empId={emp.id} termo="pix" />
+              <Campo rotulo="Chave PIX" valor="" empId={emp.id} />
             )}
             <Campo rotulo="Favorecido" valor={emp.pix.favorecido} empId={emp.id} />
             <Campo rotulo="Banco" valor={emp.pix.banco} empId={emp.id} />
@@ -345,15 +332,12 @@ export default function CentralEmpreendimentoClient({ emp, secoes, podeEditar = 
       <section id="materiais" className="r82-section" aria-labelledby="r82-h-materiais">
         <TituloSecao id="r82-h-materiais" icone="imagens">Materiais</TituloSecao>
         <p className="r82-muted-line">Arquivos para venda: plantas, book, tabela de preços e outros. Cada link abre em nova aba.</p>
-        {secoesMateriais.map((secao) => {
-          const termoSecao: string | undefined = secao.id === 'perspectivas' ? 'perspectivas' : undefined;
-          return (
-            <div key={secao.id} className="r82-block">
-              <h3>{termoSecao ? <Termo id={termoSecao}>{secao.titulo}</Termo> : secao.titulo}</h3>
-              {renderItens(secao)}
-            </div>
-          );
-        })}
+        {secoesMateriais.map((secao) => (
+          <div key={secao.id} className="r82-block">
+            <h3>{secao.titulo}</h3>
+            {renderItens(secao)}
+          </div>
+        ))}
         <div>
           <Link href="/portal/biblioteca" className="r84-btn-sec">
             <Icone nome="pasta" tamanho={18} />

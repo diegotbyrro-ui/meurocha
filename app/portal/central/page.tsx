@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import AjudaPagina from '../ajuda/AjudaPagina';
 import CabecalhoPagina from '../ui/CabecalhoPagina';
 import Icone from '../ui/Icone';
 import { listarEmpreendimentos, statusDados } from '@/lib/empreendimentos-central.mjs';
@@ -8,12 +7,6 @@ import { obterSessao } from '@/lib/portal-guard';
 import './central.css';
 
 export const dynamic = 'force-dynamic';
-
-const PASSOS_CENTRAL: readonly string[] = [
-  'Escolha o empreendimento na lista abaixo.',
-  'Em Abrir, veja o CNPJ, a chave PIX, os materiais de venda e as postagens para redes sociais.',
-  'Se algum dado aparecer como falta cadastrar, toque em Atualizar dados e preencha o cadastro.',
-];
 
 /** Cor solida da faixa de capa, pela posicao do empreendimento na lista. */
 const CORES_CAPA: readonly string[] = ['#a51c2c', '#3d1219', '#1f5fae', '#1b7a4a'];
@@ -55,8 +48,6 @@ export default async function CentralEmpreendimentosPage() {
           Atualizado em {quando}{equipe && ultima?.nome ? ` por ${ultima.nome}` : ''}
         </p>
       )}
-
-      <AjudaPagina id="central" titulo="Como usar esta central" passos={equipe ? PASSOS_CENTRAL : PASSOS_CENTRAL.slice(0, 2)} />
 
       {empreendimentos.length === 0 ? (
         <div className="r82-vazio">

@@ -28,7 +28,7 @@ const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700
 export const metadata: Metadata = { title: 'Portal Comercial Rocha', robots: { index:false, follow:false, nocache:true } };
 export const dynamic = 'force-dynamic';
 
-// R85: quem entrou define o menu. Corretor (CRECI) vê Início, Central, Simulador e Ajuda.
+// R85: quem entrou define o menu. Corretor (CRECI) vê Início, Central, Simulador e Glossário.
 // Equipe Rocha (e-mail e senha) vê tudo. As páginas da equipe também conferem no servidor (exigirEquipe).
 export default async function PortalLayout({children}:{children:React.ReactNode}) {
   const cookie=(await headers()).get('cookie');
@@ -71,23 +71,23 @@ export default async function PortalLayout({children}:{children:React.ReactNode}
       <div className="r85-quem"><strong>{sessao.nome}</strong><small>{quem}</small></div>
       <nav className="r83-nav" aria-label="Áreas do portal">
         <p className="r83-nav-group">Dia a dia</p>
-        <Link href="/portal" data-area="inicio"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="inicio" tamanho={18} /></span><span><strong>Início</strong><small>Por onde começar e avisos</small></span></Link>
-        <Link href="/portal/central" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="predio" tamanho={18} /></span><span><strong>Central dos empreendimentos</strong><small>CNPJ, PIX, materiais e postagens</small></span></Link>
-        <Link href="/portal/simulador" data-area="simulador"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="calculadora" tamanho={18} /></span><span><strong>Simulador de entrada</strong><small>Monte e imprima a proposta</small></span></Link>
-        {ve('espelho_ver') ? <Link href="/portal/espelho" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="camadas" tamanho={18} /></span><span><strong>Espelho de vendas</strong><small>Prédio 3D, preços e reservas</small></span></Link> : null}
+        <Link href="/portal" data-area="inicio"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="inicio" tamanho={18} /></span><strong>Início</strong></Link>
+        <Link href="/portal/central" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="predio" tamanho={18} /></span><strong>Central dos empreendimentos</strong></Link>
+        <Link href="/portal/simulador" data-area="simulador"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="calculadora" tamanho={18} /></span><strong>Simulador de entrada</strong></Link>
+        {ve('espelho_ver') ? <Link href="/portal/espelho" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="camadas" tamanho={18} /></span><strong>Espelho de vendas</strong></Link> : null}
         {equipe ? <>
-          {ve('secretaria') ? <Link href="/portal/secretaria" data-area="tarefas"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="calendario" tamanho={18} /></span><span><strong>Secretaria Rocha</strong><small>Agenda e atividade</small></span></Link> : null}
-          {ve('tarefas') ? <Link href="/portal/tarefas" data-area="tarefas"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="tarefas" tamanho={18} /></span><span><strong>Tarefas da equipe</strong><small>Quem faz o quê e até quando</small></span></Link> : null}
-          {ve('financeiro_ver') ? <Link href="/portal/financeiro" data-area="financeiro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="moedas" tamanho={18} /></span><span><strong>Financeiro</strong><small>Contratos, parcelas e recebíveis</small></span></Link> : null}
+          {ve('secretaria') ? <Link href="/portal/secretaria" data-area="tarefas"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="calendario" tamanho={18} /></span><strong>Secretaria Rocha</strong></Link> : null}
+          {ve('tarefas') ? <Link href="/portal/tarefas" data-area="tarefas"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="tarefas" tamanho={18} /></span><strong>Tarefas da equipe</strong></Link> : null}
+          {ve('financeiro_ver') ? <Link href="/portal/financeiro" data-area="financeiro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="moedas" tamanho={18} /></span><strong>Financeiro</strong></Link> : null}
           <p className="r83-nav-group">Gestão do portal</p>
-          {ve('atualizar') ? <Link href="/portal/atualizar" data-area="atualizar"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="editar" tamanho={18} /></span><span><strong>Atualizar conteúdo</strong><small>CNPJ, PIX, links e postagens</small></span></Link> : null}
-          {ve('corretores') ? <Link href="/portal/corretores" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="usuarios" tamanho={18} /></span><span><strong>Corretores</strong><small>Cadastrados, acessos e bloqueios</small></span></Link> : null}
-          {ve('equipe') ? <Link href="/portal/equipe" data-area="cadastro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="chaves" tamanho={18} /></span><span><strong>Equipe Rocha</strong><small>Logins da diretoria e marketing</small></span></Link> : null}
-          {perfil?.admin ? <Link href="/portal/configuracoes" data-area="cadastro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="engrenagem" tamanho={18} /></span><span><strong>Configurações e contas</strong><small>Permissões, encargos e empreendimentos</small></span></Link> : null}
-          {ve('biblioteca') ? <Link href="/portal/biblioteca" data-area="biblioteca"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="pasta" tamanho={18} /></span><span><strong>Biblioteca de arquivos</strong><small>Arquivos só deste computador</small></span></Link> : null}
-          {ve('gestao') ? <Link href="/portal/gestao" data-area="cadastro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="cadastro" tamanho={18} /></span><span><strong>Cadastro de empreendimentos</strong><small>Rascunhos e fotos</small></span></Link> : null}
+          {ve('atualizar') ? <Link href="/portal/atualizar" data-area="atualizar"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="editar" tamanho={18} /></span><strong>Atualizar conteúdo</strong></Link> : null}
+          {ve('corretores') ? <Link href="/portal/corretores" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="usuarios" tamanho={18} /></span><strong>Corretores</strong></Link> : null}
+          {ve('equipe') ? <Link href="/portal/equipe" data-area="cadastro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="chaves" tamanho={18} /></span><strong>Equipe Rocha</strong></Link> : null}
+          {perfil?.admin ? <Link href="/portal/configuracoes" data-area="cadastro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="engrenagem" tamanho={18} /></span><strong>Configurações e contas</strong></Link> : null}
+          {ve('biblioteca') ? <Link href="/portal/biblioteca" data-area="biblioteca"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="pasta" tamanho={18} /></span><strong>Biblioteca de arquivos</strong></Link> : null}
+          {ve('gestao') ? <Link href="/portal/gestao" data-area="cadastro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="cadastro" tamanho={18} /></span><strong>Cadastro de empreendimentos</strong></Link> : null}
         </> : null}
-        <Link href="/portal/ajuda" data-area="ajuda"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="ajuda" tamanho={18} /></span><span><strong>Ajuda</strong><small>Dúvidas frequentes e glossário</small></span></Link>
+        <Link href="/portal/ajuda" data-area="ajuda"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="livro" tamanho={18} /></span><strong>Glossário</strong></Link>
       </nav>
       <form action="/api/portal/logout" method="post" className="r83-sair"><button type="submit"><Icone nome="sair" tamanho={18} /> Sair do portal</button></form>
     </aside>
@@ -110,7 +110,7 @@ export default async function PortalLayout({children}:{children:React.ReactNode}
               {ve('biblioteca') ? <Link href="/portal/biblioteca" data-area="biblioteca"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="pasta" tamanho={18} /></span><strong>Biblioteca de arquivos</strong></Link> : null}
               {ve('gestao') ? <Link href="/portal/gestao" data-area="cadastro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="cadastro" tamanho={18} /></span><strong>Cadastro de empreendimentos</strong></Link> : null}
             </> : null}
-            <Link href="/portal/ajuda" data-area="ajuda"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="ajuda" tamanho={18} /></span><strong>Ajuda</strong></Link>
+            <Link href="/portal/ajuda" data-area="ajuda"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="livro" tamanho={18} /></span><strong>Glossário</strong></Link>
           </nav>
         </details>
         <Link href="/portal" className="r101-marca" aria-label="Início do portal Rocha"><img src="/rocha-logo.png" width={112} height={37} alt="Rocha Empreendimentos" /></Link>
@@ -126,7 +126,6 @@ export default async function PortalLayout({children}:{children:React.ReactNode}
         </nav>
         <span className="r83-topbar-title">Olá, {sessao.nome.split(' ')[0]} · {quem}</span>
         <div className="r83-topbar-actions">
-          <Link href="/portal/ajuda" className="r83-topbar-help" title="Ajuda"><Icone nome="pergunta" tamanho={18} /> <span className="r101-rotulo">Ajuda</span></Link>
           <form action="/api/portal/logout" method="post"><button type="submit" title="Sair do portal"><Icone nome="sair" tamanho={17} /> <span className="r101-rotulo">Sair</span></button></form>
           <span className="r101-avatar" title={`${sessao.nome} · ${quem}`} aria-label={`${sessao.nome} · ${quem}`}>{iniciais}<i aria-hidden="true" /></span>
         </div>

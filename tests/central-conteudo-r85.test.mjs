@@ -190,7 +190,7 @@ test('R85 telas: Atualizar nao mostra mais o GitHub e salva direto no portal', (
   assert.match(client, /Pronto! Corretores e equipe já veem as mudanças\./);
   assert.match(client, /Cópia de segurança/);
   assert.match(client, /Baixar cópia de segurança/);
-  assert.match(client, /<AjudaPagina/);
+  assert.doesNotMatch(client, /<AjudaPagina/);
 });
 
 test('R85 pagina Atualizar carrega os dados mesclados do servidor', () => {
