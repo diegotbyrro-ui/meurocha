@@ -1,73 +1,61 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ORIGENS, horarioLocal, somarDias, type Atividade, type Evento, type Origem, type RegistroOrigem } from '@/lib/secretaria/agenda';
+import {
+  AGENDA_ROCHA, EXTERNAS, ORIGENS, horarioLocal, janelaCalendario, navegarCalendario, nomeVisao, UUID,
+  type Agenda, type Atividade, type Conexao, type Evento, type OrigemExterna, type Visao,
+} from '@/lib/secretaria/agenda';
 import CabecalhoPagina from '../ui/CabecalhoPagina';
 import Icone from '../ui/Icone';
 import { chamar } from '../ui/api';
+import Agendas from './Agendas';
+import Calendario from './Calendario';
 import { Assistente, Atividades, WhatsApp } from './Paineis';
 
 const API = '/api/portal/secretaria';
-const DIAS = 7;
-const origens = Object.keys(ORIGENS) as Origem[];
-const dataLegivel = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-const diaDaSemana = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: 'UTC' });
+const mesAno = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dataCurta = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const dataDoDia = (dia: string) => new Date(`${dia}T12:00:00Z`);
-const rotuloData = (dia: string) => dataLegivel.format(dataDoDia(dia));
 
 type Painel = {
-  eventos: Evento[];
-  atividades: Atividade[];
-  origens: Record<Origem, RegistroOrigem>;
-  permissoes: { marketing: boolean; financeiro: boolean };
-  whatsapp: boolean;
-  assistente: boolean;
+  eventos: Evento[]; agendas: Agenda[]; conexoes: Conexao[]; locaisParciais: boolean;
+  oauth: Record<OrigemExterna, boolean>;
+  permissoes: { marketing: boolean; financeiro: boolean; diretoria: boolean; desenvolvedor: boolean };
+  whatsapp: boolean; assistente: boolean;
 };
 export type Proposta = { titulo: string; inicio: string; fim: string; local: string };
-type Formulario = Proposta & { origem: Origem; id?: string; versao?: string; operacao: string };
-type Aba = 'agenda' | 'assistente' | 'whatsapp';
-const abas = { agenda: 'Agenda', assistente: 'Assistente', whatsapp: 'WhatsApp' } as const;
-const estados = { configurar: 'A configurar', ok: 'Em dia', falhou: 'Sem conexão', parcial: 'Parcial' } as const;
+type Formulario = Proposta & { agendaId: string; id?: string; versao?: string; operacao: string };
+type Aba = 'agenda' | 'agendas' | 'assistente' | 'whatsapp';
+const abas: Record<Aba, string> = { agenda: 'Calendário', agendas: 'Agendas', assistente: 'Assistente', whatsapp: 'WhatsApp' };
+const mensagensOAuth: Record<string,string> = {
+  indisponivel: 'A configuração do aplicativo OAuth precisa ser preenchida nas Integrações da Secretária.',
+  cancelado: 'A conexão foi cancelada.',
+  sessao: 'A autorização expirou. Entre no Portal e inicie a conexão novamente.',
+  falhou: 'O provedor não concluiu a conexão. Confira as credenciais do aplicativo e tente novamente.',
+};
 
-function formularioNovo(dia: string, proposta?: Proposta): Formulario {
-  return {
-    titulo: '', local: '', inicio: `${dia}T09:00`, fim: `${dia}T10:00`, ...proposta,
-    origem: 'rocha', operacao: crypto.randomUUID(),
-  };
-}
-
-function dataEvento(valor: string) {
-  return valor.length === 10 ? valor : horarioLocal(valor).slice(0, 10);
-}
-
-function eventosDoDia(eventos: Evento[], dia: string) {
-  const fimDia = `${somarDias(dia, 1)}T00:00`;
-  return eventos.filter(e => {
-    const inicio = e.inicio.length === 10 ? `${e.inicio}T00:00` : horarioLocal(e.inicio);
-    const fim = e.fim.length === 10 ? `${e.fim}T00:00` : horarioLocal(e.fim);
-    return inicio < fimDia && fim > `${dia}T00:00`;
-  });
-}
-
-export default function SecretariaClient({ demonstracao }: { demonstracao: boolean }) {
-  const [hoje] = useState(() => horarioLocal(new Date()).slice(0, 10));
-  const [de, setDe] = useState(hoje);
+export default function SecretariaClient({ demonstracao, conexaoInicial, erroOAuth }: {
+  demonstracao: boolean; conexaoInicial?: string; erroOAuth?: string;
+}) {
+  const hoje = horarioLocal(new Date()).slice(0, 10);
   const [dia, setDia] = useState(hoje);
-  const [aba, setAba] = useState<Aba>('agenda');
-  const [filtro, setFiltro] = useState<Origem | 'todas'>('todas');
+  const [visao, setVisao] = useState<Visao>('mes');
+  const [aba, setAba] = useState<Aba>(conexaoInicial ? 'agendas' : 'agenda');
+  const [filtro, setFiltro] = useState('todas');
   const [busca, setBusca] = useState('');
   const [painel, setPainel] = useState<Painel | null>(null);
   const [atividades, setAtividades] = useState<Atividade[]>([]);
   const [conexao, setConexao] = useState(false);
   const [erro, setErro] = useState('');
-  const [aviso, setAviso] = useState('');
+  const [aviso, setAviso] = useState(erroOAuth ? mensagensOAuth[erroOAuth] ?? '' : '');
   const [formulario, setFormulario] = useState<Formulario | null>(null);
+  const [detalhe, setDetalhe] = useState<Evento | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [erroFormulario, setErroFormulario] = useState('');
   const consultaAtual = useRef<AbortController | null>(null);
   const dialogo = useRef<HTMLDialogElement>(null);
-  const ate = somarDias(de, DIAS);
-  const dias = Array.from({ length: DIAS }, (_, i) => somarDias(de, i));
+  const { de, ate } = janelaCalendario(dia, visao);
 
   const atualizarAgenda = useCallback(async () => {
     consultaAtual.current?.abort();
@@ -76,7 +64,7 @@ export default function SecretariaClient({ demonstracao }: { demonstracao: boole
     const params = new URLSearchParams({ de, ate });
     const r = await chamar<Painel>(`${API}?${params}`, { signal: consulta.signal });
     if (consulta.signal.aborted) return;
-    if (!r.ok) { setErro(r.erro); return; }
+    if (!r.ok) { setPainel(null); setErro(r.erro); return; }
     setPainel(r.dados);
     setErro('');
   }, [de, ate]);
@@ -86,6 +74,7 @@ export default function SecretariaClient({ demonstracao }: { demonstracao: boole
     if (signal?.aborted) return;
     setConexao(r.ok);
     if (r.ok) setAtividades(r.dados.atividades);
+    else setAtividades([]);
   }, []);
 
   useEffect(() => {
@@ -97,19 +86,19 @@ export default function SecretariaClient({ demonstracao }: { demonstracao: boole
   }, [atualizarAgenda]);
 
   useEffect(() => {
-    const signal = new AbortController();
+    const controle = new AbortController();
     let ocupado = false;
     async function ler() {
       if (document.hidden || ocupado) return;
       ocupado = true;
-      await atualizarAtividade(signal.signal);
+      await atualizarAtividade(controle.signal);
       ocupado = false;
     }
     void ler();
     const timer = window.setInterval(ler, 5000);
     document.addEventListener('visibilitychange', ler);
     return () => {
-      signal.abort();
+      controle.abort();
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', ler);
     };
@@ -117,25 +106,33 @@ export default function SecretariaClient({ demonstracao }: { demonstracao: boole
 
   useEffect(() => {
     const elemento = dialogo.current;
-    if (formulario && elemento && !elemento.open) elemento.showModal();
-    if (!formulario && elemento?.open) elemento.close();
-  }, [formulario]);
+    if ((formulario || detalhe) && elemento && !elemento.open) elemento.showModal();
+    if (!formulario && !detalhe && elemento?.open) elemento.close();
+  }, [formulario, detalhe]);
 
-  function irPara(data: string) {
-    setDia(data);
-    setDe(data);
-    setPainel(null);
-    setErro('');
-  }
+  const agendas = painel?.agendas ?? [];
+  const editaveis = agendas.filter(a => a.editavel);
+  const atual = editaveis.find(a => a.id === filtro) ?? editaveis.find(a => a.id === AGENDA_ROCHA) ?? editaveis[0];
+  const titulo = visao === 'mes' ? mesAno.format(dataDoDia(dia))
+    : visao === 'dia' ? dataCurta.format(dataDoDia(dia))
+    : `${dataCurta.format(dataDoDia(de))} a ${dataCurta.format(new Date(+dataDoDia(ate) - 86400000))}`;
+  const todos = painel?.eventos ?? [];
+  const termo = busca.trim().toLocaleLowerCase('pt-BR');
+  const visiveis = todos.filter(e => (filtro === 'todas' || filtro === e.agendaId) &&
+    (!termo || `${e.titulo} ${e.local}`.toLocaleLowerCase('pt-BR').includes(termo)));
 
-  function abrir(form: Formulario) {
+  function abrir(proposta?: Proposta) {
+    if (!atual) return;
     setErroFormulario('');
-    setFormulario(form);
+    setFormulario({ titulo: '', local: '', inicio: `${dia}T09:00`, fim: `${dia}T10:00`, ...proposta,
+      agendaId: atual.id, operacao: crypto.randomUUID() });
   }
 
-  function editar(e: Evento) {
-    abrir({
-      origem: e.origem, id: e.id, versao: e.versao, titulo: e.titulo, local: e.local,
+  function abrirEvento(e: Evento) {
+    if (!e.editavel) { setDetalhe(e); return; }
+    setErroFormulario('');
+    setFormulario({
+      agendaId: e.agendaId, id: e.id, versao: e.versao, titulo: e.titulo, local: e.local,
       inicio: horarioLocal(e.inicio), fim: horarioLocal(e.fim), operacao: crypto.randomUUID(),
     });
   }
@@ -145,96 +142,126 @@ export default function SecretariaClient({ demonstracao }: { demonstracao: boole
     if (!formulario || salvando) return;
     setSalvando(true);
     setErroFormulario('');
-    const r = await chamar<{ ok: true }>(`${API}/eventos`, { method: 'POST', body: JSON.stringify(formulario) });
+    const r = await chamar(`${API}/eventos`, { method: 'POST', body: JSON.stringify(formulario) });
     setSalvando(false);
     if (!r.ok) { setErroFormulario(r.erro); void atualizarAtividade(); return; }
     setFormulario(null);
     setAviso('Compromisso salvo.');
-    const data = formulario.inicio.slice(0, 10);
-    if (data >= de && data < ate) { setDia(data); void atualizarAgenda(); } else irPara(data);
+    const d = formulario.inicio.slice(0,10);
+    setDia(d);
     setAba('agenda');
+    if (d >= de && d < ate) void atualizarAgenda();
     void atualizarAtividade();
   }
 
-  const todos = painel?.eventos ?? [];
-  const termo = busca.trim().toLocaleLowerCase('pt-BR');
-  const visiveis = todos.filter(e => (filtro === 'todas' || filtro === e.origem) &&
-    (!termo || `${e.titulo} ${e.local}`.toLocaleLowerCase('pt-BR').includes(termo)));
-  const agenda = eventosDoDia(visiveis, dia);
+  function fechar() {
+    if (salvando) return;
+    setFormulario(null);
+    setDetalhe(null);
+  }
+
+  async function recarregarAgendas() {
+    setFiltro('todas');
+    await atualizarAgenda();
+  }
 
   return <div className="secretaria" data-area="tarefas">
-    <CabecalhoPagina area="tarefas" icone="calendario" titulo="Secretaria Rocha" descricao="Acompanhe a agenda, os compromissos e a atividade da secretária.">
-      <button className="r84-btn r84-btn--primario" onClick={() => abrir(formularioNovo(dia))} disabled={!painel}>
+    <CabecalhoPagina area="tarefas" icone="calendario" titulo="Secretária Rocha" descricao="Calendários e compromissos da equipe.">
+      <button className="r84-btn r84-btn--primario" onClick={() => abrir()} disabled={!atual}>
         <Icone nome="calendario" tamanho={17} /> Novo compromisso
       </button>
     </CabecalhoPagina>
     {demonstracao && <p className="secretaria-aviso">Demonstração com dados fictícios.</p>}
-    <div className="secretaria-origens" aria-label="Calendários">
-      {origens.map(origem => {
-        const info = painel?.origens[origem];
-        return <div className="secretaria-origem" key={origem}>
-          <span className="secretaria-origem-icone" data-origem={origem}><Icone nome="calendario" tamanho={19} /></span>
-          <div><strong>{ORIGENS[origem]}</strong><small>{info ? estados[info.estado] : 'Aguardando conexão'}</small></div>
-          <span className="secretaria-ponto" data-estado={info?.estado} aria-hidden="true" />
-        </div>;
+    <div className="secretaria-origens" aria-label="Calendários e conexões">
+      <button className="secretaria-origem" type="button" onClick={() => setAba('agendas')}>
+        <span className="secretaria-origem-icone" data-origem="rocha"><Icone nome="calendario" tamanho={19} /></span>
+        <div><strong>Agendas Rocha</strong><small>Gerenciar agendas e visibilidade</small></div>
+      </button>
+      {EXTERNAS.map(o => {
+        const prontas = painel?.conexoes.filter(c => c.provedor === o).length ?? 0;
+        const ativo = painel?.oauth[o];
+        const conteudo = <>
+          <span className="secretaria-origem-icone" data-origem={o}><Icone nome="calendario" tamanho={19} /></span>
+          <div><strong>{ORIGENS[o]}</strong><small>{ativo ? (prontas ? 'Conectar outra conta' : 'Conectar conta') : 'Configuração pendente'}</small></div>
+        </>;
+        return ativo ? <form key={o} method="post" action={`${API}/oauth/${o}`}>
+          <button className="secretaria-origem" type="submit">{conteudo}</button>
+        </form> : <button key={o} className="secretaria-origem" type="button" onClick={() => {
+          setAba('agendas'); setAviso(mensagensOAuth.indisponivel);
+        }}>{conteudo}</button>;
       })}
     </div>
 
-    <nav className="secretaria-abas" aria-label="Área da Secretaria">
+    <nav className="secretaria-abas" aria-label="Área da Secretária">
       {(Object.keys(abas) as Aba[]).map(valor => <button key={valor} type="button" aria-pressed={aba === valor}
         onClick={() => { setAba(valor); setAviso(''); }}>{abas[valor]}</button>)}
     </nav>
     {aviso && <p className="secretaria-aviso" role="status">{aviso}</p>}
     {erro && <p className="secretaria-erro" role="alert">{erro} <button type="button" onClick={atualizarAgenda}>Tentar novamente</button></p>}
+    {painel?.permissoes.desenvolvedor && aba === 'agendas' && <Link className="secretaria-integracoes" href="/portal/configuracoes/secretaria-integracoes">Configurar integrações OAuth</Link>}
 
-    <div className="secretaria-colunas">
+    <div className="secretaria-colunas" data-calendario={aba === 'agenda'}>
       <section className="secretaria-cartao" aria-label={abas[aba]}>
         {aba === 'agenda' && <>
-          <div className="secretaria-cabecalho">
-            <div><h2>Agenda</h2><p>{rotuloData(de)} a {rotuloData(somarDias(ate, -1))} · horário de Fortaleza</p></div>
-            <div className="secretaria-navegacao">
-              <button aria-label="Semana anterior" type="button" onClick={() => irPara(somarDias(de, -DIAS))}>‹</button>
-              <button type="button" onClick={() => { if (de !== hoje) irPara(hoje); else setDia(hoje); }}>Hoje</button>
-              <button aria-label="Próxima semana" type="button" onClick={() => irPara(somarDias(de, DIAS))}>›</button>
+          <div className="secretaria-cabecalho secretaria-cabecalho-cal">
+            <div><h2>{titulo}</h2><p>Horário de Fortaleza</p></div>
+            <div className="secretaria-botoes">
+              <div className="secretaria-navegacao">
+                <button aria-label={`${nomeVisao[visao]} anterior`} type="button" onClick={() => setDia(navegarCalendario(dia, visao, -1))}>‹</button>
+                <button type="button" onClick={() => setDia(hoje)}>Hoje</button>
+                <button aria-label={`Próximo período: ${nomeVisao[visao]}`} type="button" onClick={() => setDia(navegarCalendario(dia, visao, 1))}>›</button>
+              </div>
+              <div className="secretaria-abas" aria-label="Visão do calendário">
+                {(Object.keys(nomeVisao) as Visao[]).map(v => <button key={v} type="button" aria-pressed={visao === v} onClick={() => setVisao(v)}>{nomeVisao[v]}</button>)}
+              </div>
             </div>
           </div>
-          <div className="secretaria-semana" aria-label="Dias da agenda">
-            {dias.map(data => <button key={data} type="button" aria-label={rotuloData(data)} aria-pressed={dia === data} onClick={() => setDia(data)}>
-              <small>{diaDaSemana.format(dataDoDia(data)).replace('.', '')}</small>
-              <strong>{Number(data.slice(8, 10))}</strong>
-              <span aria-hidden="true" data-eventos={eventosDoDia(visiveis, data).length > 0} />
-            </button>)}
-          </div>
           <div className="secretaria-filtros">
-            <input aria-label="Buscar compromisso" placeholder="Buscar nesta semana" value={busca} onChange={e => setBusca(e.target.value)} />
-            <select aria-label="Filtrar calendário" value={filtro} onChange={e => setFiltro(e.target.value as Origem | 'todas')}>
-              <option value="todas">Todos os calendários</option>
-              {origens.map(o => <option key={o} value={o}>{ORIGENS[o]}</option>)}
+            <input aria-label="Buscar compromisso" placeholder="Buscar compromisso neste período" value={busca} onChange={e => setBusca(e.target.value)} />
+            <select aria-label="Filtrar agenda" value={agendas.some(a => a.id === filtro) ? filtro : 'todas'} onChange={e => setFiltro(e.target.value)}>
+              <option value="todas">Todas as agendas</option>
+              {agendas.map(a => <option key={a.id} value={a.id}>{a.nome}</option>)}
             </select>
           </div>
-          {busca.trim() ? <h3>Resultados na semana</h3> : <h3>{rotuloData(dia)}</h3>}
-          {painel ? <ListaEventos eventos={termo ? visiveis : agenda} dia={termo ? null : dia} editar={editar} />
-            : <p className="secretaria-vazio">{erro ? 'Agenda indisponível.' : 'Carregando compromissos…'}</p>}
+          {painel?.locaisParciais && <p className="secretaria-aviso">Há mais compromissos neste período. Selecione uma semana ou um dia para ver todos.</p>}
+          {agendas.some(a => a.estado !== 'ok') && <p className="secretaria-aviso">
+            {agendas.filter(a => a.estado !== 'ok').map(a => `${a.nome} (${a.estado === 'parcial' ? 'parcial' : 'indisponível'})`).join(' · ')}
+          </p>}
+          <Calendario de={de} ate={ate} dia={dia} visao={visao} hoje={hoje} eventos={visiveis} agendas={agendas}
+            selecionarDia={d => { setDia(d); setVisao('dia'); }} abrirEvento={abrirEvento} />
+          {agendas.length > 0 && <div className="secretaria-legenda" aria-label="Cores das agendas">
+            {agendas.map(a => <button key={a.id} type="button" aria-pressed={filtro === a.id}
+              onClick={() => setFiltro(filtro === a.id ? 'todas' : a.id)} data-cor={a.cor}>{a.nome}</button>)}
+          </div>}
         </>}
-        {aba === 'assistente' && <Assistente habilitado={painel?.assistente === true} financeiro={painel?.permissoes.financeiro === true}
-          consultar={!!painel} depoisDeOperar={atualizarAtividade} revisar={proposta => abrir(formularioNovo(dia, proposta))} />}
+        {aba === 'agendas' && (painel ? <Agendas agendas={agendas} conexoes={painel.conexoes} diretoria={painel.permissoes.diretoria}
+          inicial={conexaoInicial && UUID.test(conexaoInicial) ? conexaoInicial : undefined} atualizar={recarregarAgendas} />
+          : <p className="secretaria-vazio">As agendas aparecem quando a conexão com o banco estiver pronta.</p>)}
+        {aba === 'assistente' && <Assistente habilitado={painel?.assistente === true && Boolean(atual)} financeiro={painel?.permissoes.financeiro === true}
+          consultar={!!painel} depoisDeOperar={atualizarAtividade} revisar={abrir} />}
         {aba === 'whatsapp' && <WhatsApp configurado={painel?.whatsapp === true} campanhas={painel?.permissoes.marketing === true}
-          eventos={todos} depoisDeOperar={atualizarAtividade} />}
+          eventos={todos.filter(e => e.editavel)} depoisDeOperar={atualizarAtividade} />}
       </section>
       <Atividades atividades={atividades} conectado={conexao} />
     </div>
 
-    <dialog className="secretaria-dialogo" ref={dialogo} onCancel={e => { e.preventDefault(); if (!salvando) setFormulario(null); }}
+    <dialog className="secretaria-dialogo" ref={dialogo} onCancel={e => { e.preventDefault(); fechar(); }}
       aria-labelledby="secretaria-titulo-form">
+      {detalhe && <div className="secretaria-painel">
+        <div className="secretaria-cabecalho"><h2 id="secretaria-titulo-form">{detalhe.titulo}</h2>
+          <button type="button" className="secretaria-fechar" onClick={fechar} aria-label="Fechar"><Icone nome="fechar" tamanho={20} /></button>
+        </div>
+        <p>{agendas.find(a => a.id === detalhe.agendaId)?.nome ?? ORIGENS[detalhe.origem]} · Só leitura</p>
+        <p>{detalhe.diaInteiro ? `Dia inteiro · ${detalhe.inicio}` : `${horarioLocal(detalhe.inicio).replace('T',' ')} – ${horarioLocal(detalhe.fim).replace('T',' ')}`}</p>
+        {detalhe.local && <p>{detalhe.local}</p>}
+      </div>}
       {formulario && <form onSubmit={salvar}>
         <div className="secretaria-cabecalho"><h2 id="secretaria-titulo-form">{formulario.id ? 'Editar compromisso' : 'Novo compromisso'}</h2>
-          <button type="button" className="secretaria-fechar" disabled={salvando} onClick={() => setFormulario(null)} aria-label="Fechar">
-            <Icone nome="fechar" tamanho={20} />
-          </button>
+          <button type="button" className="secretaria-fechar" disabled={salvando} onClick={fechar} aria-label="Fechar"><Icone nome="fechar" tamanho={20} /></button>
         </div>
-        <label>Calendário<select value={formulario.origem} disabled={!!formulario.id}
-          onChange={e => setFormulario({ ...formulario, origem: e.target.value as Origem })}>
-          {origens.filter(o => painel?.origens[o].editavel || o === formulario.origem).map(o => <option value={o} key={o}>{ORIGENS[o]}</option>)}
+        <label>Agenda<select value={formulario.agendaId} disabled={!!formulario.id}
+          onChange={e => setFormulario({ ...formulario, agendaId: e.target.value })}>
+          {agendas.filter(a => a.editavel || a.id === formulario.agendaId).map(a => <option value={a.id} key={a.id}>{a.nome}</option>)}
         </select></label>
         <label>Título<input autoFocus required minLength={2} maxLength={160} value={formulario.titulo}
           onChange={e => setFormulario({ ...formulario, titulo: e.target.value })} /></label>
@@ -252,25 +279,4 @@ export default function SecretariaClient({ demonstracao }: { demonstracao: boole
       </form>}
     </dialog>
   </div>;
-}
-
-function ListaEventos({ eventos, dia, editar }: { eventos: Evento[]; dia: string | null; editar: (e: Evento) => void }) {
-  if (!eventos.length) return <p className="secretaria-vazio">Nenhum compromisso encontrado.</p>;
-  return <ul className="secretaria-eventos">
-    {eventos.map(evento => {
-      const data = dataEvento(evento.inicio);
-      const cruzaDias = data !== dataEvento(evento.fim);
-      const horario = evento.diaInteiro ? 'Dia inteiro' : cruzaDias
-        ? `${rotuloData(data)} ${horarioLocal(evento.inicio).slice(11)} até ${rotuloData(dataEvento(evento.fim))} ${horarioLocal(evento.fim).slice(11)}`
-        : `${!dia ? `${rotuloData(data)} · ` : ''}${horarioLocal(evento.inicio).slice(11)}–${horarioLocal(evento.fim).slice(11)}`;
-      return <li key={`${evento.origem}:${evento.id}`} data-origem={evento.origem}>
-        <div><small>{horario}</small><strong>{evento.titulo}</strong>
-          <span>{ORIGENS[evento.origem]}{evento.local ? ` · ${evento.local}` : ''}</span>
-        </div>
-        {evento.editavel && <button className="secretaria-acao" type="button" onClick={() => editar(evento)} aria-label={`Editar ${evento.titulo}`}>
-          <Icone nome="editar" tamanho={16} /> Editar
-        </button>}
-      </li>;
-    })}
-  </ul>;
 }

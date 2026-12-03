@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Icone from '../ui/Icone';
 import CabecalhoPagina from '../ui/CabecalhoPagina';
@@ -24,7 +25,7 @@ const NOME_ACAO: Record<string, string> = {
 };
 
 // R93 - Configurações e contas: só diretoria e desenvolvedor abrem (a página e as APIs conferem no servidor).
-export default function ConfiguracoesClient({ euId, abaInicial }: { euId: string; abaInicial?: string }) {
+export default function ConfiguracoesClient({ euId, abaInicial, desenvolvedor }: { euId: string; abaInicial?: string; desenvolvedor: boolean }) {
   const [aba, setAba] = useState<Aba>(ABAS.some((a) => a.id === abaInicial) ? (abaInicial as Aba) : 'permissoes');
   const [toast, setToast] = useState('');
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 3500); return () => clearTimeout(t); }, [toast]);
@@ -32,6 +33,7 @@ export default function ConfiguracoesClient({ euId, abaInicial }: { euId: string
   return <div className="cfg" data-area="cadastro">
     <CabecalhoPagina area="cadastro" icone="engrenagem" titulo="Configurações e contas"
       descricao="Quem vê e quem mexe em cada área, a estrutura dos empreendimentos e as regras do financeiro. Só a diretoria e o desenvolvedor abrem esta tela." />
+    {desenvolvedor && <p><Link className="cfg-link" href="/portal/configuracoes/secretaria-integracoes">Integrações da Secretária</Link></p>}
     <div className="cfg-abas" role="tablist" aria-label="Configurações">
       {ABAS.map((a) => <button key={a.id} type="button" role="tab" aria-selected={aba === a.id} onClick={() => setAba(a.id)}><Icone nome={a.icone} tamanho={18} /> {a.nome}</button>)}
     </div>

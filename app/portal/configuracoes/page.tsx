@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 // R93 - Só diretoria e desenvolvedor (área 'admin').
 export default async function PaginaConfiguracoes({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
   const sessao = await exigirEquipe();
-  await exigirArea(sessao, 'admin');
+  const perfil = await exigirArea(sessao, 'admin');
   const { aba } = await searchParams;
-  return <ConfiguracoesClient euId={sessao.id} abaInicial={aba} />;
+  return <ConfiguracoesClient euId={sessao.id} abaInicial={aba} desenvolvedor={perfil.setor === 'desenvolvedor'} />;
 }

@@ -7,7 +7,7 @@ export async function GET(request: Request) {
   if (acesso instanceof Response) return acesso;
   const ids = (new URL(request.url).searchParams.get('eventos') ?? '').split(',');
   if (ids.length > 100 || ids.some(id => !UUID.test(id))) return respostaJson({ erro: 'Selecione compromissos válidos.' }, 400);
-  const r = await acesso.db.from('secretaria_lembretes').select('evento_id, minutos_antes, modelo').in('evento_id', ids);
+  const r = await acesso.db.rpc('secretaria_lembretes_visiveis', { p_pessoa: acesso.sessao.id, p_eventos: ids });
   return r.error ? erroSecretaria(r.error, 'Não foi possível consultar os lembretes.') : respostaJson({ lembretes: r.data });
 }
 

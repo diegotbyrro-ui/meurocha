@@ -2,7 +2,8 @@ import { ORIGENS, type Evento, type OrigemExterna } from './agenda';
 
 const GRAPH = 'https://graph.microsoft.com';
 const GOOGLE = 'https://www.googleapis.com';
-export const EXTERNAS = ['google', 'outlook'] as const;
+type EventoProvedor = Omit<Evento, 'agendaId'>;
+export type AcessoCalendario = { id: string; acesso: string; escrita: boolean };
 
 type Intervalo = { inicio: string; fim: string };
 type DadosEvento = Intervalo & { titulo: string; local: string };
@@ -24,7 +25,7 @@ export class ErroCalendario extends Error {
   }
 }
 
-function config(origem: OrigemExterna) {
+export function configLegada(origem: OrigemExterna) {
   const prefixo = origem === 'google' ? 'ROCHA_GOOGLE_CALENDAR' : 'ROCHA_OUTLOOK_CALENDAR';
   const id = process.env[`${prefixo}_ID`] || (origem === 'google' ? 'primary' : '');
   const client = process.env[`${prefixo}_CLIENT_ID`];
@@ -36,13 +37,13 @@ function config(origem: OrigemExterna) {
 }
 
 export function calendarioConfigurado(origem: OrigemExterna) {
-  const c = config(origem);
+  const c = configLegada(origem);
   return c && { editavel: c.escrita };
 }
 
 const tokens = new Map<OrigemExterna, { valor: string; ate: number }>();
 
-async function token(origem: OrigemExterna, c: NonNullable<ReturnType<typeof config>>) {
+async function token(origem: OrigemExterna, c: NonNullable<ReturnType<typeof configLegada>>) {
   const salvo = tokens.get(origem);
   if (salvo && salvo.ate > Date.now()) return salvo.valor;
   const url = origem === 'google' ? 'https://oauth2.googleapis.com/token'
@@ -59,12 +60,17 @@ async function token(origem: OrigemExterna, c: NonNullable<ReturnType<typeof con
   return dados.access_token;
 }
 
+export async function acessoLegado(origem: OrigemExterna): Promise<AcessoCalendario | null> {
+  const c = configLegada(origem);
+  return c && { id: c.id, escrita: c.escrita, acesso: await token(origem, c) };
+}
+
 function base(origem: OrigemExterna, id: string) {
   if (origem === 'google') return `${GOOGLE}/calendar/v3/calendars/${encodeURIComponent(id)}`;
   return id ? `${GRAPH}/v1.0/me/calendars/${encodeURIComponent(id)}` : `${GRAPH}/v1.0/me/calendar`;
 }
 
-async function api(origem: OrigemExterna, url: URL, acesso: string, init?: RequestInit) {
+export async function apiCalendario(origem: OrigemExterna, url: URL, acesso: string, init?: RequestInit) {
   if (url.origin !== (origem === 'google' ? GOOGLE : GRAPH)) throw new ErroCalendario(origem, 502);
   const resposta = await fetch(url, {
     ...init, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(5000),
@@ -79,7 +85,7 @@ async function api(origem: OrigemExterna, url: URL, acesso: string, init?: Reque
   return resposta.json();
 }
 
-function normalizarGoogle(e: EventoGoogle, escrita: boolean): Evento | null {
+function normalizarGoogle(e: EventoGoogle, escrita: boolean): EventoProvedor | null {
   const inicio = e.start?.dateTime ?? e.start?.date;
   const fim = e.end?.dateTime ?? e.end?.date;
   if (e.status === 'cancelled' || !inicio || !fim) return null;
@@ -92,7 +98,7 @@ function normalizarGoogle(e: EventoGoogle, escrita: boolean): Evento | null {
   };
 }
 
-function normalizarGraph(e: EventoGraph, escrita: boolean): Evento | null {
+function normalizarGraph(e: EventoGraph, escrita: boolean): EventoProvedor | null {
   if (e.isCancelled || !e.start?.dateTime || !e.end?.dateTime) return null;
   // Graph responde em UTC sem sufixo com o cabeçalho Prefer usado acima.
   const utc = (valor: string) => new Date(/(?:Z|[+-]\d\d:\d\d)$/i.test(valor) ? valor : `${valor}Z`).toISOString();
@@ -106,18 +112,16 @@ function normalizarGraph(e: EventoGraph, escrita: boolean): Evento | null {
   };
 }
 
-export async function lerCalendario(origem: OrigemExterna, periodo: Intervalo) {
-  const c = config(origem);
-  if (!c) return { eventos: [], estado: 'configurar', editavel: false } as const;
+export async function lerCalendario(origem: OrigemExterna, periodo: Intervalo, c: AcessoCalendario) {
   try {
-    const acesso = await token(origem, c);
-    const eventos: Evento[] = [];
+    const { acesso } = c;
+    const eventos: EventoProvedor[] = [];
     const raiz = base(origem, c.id);
     if (origem === 'google') {
       const url = new URL(`${raiz}/events`);
       url.search = new URLSearchParams({ timeMin: periodo.inicio, timeMax: periodo.fim, singleEvents: 'true', orderBy: 'startTime', maxResults: '100' }).toString();
       for (let pagina = 0; pagina < 5; pagina++) {
-        const r = await api(origem, url, acesso) as { items?: EventoGoogle[]; nextPageToken?: string };
+        const r = await apiCalendario(origem, url, acesso) as { items?: EventoGoogle[]; nextPageToken?: string };
         for (const item of r.items ?? []) {
           const evento = normalizarGoogle(item, c.escrita);
           if (evento) eventos.push(evento);
@@ -129,7 +133,7 @@ export async function lerCalendario(origem: OrigemExterna, periodo: Intervalo) {
       let url = new URL(`${raiz}/calendarView`);
       url.search = new URLSearchParams({ startDateTime: periodo.inicio, endDateTime: periodo.fim, $top: '100' }).toString();
       for (let pagina = 0; pagina < 5; pagina++) {
-        const r = await api(origem, url, acesso) as { value?: EventoGraph[]; '@odata.nextLink'?: string };
+        const r = await apiCalendario(origem, url, acesso) as { value?: EventoGraph[]; '@odata.nextLink'?: string };
         for (const item of r.value ?? []) {
           const evento = normalizarGraph(item, c.escrita);
           if (evento) eventos.push(evento);
@@ -145,14 +149,13 @@ export async function lerCalendario(origem: OrigemExterna, periodo: Intervalo) {
 }
 
 export async function gravarCalendario(
-  origem: OrigemExterna, dados: DadosEvento, operacao: string, existente?: { id: string; versao: string },
+  origem: OrigemExterna, c: AcessoCalendario, dados: DadosEvento, operacao: string, existente?: { id: string; versao: string },
 ) {
-  const c = config(origem);
-  if (!c?.escrita) throw new ErroCalendario(origem, 403);
-  const acesso = await token(origem, c);
+  if (!c.escrita) throw new ErroCalendario(origem, 403);
+  const { acesso } = c;
   const url = new URL(`${base(origem, c.id)}/events${existente ? `/${encodeURIComponent(existente.id)}` : ''}`);
   if (existente) {
-    const atual = await api(origem, url, acesso);
+    const atual = await apiCalendario(origem, url, acesso);
     const evento = origem === 'google' ? normalizarGoogle(atual, true) : normalizarGraph(atual, true);
     if (!evento?.editavel) throw new ErroCalendario(origem, 403);
     if (evento.versao !== existente.versao) throw new ErroCalendario(origem, 412);
@@ -165,7 +168,7 @@ export async function gravarCalendario(
       start: { dateTime: dados.inicio.slice(0, -1), timeZone: 'UTC' },
       end: { dateTime: dados.fim.slice(0, -1), timeZone: 'UTC' },
       ...(existente ? {} : { transactionId: operacao }) };
-  const resposta = await api(origem, url, acesso, {
+  const resposta = await apiCalendario(origem, url, acesso, {
     method: existente ? 'PATCH' : 'POST', body: JSON.stringify(payload),
     headers: existente ? { 'If-Match': existente.versao } : {},
   });

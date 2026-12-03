@@ -112,15 +112,17 @@ test('R93 permissões: padrão por setor, ajustes e regras fixas', () => {
   assert.equal(pode(null, null), true);
 });
 
-test('Secretaria exige acesso explícito, com permissão adicional para campanhas', () => {
+test('Equipe tem Secretaria por padrão, com permissão adicional para campanhas', () => {
   const perfil = ajustes => ({ setor: 'marketing', areas: areasEfetivas('marketing', ajustes) });
   const agenda = areaDaApi('/api/portal/secretaria/eventos', 'POST');
   const campanha = areaDaApi('/api/portal/secretaria/campanhas', 'POST');
   assert.equal(areaDaRota('/portal/secretaria'), agenda);
   assert.equal(areaDaApi('/api/portal/secretaria/atividade', 'GET'), agenda);
-  assert.equal(pode(perfil({}), agenda), false);
+  assert.equal(pode(perfil({}), agenda), true);
+  assert.equal(pode(perfil({ secretaria: false }), agenda), false);
   assert.equal(pode(perfil({ secretaria: true }), agenda), true);
-  assert.equal(pode(perfil({ secretaria_marketing: true }), campanha), false);
+  assert.equal(pode(perfil({}), campanha), false);
+  assert.equal(pode(perfil({ secretaria: false, secretaria_marketing: true }), campanha), false);
   assert.equal(pode(perfil({ secretaria: true, secretaria_marketing: true }), campanha), true);
   assert.equal(pode(perfil({ secretaria: true }), 'financeiro_ver'), false);
 });
