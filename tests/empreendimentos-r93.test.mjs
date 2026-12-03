@@ -112,6 +112,19 @@ test('R93 permissões: padrão por setor, ajustes e regras fixas', () => {
   assert.equal(pode(null, null), true);
 });
 
+test('Secretaria exige acesso explícito, com permissão adicional para campanhas', () => {
+  const perfil = ajustes => ({ setor: 'marketing', areas: areasEfetivas('marketing', ajustes) });
+  const agenda = areaDaApi('/api/portal/secretaria/eventos', 'POST');
+  const campanha = areaDaApi('/api/portal/secretaria/campanhas', 'POST');
+  assert.equal(areaDaRota('/portal/secretaria'), agenda);
+  assert.equal(areaDaApi('/api/portal/secretaria/atividade', 'GET'), agenda);
+  assert.equal(pode(perfil({}), agenda), false);
+  assert.equal(pode(perfil({ secretaria: true }), agenda), true);
+  assert.equal(pode(perfil({ secretaria_marketing: true }), campanha), false);
+  assert.equal(pode(perfil({ secretaria: true, secretaria_marketing: true }), campanha), true);
+  assert.equal(pode(perfil({ secretaria: true }), 'financeiro_ver'), false);
+});
+
 test('R93 permissões no banco: só administrador muda e nunca tira acesso da diretoria', async () => {
   const pessoas = [
     { id: uuid(1), nome: 'Diego', email: 'd@x.com', setor: 'diretoria', ativo: true },

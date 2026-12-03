@@ -14,7 +14,7 @@ type Pessoa = {
 type Dados = { pessoas: Pessoa[]; areas: Area[]; semAdministrador: boolean };
 
 // "Mexer" depende de "ver": ao desligar o ver, desliga o mexer; ao ligar o mexer, liga o ver.
-const DEPENDE: Record<string, string> = { espelho_editar: 'espelho_ver', financeiro_editar: 'financeiro_ver' };
+const DEPENDE: Record<string, string> = { espelho_editar: 'espelho_ver', financeiro_editar: 'financeiro_ver', secretaria_marketing: 'secretaria' };
 
 // R93 - Contas e permissões: uma linha por pessoa, uma coluna por área.
 export default function PermissoesAba({ euId, aoMudar }: { euId: string; aoMudar: (msg: string) => void }) {

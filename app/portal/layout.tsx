@@ -76,6 +76,7 @@ export default async function PortalLayout({children}:{children:React.ReactNode}
         <Link href="/portal/simulador" data-area="simulador"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="calculadora" tamanho={18} /></span><span><strong>Simulador de entrada</strong><small>Monte e imprima a proposta</small></span></Link>
         {ve('espelho_ver') ? <Link href="/portal/espelho" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="camadas" tamanho={18} /></span><span><strong>Espelho de vendas</strong><small>Prédio 3D, preços e reservas</small></span></Link> : null}
         {equipe ? <>
+          {ve('secretaria') ? <Link href="/portal/secretaria" data-area="tarefas"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="calendario" tamanho={18} /></span><span><strong>Secretaria Rocha</strong><small>Agenda e atividade</small></span></Link> : null}
           {ve('tarefas') ? <Link href="/portal/tarefas" data-area="tarefas"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="tarefas" tamanho={18} /></span><span><strong>Tarefas da equipe</strong><small>Quem faz o quê e até quando</small></span></Link> : null}
           {ve('financeiro_ver') ? <Link href="/portal/financeiro" data-area="financeiro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="moedas" tamanho={18} /></span><span><strong>Financeiro</strong><small>Contratos, parcelas e recebíveis</small></span></Link> : null}
           <p className="r83-nav-group">Gestão do portal</p>
@@ -99,6 +100,7 @@ export default async function PortalLayout({children}:{children:React.ReactNode}
             <Link href="/portal/simulador" data-area="simulador"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="calculadora" tamanho={18} /></span><strong>Simulador de entrada</strong></Link>
             {ve('espelho_ver') ? <Link href="/portal/espelho" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="camadas" tamanho={18} /></span><strong>Espelho de vendas</strong></Link> : null}
             {equipe ? <>
+              {ve('secretaria') ? <Link href="/portal/secretaria" data-area="tarefas"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="calendario" tamanho={18} /></span><strong>Secretaria Rocha</strong></Link> : null}
               {ve('tarefas') ? <Link href="/portal/tarefas" data-area="tarefas"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="tarefas" tamanho={18} /></span><strong>Tarefas da equipe</strong></Link> : null}
               {ve('financeiro_ver') ? <Link href="/portal/financeiro" data-area="financeiro"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="moedas" tamanho={18} /></span><strong>Financeiro</strong></Link> : null}
               {ve('atualizar') ? <Link href="/portal/atualizar" data-area="atualizar"><span className="r84-icone-bloco r84-icone-bloco-cheio" aria-hidden="true"><Icone nome="editar" tamanho={18} /></span><strong>Atualizar conteúdo</strong></Link> : null}
@@ -118,6 +120,7 @@ export default async function PortalLayout({children}:{children:React.ReactNode}
           <Link href="/portal/central"><Icone nome="predio" tamanho={16} /> Central</Link>
           <Link href="/portal/simulador"><Icone nome="calculadora" tamanho={16} /> Simulador</Link>
           {ve('espelho_ver') ? <Link href="/portal/espelho"><Icone nome="camadas" tamanho={16} /> Espelho</Link> : null}
+          {equipe && ve('secretaria') ? <Link href="/portal/secretaria"><Icone nome="calendario" tamanho={16} /> Secretaria</Link> : null}
           {equipe && ve('tarefas') ? <Link href="/portal/tarefas"><Icone nome="tarefas" tamanho={16} /> Tarefas</Link> : null}
           {equipe && ve('financeiro_ver') ? <Link href="/portal/financeiro"><Icone nome="moedas" tamanho={16} /> Financeiro</Link> : null}
         </nav>
