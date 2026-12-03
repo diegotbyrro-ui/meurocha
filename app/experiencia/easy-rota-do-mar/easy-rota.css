@@ -2342,7 +2342,7 @@
 .ermx-raiz{width:100%}
 .ermx{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:stretch}
 .ermx-cena{position:relative;height:clamp(440px,60vh,640px);border-radius:10px;overflow:hidden;border:1px solid #80bdcf;
-  background:radial-gradient(92% 105% at 50% 38%,#637f95 0%,#4d687e 52%,#304557 100%);box-shadow:0 8px 26px #00415c26}
+  background:radial-gradient(120% 90% at 50% 15%,#1d5f86 0%,#0d3d5e 45%,#062437 100%);box-shadow:0 8px 26px #00415c26}
 .ermx-palco,.ermx-3d{position:absolute;inset:0}
 .ermx-3d .esp-glb,.ermx-3d canvas{width:100%;height:100%;display:block}
 .ermx-3d .esp-glb-aviso,.ermx-aviso{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#d9eef7;font:500 14px/1.4 'Segoe UI',sans-serif}
@@ -2350,13 +2350,10 @@
 .ermx-trilha{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;border-radius:999px;background:#03182699;backdrop-filter:blur(8px);color:#cfe9f4;font:600 12px/1 'Segoe UI',sans-serif;z-index:2}
 .ermx-trilha button{background:none;border:0;color:#9fdcf0;font:inherit;cursor:pointer;padding:0}
 .ermx-trilha strong{color:#fff}
-.ermx-controles{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:2;pointer-events:none}
-.ermx-controles button,.ermx-fachada-toggle{min-width:36px;height:36px;border-radius:999px;border:1px solid #ffffff38;background:#03182699;backdrop-filter:blur(8px);color:#fff;font:600 16px/1 'Segoe UI',sans-serif;cursor:pointer;pointer-events:auto}
-.ermx-controles button.ermx-texto,.ermx-fachada-toggle{font-size:12px;padding:0 14px}
-.ermx-fachada-toggle{position:absolute;right:12px;top:12px;z-index:2}
-.ermx-controles button:hover,.ermx-fachada-toggle:hover{background:#0a76a3}
-.ermx-fachada-toggle[aria-pressed="true"]{background:#e5f3f9;color:#123145;border-color:#c4e3f2}
-.ermx-controles button:focus-visible,.ermx-fachada-toggle:focus-visible{outline:2px solid #b7ecfa;outline-offset:2px}
+.ermx-controles{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;z-index:2}
+.ermx-controles button{min-width:36px;height:36px;border-radius:999px;border:1px solid #ffffff38;background:#03182699;backdrop-filter:blur(8px);color:#fff;font:600 16px/1 'Segoe UI',sans-serif;cursor:pointer}
+.ermx-controles button.ermx-texto{font-size:12px;padding:0 14px}
+.ermx-controles button:hover{background:#0a76a3}
 .ermx-tip{position:absolute;z-index:3;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;min-width:170px;max-width:230px;padding:9px 12px;border-radius:10px;background:#031826e6;color:#fff;box-shadow:0 10px 30px #0008;display:grid;gap:2px;font:400 12px/1.35 'Segoe UI',sans-serif}
 .ermx-tip.is-on{opacity:1;transform:none}
 .ermx-tip strong{font-size:14px}
