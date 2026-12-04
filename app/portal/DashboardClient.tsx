@@ -185,7 +185,7 @@ export default function DashboardClient({ eu }: { eu: { id: string; nome: string
     </div>
 
     <div className="r81-section-heading"><div><h2>Empreendimentos</h2><p>Clique em um empreendimento para ver CNPJ, PIX e materiais.</p></div><Link href="/portal/central">Abrir a Central <Icone nome="setaDireita" tamanho={17} /></Link></div>
-    <div className="r81-project-search"><Icone nome="predio" tamanho={18} /><input type="search" aria-label="Buscar empreendimentos" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Buscar empreendimento, bairro ou cidade..." /></div>
+    <div className="r81-project-search"><Icone nome="busca" tamanho={18} /><input type="search" aria-label="Buscar empreendimentos" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Buscar empreendimento, bairro ou cidade…" /></div>
     <div className="r81-project-grid">
       {projects.map((p) => <CartaoEmpreendimento key={p.id} empreendimento={p} />)}
       {projects.length === 0 && <div className="r81-empty-project">Nenhum empreendimento encontrado.</div>}
