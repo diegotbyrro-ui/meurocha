@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { SECOES_MATERIAIS, obterEmpreendimento } from '@/lib/empreendimentos-central.mjs';
 import { dadosCentral } from '@/lib/central-dados-servidor';
 import { obterSessao } from '@/lib/portal-guard';
+import { pessoaAtiva } from '@/lib/portal-corretor-status';
 import CabecalhoPagina from '../../ui/CabecalhoPagina';
 import Icone from '../../ui/Icone';
 import CentralEmpreendimentoClient from '../CentralEmpreendimentoClient';
@@ -11,8 +12,10 @@ import '../central.css';
 export const dynamic = 'force-dynamic';
 
 export default async function CentralEmpreendimentoPage({ params }: { params: Promise<{ id: string }> }) {
+  const sessao = await obterSessao();
+  if (!sessao || !(await pessoaAtiva(sessao.t, sessao.id))) return null;
   const { id } = await params;
-  const [dados, sessao] = await Promise.all([dadosCentral(), obterSessao()]);
+  const dados = await dadosCentral();
   const emp = obterEmpreendimento(id, dados);
   if (!emp) return notFound();
 
@@ -38,7 +41,7 @@ export default async function CentralEmpreendimentoPage({ params }: { params: Pr
         </Link>
       </CabecalhoPagina>
 
-      <CentralEmpreendimentoClient emp={emp} secoes={SECOES_MATERIAIS} podeEditar={sessao?.t === 'equipe'} />
+      <CentralEmpreendimentoClient emp={emp} secoes={SECOES_MATERIAIS} podeEditar={sessao.t === 'equipe'} />
     </section>
   );
 }
