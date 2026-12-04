@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { bibliotecaCategorias } from '@/lib/biblioteca.mjs';
 import { empreendimentos } from '@/lib/catalog.mjs';
+import CartaoEmpreendimento from './CartaoEmpreendimento';
 import CabecalhoPagina from './ui/CabecalhoPagina';
 import Icone from './ui/Icone';
 
@@ -25,7 +26,6 @@ type DadosTarefas = { colunas: ColunaTarefa[]; tarefas: TarefaPortal[]; equipe: 
 type ResumoCorretores = { total: number; ativos: number; bloqueados: number; novos7dias: number; acessaram7dias: number };
 type Carga<T> = { status: 'carregando' } | { status: 'ok'; dados: T } | { status: 'erro' };
 
-const CORES_CAPA: readonly string[] = ['#a51c2c', '#3d1219', '#1f5fae', '#1b7a4a'];
 const VAZIO_COLUNAS: ColunaTarefa[] = [];
 const VAZIO_TAREFAS: TarefaPortal[] = [];
 const VAZIO_EQUIPE: MembroEquipe[] = [];
@@ -186,7 +186,10 @@ export default function DashboardClient({ eu }: { eu: { id: string; nome: string
 
     <div className="r81-section-heading"><div><h2>Empreendimentos</h2><p>Clique em um empreendimento para ver CNPJ, PIX e materiais.</p></div><Link href="/portal/central">Abrir a Central <Icone nome="setaDireita" tamanho={17} /></Link></div>
     <div className="r81-project-search"><Icone nome="predio" tamanho={18} /><input type="search" aria-label="Buscar empreendimentos" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Buscar empreendimento, bairro ou cidade..." /></div>
-    <div className="r81-project-grid">{projects.map((p, i) => <Link key={p.id} href={`/portal/central/${p.id}`} className="r84-cartao r84-cartao-clicavel r81-project r84i-projeto" data-area="central"><div className="r81-project-image" style={{ backgroundColor: CORES_CAPA[i % CORES_CAPA.length] }}><span className="r84i-capa-status">{p.status}</span><Icone nome="predio" tamanho={56} /></div><div className="r81-project-body"><h3>{p.nome}</h3><p>{p.bairro} · {p.cidade}</p><span className="r84i-projeto-cta">Abrir na Central <Icone nome="setaDireita" tamanho={16} /></span></div></Link>)}{projects.length === 0 ? <div className="r81-empty-project">Nenhum empreendimento encontrado.</div> : null}</div>
+    <div className="r81-project-grid">
+      {projects.map((p) => <CartaoEmpreendimento key={p.id} empreendimento={p} />)}
+      {projects.length === 0 && <div className="r81-empty-project">Nenhum empreendimento encontrado.</div>}
+    </div>
 
     <div className="r81-lower-grid"><Calendar tarefas={modelo.abertas} /><section className="r81-panel r81-shortcuts"><div className="r81-panel-heading"><div><span className="r84-icone-bloco" data-area="simulador" aria-hidden="true"><Icone nome="grafico" tamanho={20} /></span><h2>Ferramentas rápidas</h2></div></div><div className="r81-shortcut-items">
         <Link href="/portal/central" data-area="central"><span className="r84-icone-bloco" aria-hidden="true"><Icone nome="predio" tamanho={20} /></span><div><strong>Central dos empreendimentos</strong><small>CNPJ, PIX, materiais e postagens</small></div><Icone nome="setaDireita" tamanho={17} /></Link>

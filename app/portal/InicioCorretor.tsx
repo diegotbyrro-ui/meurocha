@@ -1,14 +1,12 @@
 import Link from 'next/link';
 import './r84-inicio.css';
+import CartaoEmpreendimento from './CartaoEmpreendimento';
 import CabecalhoPagina from './ui/CabecalhoPagina';
 import Icone, { type NomeIcone } from './ui/Icone';
 import { listarEmpreendimentos } from '@/lib/empreendimentos-central.mjs';
 
 // R85: início do corretor. Só mostra o que ele precisa para vender: Central, materiais e simulador.
 // Sem tarefas, sem dados da equipe e sem ferramentas internas.
-
-/** Mesmas capas sólidas da lista da Central, pela posição do empreendimento. */
-const CORES_CAPA: readonly string[] = ['#a51c2c', '#3d1219', '#1f5fae', '#1b7a4a'];
 
 type AcaoCorretor = { titulo: string; texto: string; href: string; icone: NomeIcone; area: 'central' | 'simulador' };
 
@@ -62,19 +60,7 @@ export default function InicioCorretor({ nome }: { nome: string }) {
         <div className="r81-empty-project">Ainda não há empreendimentos na Central.</div>
       ) : (
         <div className="r81-project-grid">
-          {empreendimentos.map((emp, indice) => (
-            <Link key={emp.id} href={`/portal/central/${emp.id}`} className="r84-cartao r84-cartao-clicavel r81-project r84i-projeto" data-area="central">
-              <div className="r81-project-image" style={{ backgroundColor: CORES_CAPA[indice % CORES_CAPA.length] }}>
-                <span className="r84i-capa-status">{emp.status}</span>
-                <Icone nome="predio" tamanho={56} />
-              </div>
-              <div className="r81-project-body">
-                <h3>{emp.nome}</h3>
-                <p>{emp.bairro} · {emp.cidade}</p>
-                <span className="r84i-projeto-cta">Abrir na Central <Icone nome="setaDireita" tamanho={16} /></span>
-              </div>
-            </Link>
-          ))}
+          {empreendimentos.map((emp) => <CartaoEmpreendimento key={emp.id} empreendimento={emp} />)}
         </div>
       )}
     </section>
