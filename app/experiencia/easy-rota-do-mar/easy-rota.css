@@ -2445,3 +2445,9 @@
   .erm21:has(.erm21-simulation) :is(.erm20-sidebar,.erm20-mobileMenu,.erm20-shade),
   body:has(.erm21-simulation) rocha-anotacoes {display:none}
 }
+
+.erm23 .erm23-entryNote.erm-tour-link{display:inline-flex;align-items:center;gap:8px;min-height:32px;color:#c8f6ff;text-underline-offset:4px}
+.erm23 .erm25-option.erm-tour-link{text-decoration:none}
+.erm21 .erm20-sideNav .erm-tour-link{display:flex;align-items:center;min-height:35px;padding:0 7px 0 0;border:1px solid #0c688d;border-radius:8px;background:linear-gradient(100deg,#002743,#00213d);color:#effcff;text-decoration:none;font-size:12px;font-weight:500}
+.erm21 .erm20-sideNav .erm-tour-link>span{display:grid;place-items:center;flex:0 0 31px;min-height:33px;margin-right:7px;color:#bceef8}
+.erm21 .erm20-sideNav .erm-tour-link:is(:hover,:focus-visible){background:#034b6b;border-color:#00ddec}

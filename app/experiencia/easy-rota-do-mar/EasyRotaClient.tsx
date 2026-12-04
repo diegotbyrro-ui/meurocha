@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import PredioExplorar from './PredioExplorar';
 import AnotacoesIntegradas, { type ContextoR88, type MarcacaoR88 } from './anotacoes/Integradas';
 
@@ -19,6 +20,7 @@ const media = (id: string) => `/api/experiencia/easy-rota-do-mar/media/${id}`;
 const official = 'https://meurocha.com.br/imoveis/easy-rota-do-mar';
 const palette = { dark: '#003D66', deep: '#00213D', accent: '#00DAF4', light: '#EDF9FF' };
 const BRAND_ASSETS = '/experiencia/easy-rota-do-mar/';
+const tour3D = `${BRAND_ASSETS}tour-3d`;
 const sections: { id: Section; label: string; glyph: string }[] = [
   { id: 'localizacao', label: 'Localização', glyph: '⌖' },
   { id: 'lazer', label: 'Lazer', glyph: '▦' },
@@ -647,7 +649,7 @@ export default function EasyRotaClient() {
           <span>TOQUE PARA INICIAR A EXPERIÊNCIA</span>
           <UiIcon name="arrow" size={21}/>
         </button>
-        <p className="erm23-entryNote">Descubra o Easy Rota do Mar em uma apresentação exclusiva.</p>
+        <Link href={tour3D} prefetch={false} className="erm23-entryNote erm-tour-link">Explorar o tour 3D <UiIcon name="arrow" size={14} /></Link>
       </div>
 
     </section>}
@@ -669,6 +671,11 @@ export default function EasyRotaClient() {
             <span className="erm25-optionLabel">{item.label}</span>
             <span className="erm25-optionArrow" aria-hidden="true"><UiIcon name="arrow" size={17}/></span>
           </button>)}
+          <Link href={tour3D} prefetch={false} className="erm25-option erm-tour-link">
+            <span className="erm25-optionIcon"><UiIcon name="layers" size={23} /></span>
+            <span className="erm25-optionLabel">Tour 3D</span>
+            <span className="erm25-optionArrow" aria-hidden="true"><UiIcon name="arrow" size={17} /></span>
+          </Link>
         </nav>
         <div className="erm25-footerTools" aria-label="Controles da experiência">
           <button type="button" onClick={backToSplash} title="Voltar à abertura" aria-label="Voltar à tela inicial"><UiIcon name="home" size={23}/></button>
@@ -686,6 +693,7 @@ export default function EasyRotaClient() {
         <button type="button" className="erm20-brandLink" onClick={() => { music.current?.pause(); setSoundOn(false); setStarted(false); setMenuOpen(false); }} aria-label="Voltar à entrada"><Brand /></button>
         <nav className="erm20-sideNav" aria-label="Menu principal da plataforma">
           {platformMenu.map((n) => <button type="button" key={n.id} onClick={() => goMenu(n)} className={selectedNav === n.id ? 'active' : ''} aria-current={selectedNav === n.id ? 'page' : undefined}><span><UiIcon name={n.icon} size={17}/></span>{n.label}</button>)}
+          <Link href={tour3D} prefetch={false} className="erm-tour-link"><span><UiIcon name="layers" size={17} /></span>Tour 3D</Link>
         </nav>
         <div className="erm20-sideTools">
           <div className="erm22-soundTools"><button type="button" className="erm22-soundToggle" onClick={toggleMusic} aria-label={soundOn ? "Desativar música ambiente" : "Ativar música ambiente"} aria-pressed={soundOn}><UiIcon name={soundOn ? "music" : "mute"} size={19}/><span>{soundOn ? "Trilha ligada" : "Trilha desligada"}</span></button><label className="erm20-volume"><span className="erm20-srOnly">Volume da trilha sonora</span><input type="range" min="0" max="100" value={volume} onChange={(e: ChangeEvent<HTMLInputElement>) => setVolume(Number(e.target.value))} aria-label="Volume da trilha sonora" /></label>{audioError && <small role="status">Seu navegador bloqueou o áudio. Toque novamente para ativar.</small>}</div>
