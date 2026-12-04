@@ -79,9 +79,7 @@ test('R21: proxy seguro, pagina institucional e informacoes preservados', () => 
   assert.match(client,/erm20-institutional/);
 });
 test('R21: sem SQL, login, cotacoes ou API inventados', () => {
-  // R100: a única chamada permitida é a situação pública do espelho (diz só se o botão Disponibilidade aparece).
-  const semSituacao = client.replace("fetch('/api/publico/espelho/easy-rota-do-mar/situacao'", '');
-  assert.doesNotMatch(semSituacao,/<form\b|createClient\(|supabase\.from\(|fetch\('/i);
+  assert.doesNotMatch(client,/<form\b|createClient\(|supabase\.from\(|fetch\('/i);
   assert.doesNotMatch(client,/R\$\s*\d/);
   assert.match(client,/3D NÃO GEORREFERENCIADO/);
 });
@@ -631,10 +629,10 @@ test('R35: cores seguem unidade com hover/foco e clique preserva a planta tecnic
 });
 
 // R36 — interface aprovada: menu de sete itens, sem barra inferior e sem imagens nos resumos.
-test('R36: sete itens laterais na ordem do Park Plaza com seus modulos reais',()=>{
+test('Menu lateral preserva a ordem e termina com o simulador',()=>{
   const block=client.slice(client.indexOf('const platformMenu:'),client.indexOf('function UiIcon'));
   const labels=[...block.matchAll(/label: '([^']+)'/g)].map(m=>m[1]);
-  assert.deepEqual(labels,['Localização','Lazer','Plantas','Imagens','Vídeos','Ficha Técnica','Institucional']);
+  assert.deepEqual(labels,['Localização','Lazer','Plantas','Imagens','Vídeos','Ficha Técnica','Institucional','Simulador']);
   for(const id of ['localizacao','lazer','plantas','imagens','videos','ficha','institucional'])assert.ok(block.includes(`id: '${id}'`));
   assert.doesNotMatch(block,/Visão Geral|Entorno'|Empreendimento'|Masterplan'|Galeria de Imagens|Diferenciais|Simulação/);
   assert.match(client,/platformMenu\.map/);
@@ -690,9 +688,9 @@ test('R38: planta Spazzio tem imagem de cima distinta nas terminacoes 04 e 05',(
   assert.match(client,/selectedPlanSource/);
   assert.match(client,/selectedType === 'spazzio' \? `Planta baixa Spazzio/);
 });
-test('R38: nao altera sete menus, oito marcadores, nem a descricao comercial',()=>{
+test('R38: preserva os oito marcadores e a descricao comercial',()=>{
   const block=client.slice(client.indexOf('const platformMenu:'),client.indexOf('function UiIcon'));
-  assert.equal([...block.matchAll(/label: '/g)].length,7);
+  assert.equal([...block.matchAll(/label: '/g)].length,8);
   const dots=client.slice(client.indexOf('const r32UnitPoints'),client.indexOf('const r74Plan3D'));
   assert.equal([...dots.matchAll(/ending:\d+,x:/g)].length,8);
   for(const s of ['39,19 m²','45,21 m²','47,91 m²','58,60 m²']) assert.ok(client.includes(s));

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import EasyRotaClient from './EasyRotaClient';
+import '../../portal/simulador/simulador-entrada.css';
 import './easy-rota.css';
 
 export const metadata: Metadata = {

@@ -260,14 +260,11 @@ test('R100: site e vendas — diretoria publica, fecha vendas e o site obedece',
   assert.equal((await espelhoPublico(db, EMP, { agora: AGORA })).status, 404);
 });
 
-test('R100 arquivos: página, botão e APIs públicas seguem o que está publicado', () => {
+test('R100 arquivos: página e APIs públicas seguem o que está publicado', () => {
   const pagina = read('app/experiencia/easy-rota-do-mar/disponibilidade/page.tsx');
   assert.match(pagina, /if \(!r\.ok \|\| !r\.publicado\) notFound\(\);/);
   assert.match(pagina, /robots: \{ index: false, follow: false \}/);
   assert.match(pagina, /export const dynamic = 'force-dynamic'/);
-  const cliente = read('app/experiencia/easy-rota-do-mar/EasyRotaClient.tsx');
-  assert.match(cliente, /\{disponibilidadeNoSite \? <button[^]*?Disponibilidade<\/button> : null\}/);
-  assert.match(cliente, /\/api\/publico\/espelho\/easy-rota-do-mar\/situacao/);
   const situacao = read('app/api/publico/espelho/[emp]/situacao/route.ts');
   assert.match(situacao, /situacaoSite/);
   assert.doesNotMatch(situacao, /unidades/);

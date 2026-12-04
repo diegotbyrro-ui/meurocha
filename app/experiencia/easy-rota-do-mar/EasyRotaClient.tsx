@@ -1,8 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent } from 'react';
+import dynamic from 'next/dynamic';
 import PredioExplorar from './PredioExplorar';
 import AnotacoesIntegradas, { type ContextoR88, type MarcacaoR88 } from './anotacoes/Integradas';
+
+const SimuladorEntrada = dynamic(() => import('../../portal/simulador/SimuladorEntradaClient'), {
+  loading: () => <p role="status">Carregando simulador…</p>,
+});
 
 type Section = 'localizacao' | 'lazer' | 'plantas' | 'imagens' | 'videos' | 'ficha' | 'institucional' | 'simulacao';
 type TypeKey = 'slim' | 'premium' | 'master' | 'spazzio';
@@ -31,9 +36,9 @@ const centralMenuTabs: Partial<Record<Section, string>> = {
   localizacao: 'ultratour', lazer: 'implantacao', plantas: 'tipologias',
   imagens: 'apartamentos', videos: 'perspectivas', ficha: 'ficha', institucional: 'historia',
 };
-// R36: menu lateral com as mesmas sete entradas da referencia Park Plaza.
+// Menu lateral da experiência do Easy Rota do Mar.
 // Os conteudos anteriores sao preservados e acessados pelas secoes correspondentes.
-type MenuKey = 'localizacao' | 'lazer' | 'plantas' | 'imagens' | 'videos' | 'ficha' | 'institucional';
+type MenuKey = 'localizacao' | 'lazer' | 'plantas' | 'imagens' | 'videos' | 'ficha' | 'institucional' | 'simulacao';
 const platformMenu: { id: MenuKey; label: string; icon: string; section: Section; sub: string }[] = [
   { id: 'localizacao', label: 'Localização', icon: 'pin', section: 'localizacao', sub: 'ultratour' },
   { id: 'lazer', label: 'Lazer', icon: 'waves', section: 'lazer', sub: 'implantacao' },
@@ -42,6 +47,7 @@ const platformMenu: { id: MenuKey; label: string; icon: string; section: Section
   { id: 'videos', label: 'Vídeos', icon: 'play', section: 'videos', sub: 'perspectivas' },
   { id: 'ficha', label: 'Ficha Técnica', icon: 'file', section: 'ficha', sub: 'ficha' },
   { id: 'institucional', label: 'Institucional', icon: 'building', section: 'institucional', sub: 'historia' },
+  { id: 'simulacao', label: 'Simulador', icon: 'calculator', section: 'simulacao', sub: 'simulacao' },
 ];
 function UiIcon({ name, size = 20 }: { name: string; size?: number }) {
   const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const };
@@ -75,7 +81,7 @@ const subtabs: Record<Section, { id: string; label: string }[]> = {
   videos: [{ id: 'perspectivas', label: 'Perspectivas animadas' }, { id: 'empreendimento', label: 'Empreendimento' }, { id: 'shorts', label: 'Short vídeos' }],
   ficha: [{ id: 'ficha', label: 'Ficha técnica' }],
   institucional: [{ id: 'historia', label: 'Nossa história' }],
-  simulacao: [{ id: 'simulacao', label: 'Simulação' }],
+  simulacao: [{ id: 'simulacao', label: 'Simulador' }],
 };
 const types: Record<TypeKey, { name: string; area: string; rooms: string; description: string; parking: string; image: string; endings: number[] }> = {
   slim: { name: 'Slim', area: '39,19 m²', rooms: '2 quartos', description: 'Ambientes funcionais para uma rotina prática.', parking: '1 vaga', image: 'slim', endings: [1, 8] },
@@ -121,6 +127,50 @@ const r35Zones: {ending:number; points:string}[] = [
   {ending:3,points:'1328,518 1913,518 1913,781 1665,781 1665,846 1328,846'},
   {ending:4,points:'1913,518 1979,518 1979,473 2465,473 2465,895 1913,895'},
 ];
+
+// Alinhamento pelas quatro extremidades visíveis de cada torre no PNG de 1350 × 1461.
+const torresNaImplantacao = [
+  { nome: 'Torre Norte', transformacao: [0.043996, 0.255624, 548.105, -0.247496, 0.037836, 714.086, 0.000001601, 0.000002099] },
+  { nome: 'Torre Sul', transformacao: [0.032018, 0.261523, 899.001, -0.250149, 0.041383, 735.569, -0.000009458, 0.000006708] },
+];
+// Separa as etiquetas das unidades vizinhas nas extremidades de cada torre.
+const ajusteEtiquetaNaImplantacao: Partial<Record<number, [number, number]>> = {
+  1: [10, 12], 4: [10, 12], 5: [-10, -12], 8: [-10, -12],
+};
+const zonasDaImplantacao = torresNaImplantacao.flatMap(({ nome, transformacao: [a,b,c,d,e,f,g,h] }) =>
+  r35Zones.map(({ ending, points }) => {
+    const vertices = points.split(' ').map((par) => {
+      const [x,y] = par.split(',').map(Number);
+      const fator = g*x + h*y + 1;
+      return [(a*x + b*y + c) / fator, (d*x + e*y + f) / fator];
+    });
+    const centro = vertices.reduce(([x,y], [px,py]) => [x + px, y + py], [0,0]).map(v => v / vertices.length);
+    return {
+      nome, ending, centro, id: nome + ending,
+      points: vertices.map(([x,y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '),
+    };
+  })
+);
+
+function TipologiasNaImplantacao({ onAbrir }: { onAbrir: (ending: number) => void }) {
+  return <>
+    <svg className="erm52-tipos-sobreposicao" viewBox="0 0 1350 1461" aria-hidden="true" focusable="false">
+      {zonasDaImplantacao.map(zona => (
+        <polygon key={zona.id} className={`erm52-tipo-zona erm33-${endingToType[zona.ending]}`} points={zona.points} />
+      ))}
+    </svg>
+    {zonasDaImplantacao.map(({ nome, ending, centro: [x,y], id }) => {
+      const tipo = endingToType[ending];
+      const final = String(ending).padStart(2, '0');
+      const [dx,dy] = ajusteEtiquetaNaImplantacao[ending] || [0,0];
+      return <button key={id} type="button" className={`erm52-tipo-etiqueta erm33-${tipo}`}
+        style={{ left: `${100*(x+dx)/1350}%`, top: `${100*(y+dy)/1461}%` }}
+        aria-label={`Ver planta ${types[tipo].name}, ${nome}, final ${final}`}
+        title={`${nome} · ${types[tipo].name} · final ${final}`}
+        onClick={() => onAbrir(ending)}>{types[tipo].name}</button>;
+    })}
+  </>;
+}
 
 const r32PlanFile: Record<TypeKey, string> = {
   slim:'planta-slim', premium:'planta-premium', master:'planta-master', spazzio:'planta-spazzio-04',
@@ -304,16 +354,6 @@ function SectionBanner({ title, caption }: { title: string; caption?: string }) 
 
 export default function EasyRotaClient() {
   const [started, setStarted] = useState(false);
-  // R100: o botão "Disponibilidade" só aparece quando a diretoria publica no portal.
-  const [disponibilidadeNoSite, setDisponibilidadeNoSite] = useState(false);
-  useEffect(() => {
-    let vivo = true;
-    fetch('/api/publico/espelho/easy-rota-do-mar/situacao', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (vivo) setDisponibilidadeNoSite(Boolean(d?.publicado)); })
-      .catch(() => {});
-    return () => { vivo = false; };
-  }, []);
   const [centralMenuOpen, setCentralMenuOpen] = useState(false);
   const [soundPrompt, setSoundPrompt] = useState(false);
   const [pendingSection, setPendingSection] = useState<Section>('localizacao');
@@ -468,7 +508,11 @@ export default function EasyRotaClient() {
     setSelectedType(type);
     setSelectedEnding(ending);
     setPlant3D(false);
-    chooseTab('plantas');
+    if (section === 'plantas') chooseTab('plantas');
+    else {
+      setMasterExpanded(false);
+      goto('plantas', 'plantas');
+    }
   };
   // R76: video da aba atual; ao terminar, o proximo entra (e volta ao primeiro no fim da lista).
   const r76Aba: R76Aba = tab === 'empreendimento' || tab === 'shorts' ? tab : 'perspectivas';
@@ -554,7 +598,7 @@ export default function EasyRotaClient() {
       ? { id: 'tela:menu', titulo: 'Menu principal', seletor: '.erm25-centralMenu' }
       : r88Context || {
           id: `tela:${section}:${tab}:${section === 'videos' ? r76Indice : 0}`,
-          titulo: `${sections.find(item => item.id === section)?.label || section} · ${subtabs[section].find(item => item.id === tab)?.label || tab}`,
+          titulo: `${platformMenu.find(item => item.section === section)?.label || section} · ${subtabs[section].find(item => item.id === tab)?.label || tab}`,
           seletor: '.erm20-main',
         };
   const r89Navegar = (nota: MarcacaoR88) => {
@@ -566,11 +610,11 @@ export default function EasyRotaClient() {
     }
     if (nota.contexto.startsWith('tela:')) {
       const partes = nota.contexto.split(':');
-      const secao = sections.find(item => item.id === partes[1]);
-      const aba = secao && subtabs[secao.id].find(item => item.id === partes[2]);
+      const secao = platformMenu.find(item => item.section === partes[1])?.section;
+      const aba = secao && subtabs[secao].find(item => item.id === partes[2]);
       if (secao && aba) {
-        setStarted(true); setCentralMenuOpen(false); goto(secao.id, aba.id);
-        if (secao.id === 'videos') setVideoIndex(Math.max(0, Number(partes[3]) || 0));
+        setStarted(true); setCentralMenuOpen(false); goto(secao, aba.id);
+        if (secao === 'videos') setVideoIndex(Math.max(0, Number(partes[3]) || 0));
       }
       return;
     }
@@ -642,8 +686,6 @@ export default function EasyRotaClient() {
         <button type="button" className="erm20-brandLink" onClick={() => { music.current?.pause(); setSoundOn(false); setStarted(false); setMenuOpen(false); }} aria-label="Voltar à entrada"><Brand /></button>
         <nav className="erm20-sideNav" aria-label="Menu principal da plataforma">
           {platformMenu.map((n) => <button type="button" key={n.id} onClick={() => goMenu(n)} className={selectedNav === n.id ? 'active' : ''} aria-current={selectedNav === n.id ? 'page' : undefined}><span><UiIcon name={n.icon} size={17}/></span>{n.label}</button>)}
-          {/* R90: unidades disponíveis em tempo real. R100: só aparece quando a diretoria publica no portal (Espelho → "Site e vendas"). */}
-          {disponibilidadeNoSite ? <button type="button" onClick={() => { window.location.href = '/experiencia/easy-rota-do-mar/disponibilidade'; }}><span><UiIcon name="layers" size={17}/></span>Disponibilidade</button> : null}
         </nav>
         <div className="erm20-sideTools">
           <div className="erm22-soundTools"><button type="button" className="erm22-soundToggle" onClick={toggleMusic} aria-label={soundOn ? "Desativar música ambiente" : "Ativar música ambiente"} aria-pressed={soundOn}><UiIcon name={soundOn ? "music" : "mute"} size={19}/><span>{soundOn ? "Trilha ligada" : "Trilha desligada"}</span></button><label className="erm20-volume"><span className="erm20-srOnly">Volume da trilha sonora</span><input type="range" min="0" max="100" value={volume} onChange={(e: ChangeEvent<HTMLInputElement>) => setVolume(Number(e.target.value))} aria-label="Volume da trilha sonora" /></label>{audioError && <small role="status">Seu navegador bloqueou o áudio. Toque novamente para ativar.</small>}</div>
@@ -652,7 +694,7 @@ export default function EasyRotaClient() {
       </aside>
 
       <section className="erm20-main">
-        {section !== 'plantas' && section !== 'lazer' && section !== 'institucional' && !(section === 'localizacao' && tab === 'ultratour') && <nav className="erm21-subTabs" aria-label="Abas da seção">{subtabs[section].map((t) => <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} onClick={() => chooseTab(t.id)}>{t.label}</button>)}</nav>}
+        {section !== 'plantas' && section !== 'lazer' && section !== 'institucional' && section !== 'simulacao' && !(section === 'localizacao' && tab === 'ultratour') && <nav className="erm21-subTabs" aria-label="Abas da seção">{subtabs[section].map((t) => <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} onClick={() => chooseTab(t.id)}>{t.label}</button>)}</nav>}
         <div className="erm20-panel" key={section}>
           {section === 'localizacao' && <div className={`erm20-content erm20-location ${tab === 'ultratour' && location3dEnabled ? 'erm59-location3dOn' : ''}`}>
             {tab === 'ultratour' && <div className="erm20-immersive" role="region" aria-label="Visão aérea de referência do empreendimento">
@@ -694,6 +736,9 @@ export default function EasyRotaClient() {
                 <button type="button" className={masterImage === 'implantacao' ? 'active' : ''} aria-pressed={masterImage === 'implantacao'} onClick={() => changeMaster('implantacao')}>Implantação geral</button>
                 <button type="button" className={masterImage === 'pavimento' ? 'active' : ''} aria-pressed={masterImage === 'pavimento'} onClick={() => changeMaster('pavimento')}>Pavimento tipo</button>
               </div>
+              {masterImage === 'implantacao' && <ul className="erm52-tipos-legenda" aria-label="Tipologias das duas torres">
+                {typeKeys.map(key => <li key={key} className={`erm33-${key}`}><i aria-hidden="true" />{types[key].name} <span>{types[key].endings.map(n => String(n).padStart(2, '0')).join(' / ')}</span></li>)}
+              </ul>}
               <div className="erm31-planZoomButtons">
                 <button type="button" aria-label="Reduzir imagem" disabled={masterZoom<=1} onClick={() => changeMasterZoom(masterZoom-.25)}>−</button>
                 <output aria-label="Zoom atual">{Math.round(masterZoom*100)}%</output>
@@ -723,6 +768,7 @@ export default function EasyRotaClient() {
                   {r39Places.map((point) => <button key={point.facilityId} type="button" className={`erm39-mapPin ${facility===point.facilityId?'active':''}`}
                     style={{left:`${point.x}%`,top:`${point.y}%`}} title={`Visualizar ${point.name}`} aria-label={`Selecionar ${point.name} na implantacao`}
                     aria-pressed={facility===point.facilityId} onClick={()=>{setFacility(point.facilityId);tone();}}><span>{point.mapLabel}</span></button>)}
+                  <TipologiasNaImplantacao onAbrir={abrirPlantaDaUnidade} />
                 </div>
                 <div className="erm41-compass" role="img" aria-label="Rosa dos ventos: norte a esquerda, leste acima, sul a direita e oeste abaixo; acabamento premium">
                   <svg viewBox="0 0 160 160" aria-hidden="true" focusable="false">
@@ -792,7 +838,10 @@ export default function EasyRotaClient() {
             </div>}
             {masterExpanded && <div className="erm31-imageOverlay" role="dialog" aria-modal="true" aria-label="Visualização ampliada da imagem principal">
               <div className="erm31-overlayTop"><strong>{masterImage === 'implantacao' ? 'Implantação geral' : 'Planta do pavimento tipo'}</strong><button type="button" onClick={() => setMasterExpanded(false)} aria-label="Fechar imagem ampliada">✕ Fechar</button></div>
-              <img src={currentMasterSource} alt={currentMasterAlt} draggable={false} />
+              {masterImage === 'implantacao' ? <div className="erm52-implantacao-expandida">
+                <img src={currentMasterSource} alt={currentMasterAlt} draggable={false} />
+                <TipologiasNaImplantacao onAbrir={abrirPlantaDaUnidade} />
+              </div> : <img src={currentMasterSource} alt={currentMasterAlt} draggable={false} />}
             </div>}
             {facilityExpanded && <div className="erm31-imageOverlay" role="dialog" aria-modal="true" aria-label={`Fotografia ampliada: ${r39ChosenPlace.name}`}>
               <div className="erm31-overlayTop"><strong>{r39ChosenPlace.name} · Perspectiva ilustrativa</strong><button type="button" onClick={() => setFacilityExpanded(false)}>✕ Fechar</button></div>
@@ -942,9 +991,9 @@ export default function EasyRotaClient() {
               <p className="erm20-disclaimer erm44-disclaimer">Projeto de referência para homologação: 2 blocos, 208 apartamentos e 4 tipologias. Vagas, dados comerciais e disponibilidade devem ser confirmados com a Rocha.</p>
             </div>
             <img className="erm44-foliageCorner" src={`${BRAND_ASSETS}erm44-folhagem-canto.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async"/>
-          </div>}          {section === 'simulacao' && <div className="erm20-content erm21-simulation">
-            <SectionBanner title="SIMULAÇÃO" caption="Apresentação em homologação"/>
-            <div className="erm21-simulationBox"><UiIcon name="calculator" size={46}/><h2>Simulação financeira</h2><p>O painel visual está preparado para receber parâmetros comerciais aprovados pela Rocha. Nenhum preço, condição ou disponibilidade foi inventado nesta versão.</p><a href={official} rel="noopener noreferrer" target="_blank">CONHECER O EMPREENDIMENTO NO SITE OFICIAL ↗</a></div>
+          </div>}
+          {section === 'simulacao' && <div className="erm20-content erm21-simulation">
+            <SimuladorEntrada empreendimentoInicial="easy-rota-do-mar" />
           </div>}
 
           {section === 'institucional' && <div className="erm20-content erm20-institutional erm50-institutional">
@@ -994,6 +1043,6 @@ export default function EasyRotaClient() {
     {soundPrompt && <div className="erm20-modalBackdrop erm22-audioBackdrop"><div className="erm20-modal erm22-audioModal" role="dialog" aria-modal="true" aria-labelledby="erm20-soundTitle" aria-describedby="erm22-soundDescription"><button className="erm22-modalBack" type="button" onClick={()=>setSoundPrompt(false)} aria-label="Voltar para a abertura">×</button><div className="erm22-modalIcon"><UiIcon name="music" size={31}/></div><span className="erm22-modalEyebrow">SUA EXPERIÊNCIA, SEU RITMO</span><h2 id="erm20-soundTitle">Deseja iniciar com música?</h2><p id="erm22-soundDescription">Uma trilha instrumental original e discreta pode acompanhar sua visita. Você poderá desligá-la a qualquer momento.</p><button ref={soundYesButton} type="button" className="erm22-modalPrimary" onClick={()=>setSound(true)}><UiIcon name="music" size={19}/> ENTRAR COM MÚSICA <UiIcon name="arrow" size={18}/></button><button type="button" className="erm22-modalSecondary" onClick={()=>setSound(false)}><UiIcon name="mute" size={19}/> ENTRAR SEM MÚSICA <UiIcon name="arrow" size={18}/></button><small>Áudio opcional · Sem reprodução automática · Volume ajustável</small></div></div>}
     {help && <div className="erm20-modalBackdrop"><div className="erm20-modal" role="dialog" aria-modal="true" aria-labelledby="erm20-helpTitle"><span>◇</span><h2 id="erm20-helpTitle">SOBRE ESTA EXPERIÊNCIA</h2><p>Réplica estrutural de homologação baseada na navegação apresentada em vídeo. Cores e empreendimento adaptados para o Easy Rota do Mar. Fotografia 360° real, mapa georreferenciado e vídeos originais serão adicionados após validação dos arquivos.</p><button type="button" onClick={()=>setHelp(false)}>FECHAR</button><a href={official} target="_blank" rel="noopener noreferrer">CONSULTAR MATERIAL OFICIAL ↗</a></div></div>}
     {openLightbox && image && <div className="erm20-lightbox" role="dialog" aria-modal="true" aria-label={`Imagem ampliada ${image.name}`}><button type="button" className="erm20-closeLightbox" onClick={()=>setOpenLightbox(false)} aria-label="Fechar imagem ampliada">×</button><button type="button" aria-label="Imagem anterior" onClick={()=>setImageIndex((i)=>(i+images.length-1)%images.length)}>‹</button><Photo id={image.id} alt={image.name} fit="contain"/><button type="button" aria-label="Próxima imagem" onClick={()=>setImageIndex((i)=>(i+1)%images.length)}>›</button><span>{image.name}</span></div>}
-    <span className="erm20-srOnly" aria-live="polite">{started ? `Seção ${sections.find((s)=>s.id===section)?.label}, aba ${subtabs[section].find((t)=>t.id===tab)?.label}` : 'Tela inicial'}</span>
+    <span className="erm20-srOnly" aria-live="polite">{started ? `Seção ${platformMenu.find((s)=>s.section===section)?.label}, aba ${subtabs[section].find((t)=>t.id===tab)?.label}` : 'Tela inicial'}</span>
   </main>;
 }
