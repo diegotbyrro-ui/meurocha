@@ -27,7 +27,10 @@ async function podeVerPrevia(request: Request): Promise<boolean> {
 export async function GET(request: Request, { params }: { params: Promise<{ emp: string }> }) {
   if (!supabaseConfigurado()) return NextResponse.json({ erro: 'Indisponível no momento.' }, { status: 503, headers: semCache });
   const { emp } = await params;
-  const r: ResultadoRepo = await espelhoApresentacao(supabaseAdmin(), emp, { previa: await podeVerPrevia(request) });
+  const r: ResultadoRepo = await espelhoApresentacao(supabaseAdmin(), emp, {
+    previa: await podeVerPrevia(request),
+    visaoComercial: new URL(request.url).searchParams.get('visao') === 'comercial',
+  });
   if (!r.ok) return NextResponse.json({ erro: r.erro }, { status: r.status ?? 500, headers: semCache });
   return NextResponse.json({ modo: r.modo, config: r.config, unidades: r.unidades }, { headers: semCache });
 }

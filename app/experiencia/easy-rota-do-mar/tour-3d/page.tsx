@@ -4,7 +4,7 @@ import './tour.css';
 
 export const metadata: Metadata = {
   title: 'Tour 3D | Easy Rota do Mar · Rocha Empreendimentos',
-  description: 'Explore a Torre Norte, conheça o pavimento tipo e visite o apartamento decorado do Easy Rota do Mar.',
+  description: 'Veja a orientação solar do Easy Rota do Mar e explore os andares e as plantas 3D das torres Norte e Sul.',
   robots: { index: false, follow: false },
 };
 

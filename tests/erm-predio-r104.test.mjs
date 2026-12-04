@@ -10,7 +10,7 @@ const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const EMP = 'easy-rota-do-mar';
 const ler = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
-function banco({ publicado = false, precos = true } = {}) {
+function banco({ publicado = false, precos = true, vendasAbertas = true } = {}) {
   const unidades = [];
   let n = 1;
   for (const bloco of ['A', 'B']) for (let andar = 1; andar <= 2; andar++) for (let t = 1; t <= 8; t++) {
@@ -20,7 +20,7 @@ function banco({ publicado = false, precos = true } = {}) {
       motivo_bloqueio: 'interno', cliente: t === 2 ? 'Fulano' : '', corretor: t === 2 ? 'Beltrano' : '', reserva_ate: null, observacao: 'segredo', atualizado_em: '2026-12-01T00:00:00Z',
     });
   }
-  const config = [{ empreendimento_id: EMP, nome: 'Easy Rota do Mar', blocos: [{ id: 'A', nome: 'Bloco A', andares: 2, terminacoes: 8 }, { id: 'B', nome: 'Bloco B', andares: 2, terminacoes: 8 }], exibir_precos_site: precos, publicado_site: publicado, vendas_abertas_site: true }];
+  const config = [{ empreendimento_id: EMP, nome: 'Easy Rota do Mar', blocos: [{ id: 'A', nome: 'Bloco A', andares: 2, terminacoes: 8 }, { id: 'B', nome: 'Bloco B', andares: 2, terminacoes: 8 }], exibir_precos_site: precos, publicado_site: publicado, vendas_abertas_site: vendasAbertas }];
   return criarFakeSupabase({ espelho_config: config, espelho_unidades: unidades });
 }
 
@@ -52,6 +52,20 @@ test('prévia da equipe e publicado: situação como o site (bloqueado vira indi
   const semPreco = await espelhoApresentacao(banco({ publicado: true, precos: false }), EMP);
   assert.ok(semPreco.unidades.every((u) => u.preco === null));
   assert.equal((await espelhoApresentacao(banco(), 'X!')).ok, false);
+});
+
+test('visão comercial do tour só entrega preço e situação a equipe autorizada', async () => {
+  const fechado = () => banco({ precos: false, vendasAbertas: false });
+  const anonimo = await espelhoApresentacao(fechado(), EMP, { visaoComercial: true });
+  assert.equal(anonimo.modo, 'estrutura');
+  assert.ok(anonimo.unidades.every(u => !('status' in u) && !('preco' in u)));
+
+  const equipe = await espelhoApresentacao(fechado(), EMP, { previa: true, visaoComercial: true });
+  assert.equal(equipe.modo, 'previa_comercial');
+  assert.equal(equipe.unidades.find(u => u.terminacao === 1).preco, 300000);
+  assert.equal(equipe.unidades.find(u => u.terminacao === 2).status, 'vendido');
+  assert.equal(equipe.unidades.find(u => u.terminacao === 3).status, 'indisponivel');
+  assert.doesNotMatch(JSON.stringify(equipe), /Fulano|Beltrano|segredo|interno/);
 });
 
 test('resumo por andar, nomes das plantas e textos da lista', () => {
