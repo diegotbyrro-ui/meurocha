@@ -30,7 +30,7 @@
   background: linear-gradient(180deg, #0b0e16a8 0, transparent 26%, transparent 70%, #090a12de 100%);
 }
 .rota-tour-rua { z-index: 1; background: linear-gradient(#1d344f, #14171a 85%); overflow: hidden; }
-.rota-tour-enquadramento { position: absolute; inset: 0; max-width: 180svh; margin-inline: auto; }
+.rota-tour-enquadramento { position: absolute; inset: 0; max-width: 150svh; margin-inline: auto; }
 .rota-tour-enquadramento > img { object-fit: fill; }
 .rota-tour-enquadramento::after {
   content: '';
@@ -41,13 +41,13 @@
 }
 .rota-tour-torre, .rota-tour-laje {
   position: absolute;
-  left: 26.11%;
-  width: 46.25%;
+  left: 21.09375%;
+  width: 55.957%;
   transform-origin: 50% 100%;
   visibility: hidden;
 }
-.rota-tour-torre { top: 7.15%; height: 58.09%; }
-.rota-tour-laje { top: 65.24%; height: 5.59%; }
+.rota-tour-torre { top: 7.534%; height: 61.233%; }
+.rota-tour-laje { top: 68.767%; height: 5.89%; }
 .rota-tour-laje::after {
   content: '';
   position: absolute;
@@ -80,6 +80,11 @@
   z-index: 2;
   visibility: hidden;
   opacity: 0;
+  transition: transform .24s ease;
+}
+.rota-tour[data-unidade-selecionada='true'] .rota-tour-pavimento {
+  --escala-do-ponto: 1.3158;
+  transform: translateX(calc(-1 * min(175px, 13vw))) scale(.76);
 }
 .rota-tour[data-quadro='subida'] .rota-tour-pavimento {
   visibility: visible;
@@ -129,6 +134,7 @@
 .rota-tour[data-quadro='abertura'] .rota-tour-titulo { top: auto; bottom: 106px; }
 .rota-tour[data-quadro='fachada'] .rota-tour-titulo { top: auto; bottom: 106px; right: auto; left: max(26px, 4vw); text-align: start; }
 .rota-tour[data-quadro='unidade'] .rota-tour-titulo { right: calc(320px + 7vw); }
+.rota-tour[data-quadro='pavimento'][data-unidade-selecionada='true'] .rota-tour-titulo { right: calc(min(320px, 29vw) + 5vw); }
 .rota-tour h1 { margin: 0; font: 400 clamp(34px, 4.5vw, 65px)/1.05 Georgia, serif; letter-spacing: -.035em; }
 .rota-tour h1:focus { outline: none; }
 .rota-tour-titulo > p { margin: 6px 0 0; font-size: 14px; color: #dad7cf; }
@@ -229,7 +235,7 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(72vw, 1020px);
+  width: min(72%, 1020px);
   aspect-ratio: 2400 / 826;
   transform: translate(-50%, -50%);
   transform-origin: var(--ponto-x, 50%) var(--ponto-y, 50%);
@@ -242,7 +248,7 @@
   z-index: 2;
   left: var(--ponto-x);
   top: var(--ponto-y);
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(var(--escala-do-ponto, 1));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -258,6 +264,7 @@
   font-weight: 650 !important;
 }
 .rota-tour-ponto:hover, .rota-tour-ponto:focus-visible { background: #4b4033; z-index: 4; }
+.rota-tour-ponto[aria-pressed='true'] { background: #fff4e1; color: #1c2029; border-color: #fff4e1; z-index: 4; }
 .rota-tour :is(.rota-tour-ponto, .rota-tour-legenda, .rota-tour-situacao) i {
   flex: 0 0 auto;
   display: inline-block;
@@ -299,6 +306,23 @@
 }
 .rota-tour-imagem-unidade img { object-fit: contain; filter: drop-shadow(0 22px 24px #0008); }
 .rota-tour-ficha { z-index: 1; top: 50%; transform: translateY(-50%); }
+.rota-tour-ficha-selecao { z-index: 4; }
+.rota-tour-tipologia { margin: 7px 0 9px; color: #c7c3b9; }
+.rota-tour-ver-planta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #fff4e1;
+  border-radius: 5px;
+  background: #fff4e1;
+  color: #1c2029 !important;
+  font-weight: 650 !important;
+}
+.rota-tour-ver-planta:hover { background: #fff; }
 .rota-tour-contexto { margin: 0 0 8px; color: #c7c3b9; font-size: 13px; }
 .rota-tour-situacao { display: flex; align-items: center; gap: 7px; margin: 0 0 16px; }
 .rota-tour-descricao { display: grid; gap: 10px; margin: 0; }
@@ -313,11 +337,18 @@
   .rota-tour-header { inset-inline: 14px; }
   .rota-tour-sair { padding-inline: 9px; font-size: 12px; }
   .rota-tour-enquadramento {
-    inset: 4% -47% 27%;
+    inset: 7% -38% 32%;
     max-width: none;
     mask-image: linear-gradient(180deg, transparent, black 10%, black 81%, transparent);
   }
   .rota-tour-titulo, .rota-tour[data-quadro='unidade'] .rota-tour-titulo { inset: 13% 12px auto; }
+  .rota-tour[data-quadro='pavimento'][data-unidade-selecionada='true'] .rota-tour-titulo { right: 12px; top: max(64px, 8%); }
+  .rota-tour[data-quadro='pavimento'][data-unidade-selecionada='true'] h1 { font-size: 27px; }
+  .rota-tour[data-quadro='pavimento'][data-unidade-selecionada='true'] .rota-tour-titulo p { font-size: 12px; }
+  .rota-tour[data-unidade-selecionada='true'] .rota-tour-pavimento {
+    --escala-do-ponto: 2;
+    transform: translateY(-20.5svh) scale(.5);
+  }
   .rota-tour[data-quadro='abertura'] .rota-tour-titulo { bottom: 137px; }
   .rota-tour[data-quadro='fachada'] .rota-tour-titulo { top: auto; bottom: min(52%, 435px); left: 14px; }
   .rota-tour[data-solar='true'] .rota-tour-titulo { clip-path: inset(50%); }
@@ -335,13 +366,22 @@
   .rota-tour-legenda { margin-right: 0; padding: 6px 8px; gap: 3px 9px; font-size: 10px; }
   .rota-tour-imagem-unidade { inset: 18% 14px 44%; }
   .rota-tour-ficha { top: auto; bottom: 122px; max-height: 38%; overflow: auto; }
+  .rota-tour-ficha-selecao { display: flex; flex-direction: column; max-height: min(38%, 320px); overflow: hidden; }
+  .rota-tour-ficha-selecao .rota-tour-ficha-conteudo { min-height: 0; overflow: auto; }
+  .rota-tour-ficha-selecao .rota-tour-ver-planta { flex-shrink: 0; align-self: flex-start; margin-top: 8px; }
+  .rota-tour-ficha-selecao .rota-tour-contexto { display: none; }
   .rota-tour-ficha h2 { font-size: 22px; margin-bottom: 8px; }
   .rota-tour-situacao { margin-bottom: 8px; }
   .rota-tour-descricao { gap: 5px; }
   .rota-tour-preco { padding-top: 7px; margin-top: 8px; }
   .rota-tour-preco strong { font-size: 23px; }
-  .rota-tour-fallback { width: 94vw; }
+  .rota-tour-fallback { width: 94%; }
   .rota-tour-ponto { font-size: 11px !important; }
+}
+@media (max-height: 680px) and (max-width: 650px) {
+  .rota-tour[data-unidade-selecionada='true'] .rota-tour-pavimento { --escala-do-ponto: 2.1277; transform: translateY(-20.5svh) scale(.47); }
+  .rota-tour-ficha-selecao .rota-tour-ficha-conteudo { display: flex; flex-direction: column; }
+  .rota-tour-ficha-selecao .rota-tour-descricao { order: 1; margin-top: 9px; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .rota-tour-escolha { top: 72px; bottom: 65px; transform: none; max-height: none; }

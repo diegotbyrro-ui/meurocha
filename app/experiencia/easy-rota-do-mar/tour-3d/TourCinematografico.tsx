@@ -68,10 +68,10 @@ function Fachada({ tocar, congelar, concluir }: { tocar: boolean; congelar: bool
 
   return <div className="rota-tour-rua" aria-hidden="true">
     <div className="rota-tour-enquadramento">
-      <Image className="rota-tour-foto-rua" src={`${arquivos}/rua.webp`} alt="" fill unoptimized />
-      <Image className="rota-tour-foto-inteira" src={`${arquivos}/abertura.webp`} alt="" fill unoptimized priority />
+      <Image className="rota-tour-foto-rua" src={`${arquivos}/rua-original.webp`} alt="" fill unoptimized />
+      <Image className="rota-tour-foto-inteira" src={`${arquivos}/fachada-original.webp`} alt="" fill unoptimized priority />
       <video className="rota-tour-video-rua" data-visivel={reproduzindo && (tocar || congelar)} ref={video}
-        src={`${arquivos}/fachada-animada.mp4`} preload="none" muted playsInline
+        src={`${arquivos}/fachada-transito.mp4`} preload="none" muted playsInline
         onPlaying={() => setReproduzindo(true)}
         onEnded={() => concluirRef.current()}
         onError={() => concluirRef.current()} />
@@ -85,25 +85,40 @@ function Fachada({ tocar, congelar, concluir }: { tocar: boolean; congelar: bool
   </div>;
 }
 
-function PainelUnidade({ unidade, torre, publicaPreco }: { unidade: Unidade; torre: string; publicaPreco: boolean }) {
+function PainelUnidade({ unidade, torre, publicaPreco, fechar, verPlanta }: {
+  unidade: Unidade;
+  torre: string;
+  publicaPreco: boolean;
+  fechar?: () => void;
+  verPlanta?: () => void;
+}) {
   const desenho = plantaDaUnidade(empreendimentoId, unidade);
   const preco = unidade.status === 'disponivel' && publicaPreco ? unidade.preco : null;
   const area = unidade.area_privativa === null ? null
     : `${unidade.area_privativa.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m²`;
-  return <aside className="rota-tour-painel rota-tour-ficha" aria-label="Detalhes do apartamento">
-    <p className="rota-tour-contexto">{torre} · {nomeAndar(unidade.andar)}</p>
-    <h2>{unidade.tipologia}</h2>
-    <p className="rota-tour-situacao" style={{ '--marcador': unidade.status && CORES_SITUACAO[unidade.status] } as CSSProperties}>
-      <i />{nomeSituacao(unidade)}
-    </p>
-    <dl className="rota-tour-descricao">
-      {area && <div><dt>Área privativa</dt><dd>{area}</dd></div>}
-      {desenho && <><div><dt>Configuração</dt><dd>{desenho.quartos}</dd></div><div><dt>Garagem</dt><dd>{desenho.vagas}</dd></div></>}
-    </dl>
-    <div className="rota-tour-preco">
-      <span>Preço</span>
-      <strong>{unidade.status && unidade.status !== 'disponivel' ? 'Fora de oferta' : formatarReais(preco)}</strong>
+  return <aside className={`rota-tour-painel rota-tour-ficha${fechar ? ' rota-tour-ficha-selecao' : ''}`} aria-label="Detalhes do apartamento">
+    <div className="rota-tour-ficha-conteudo">
+      <p className="rota-tour-contexto">{torre} · {nomeAndar(unidade.andar)}</p>
+      {fechar ? <>
+        <div className="rota-tour-painel-topo">
+          <h2>Apartamento {unidade.numero}</h2>
+          <button type="button" aria-label="Fechar detalhes" onClick={fechar}><Icone nome="fechar" tamanho={18} /></button>
+        </div>
+        <p className="rota-tour-tipologia">{unidade.tipologia} · Final {String(unidade.terminacao).padStart(2, '0')}</p>
+      </> : <h2>{unidade.tipologia}</h2>}
+      <p className="rota-tour-situacao" style={{ '--marcador': unidade.status && CORES_SITUACAO[unidade.status] } as CSSProperties}>
+        <i />{nomeSituacao(unidade)}
+      </p>
+      <dl className="rota-tour-descricao">
+        {area && <div><dt>Área privativa</dt><dd>{area}</dd></div>}
+        {desenho && <><div><dt>Configuração</dt><dd>{desenho.quartos}</dd></div><div><dt>Garagem</dt><dd>{desenho.vagas}</dd></div></>}
+      </dl>
+      <div className="rota-tour-preco">
+        <span>Preço</span>
+        <strong>{unidade.status && unidade.status !== 'disponivel' ? 'Fora de oferta' : formatarReais(preco)}</strong>
+      </div>
     </div>
+    {verPlanta && desenho && <button type="button" className="rota-tour-ver-planta" onClick={verPlanta}>Ver a planta <Icone nome="setaDireita" tamanho={16} /></button>}
   </aside>;
 }
 
@@ -140,6 +155,7 @@ export default function TourCinematografico() {
   const naRua = ['abertura', 'fachada', 'subida'].includes(quadro);
   const emTransicao = ['subida', 'aproximacao', 'retorno'].includes(quadro);
   const detalheVisivel = unidade && ['aproximacao', 'unidade', 'retorno'].includes(quadro);
+  const unidadeNoPavimento = quadro === 'pavimento' ? unidade : undefined;
 
   useEffect(() => {
     let ativo = true;
@@ -199,6 +215,12 @@ export default function TourCinematografico() {
     return () => { ativo = false; visor.current?.destruir(); visor.current = null; };
   }, [montar]);
 
+  useEffect(() => {
+    if (!plantaPronta) return;
+    const selecionadas = new Map(unidade ? [[unidade.terminacao, unidade]] : []);
+    visor.current?.pintar(selecionadas, undefined, unidade?.id);
+  }, [plantaPronta, unidade]);
+
   function mostrar(proximo: Quadro, focar = true) {
     moverFoco.current = focar && ['fachada', 'pavimento', 'unidade'].includes(proximo);
     quadroAtual.current = proximo;
@@ -226,10 +248,10 @@ export default function TourCinematografico() {
     concluir('pavimento', duracao.subida);
   }
 
-  function abrir(u: Unidade) {
-    setUnidadeId(u.id);
+  function abrirPlanta() {
+    if (!unidade) return;
     mostrar('aproximacao');
-    if (!reduzMovimento()) visor.current?.aproximarNoTour(u.terminacao, duracao.aproximacao);
+    if (!reduzMovimento()) visor.current?.aproximarNoTour(unidade.terminacao, duracao.aproximacao);
     concluir('unidade', duracao.aproximacao);
   }
 
@@ -255,15 +277,16 @@ export default function TourCinematografico() {
         className="rota-tour-ponto"
         style={{ ...posicao(coordenadas), '--marcador': u.status && CORES_SITUACAO[u.status] } as CSSProperties}
         type="button"
+        aria-pressed={u.id === unidadeId}
         title={`Apartamento ${u.numero} · ${nomeSituacao(u)}`}
         aria-label={`Apartamento ${u.numero}, ${nomeSituacao(u)}`}
-        onClick={() => abrir(u)}>
+        onClick={() => setUnidadeId(atual => atual === u.id ? '' : u.id)}>
         <i aria-hidden="true" /><span>{u.numero}</span>
       </button>;
     });
   }
 
-  return <main className="rota-tour" data-quadro={quadro} data-solar={solar}>
+  return <main className="rota-tour" data-quadro={quadro} data-solar={solar} data-unidade-selecionada={Boolean(unidade)}>
     <header className="rota-tour-header">
       <Link href={base} aria-label="Voltar à experiência Easy Rota do Mar">
         <Image src={`${base}/erm-logo-transparente.png`} alt="Easy Rota do Mar" width={154} height={48} unoptimized priority />
@@ -281,6 +304,8 @@ export default function TourCinematografico() {
         <div className="rota-tour-pavimento-3d" ref={host} aria-hidden="true" />
         {plantaPronta && pontos(true)}
       </div>}
+      {unidadeNoPavimento && <PainelUnidade unidade={unidadeNoPavimento} torre={torre?.nome ?? ''}
+        publicaPreco={dados?.config.exibir_precos_site === true} fechar={() => setUnidadeId('')} verPlanta={abrirPlanta} />}
       {detalheVisivel && <div className="rota-tour-detalhe" inert={quadro !== 'unidade'}>
         <div className="rota-tour-imagem-unidade">
           {desenho ? <Image src={desenho.p3d} alt={`Planta 3D do apartamento ${unidade.numero}, tipologia ${unidade.tipologia}`} fill unoptimized />
