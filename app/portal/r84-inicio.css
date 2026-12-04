@@ -71,14 +71,14 @@
 
 /* Cartões de empreendimento com capa fotográfica. */
 .rocha-portal .r84i-inicio .r81-project-grid{gap:18px}
-.rocha-portal .r84i-inicio a.r84i-projeto {
+.rocha-portal .r84i-inicio .r84i-projeto {
   --projeto-superficie:#172333;
   display:flex; flex-direction:column; min-width:0; padding:0; overflow:hidden;
   background:var(--projeto-superficie); border:1px solid #b9cfe038; border-radius:17px;
   box-shadow:0 13px 26px #060b1666; color:#f6f8fb; text-decoration:none;
 }
-.rocha-portal .r84i-inicio a.r84i-projeto:hover{border-color:#ee909a;box-shadow:0 17px 32px #060b1680;transform:none}
-.rocha-portal .r84i-inicio a.r84i-projeto:focus-visible{outline:2px solid #ffb7c1;outline-offset:3px}
+.rocha-portal .r84i-inicio .r84i-projeto:hover{border-color:#ee909a;box-shadow:0 17px 32px #060b1680;transform:none}
+.rocha-portal .r84i-inicio .r84i-projeto:focus-visible,.rocha-portal .r84i-projeto-3d:has(.r84i-projeto-cta:focus-visible){outline:2px solid #ffb7c1;outline-offset:3px}
 .rocha-portal .r84i-projeto .r81-project-image {
   height:auto; aspect-ratio:32/19; position:relative; display:grid; place-items:center;
   background:#233549; color:#fff; overflow:hidden;
@@ -103,11 +103,25 @@
 .rocha-portal .r84i-projeto .r84i-projeto-local svg{flex:none;color:#a2bbd2}
 .rocha-portal .r84i-projeto .r84i-projeto-cta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid #a4bfda32;font-size:14px;font-weight:600;color:#ffd2d8}
 .rocha-portal .r84i-projeto .r84i-projeto-seta{display:grid;place-items:center;width:32px;height:32px;border:1px solid #eaa1af55;border-radius:10px;background:#e79eaa12;color:#ffd2d8;flex:none}
-.rocha-portal .r84i-projeto:is(:hover,:focus-visible) .r84i-projeto-seta{background:#ffd2d8;color:#47202a;border-color:#ffd2d8}
+.rocha-portal .r84i-projeto:is(:hover,:focus-visible) .r84i-projeto-seta,.rocha-portal .r84i-projeto-cta:focus-visible .r84i-projeto-seta{background:#ffd2d8;color:#47202a;border-color:#ffd2d8}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
   .rocha-portal .r84i-projeto .r81-project-image img{transition:transform .35s ease}
-  .rocha-portal .r84i-projeto:hover .r81-project-image img{transform:scale(1.035)}
+  .rocha-portal .r84i-projeto:not(.r84i-projeto-3d):hover .r81-project-image img{transform:scale(1.035)}
 }
+.rocha-portal .r84i-projeto-3d{position:relative}
+.rocha-portal .r84i-projeto-3d .r81-project-image{z-index:1}
+.rocha-portal .r84i-projeto-3d .r84i-projeto-cta{position:static;text-decoration:none}
+.rocha-portal .r84i-projeto-3d .r84i-projeto-cta::after{content:'';position:absolute;inset:0}
+.rocha-portal .r84i-projeto-3d .r84i-projeto-descricao{margin:-7px 0 14px;color:#dce6f0;font-size:13px;line-height:1.5}
+.rocha-portal .r84i-miniatura,.rocha-portal .r84i-miniatura-vista{position:absolute;inset:0}
+.rocha-portal .r84i-miniatura{background:radial-gradient(ellipse at 47% 45%,#335571,#1c344c 49%,#142133 92%)}
+.rocha-portal .r84i-miniatura-vista canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.rocha-portal .r84i-miniatura-vista canvas:active{cursor:grabbing}
+.rocha-portal .r84i-miniatura-vista canvas:focus-visible{outline:2px solid #ffb7c1;outline-offset:-3px}
+.rocha-portal .r84i-miniatura-giro,.rocha-portal .r84i-miniatura-dica{position:absolute;z-index:1;bottom:9px}
+.rocha-portal .r84i-miniatura-giro{right:10px;min-height:36px;padding:6px 10px;border:1px solid #aec9e366;border-radius:9px;background:#16283ded;color:#f5f8fd;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.rocha-portal .r84i-miniatura-giro:hover{background:#2c4762}
+.rocha-portal .r84i-miniatura-dica{left:13px;bottom:18px;color:#d1ddec;font-size:10px;line-height:1.2;pointer-events:none}
 .rocha-portal .r84i-inicio .r81-empty-project{font-size:15px;color:var(--r-ink-2,#45474c);border-color:var(--r-line,#d6d4cf)}
 
 /* Calendário */
