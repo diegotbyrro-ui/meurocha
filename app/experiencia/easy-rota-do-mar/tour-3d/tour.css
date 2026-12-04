@@ -1,153 +1,233 @@
 .rota-tour {
-  --tour-ink: #eff9ff;
-  --tour-muted: #a6becb;
-  --tour-line: #83b5ca45;
-  --tour-accent: #79ebf3;
-  box-sizing: border-box;
-  min-height: 100svh;
-  padding: 0 clamp(16px, 4vw, 72px) 22px;
-  color: var(--tour-ink);
-  background: radial-gradient(ellipse at top, #152d3b, #081520 60%);
-  font: 14px/1.45 'Segoe UI', system-ui, sans-serif;
+  --fundo: #0c0e14;
+  --texto: #fff8ec;
+  --linha: #f5e9d48c;
+  --botao: #131720bb;
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 360px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 55%, #242630 0%, #12141c 43%, var(--fundo) 82%);
+  color: var(--texto);
+  font: 14px/1.4 'Segoe UI', system-ui, sans-serif;
   color-scheme: dark;
 }
 .rota-tour *, .rota-tour *::before, .rota-tour *::after { box-sizing: border-box; }
-.rota-tour-header, .rota-tour-palco, .rota-tour-etapas { max-width: 1560px; margin-inline: auto; }
-.rota-tour-header { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-.rota-tour-header img { display: block; width: clamp(116px, 16vw, 172px); height: auto; object-fit: contain; }
-.rota-tour-voltar { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; color: #c1d7e5; text-decoration: none; font-size: 13px; }
+.rota-tour [hidden] { display: none; }
+.rota-tour a, .rota-tour button { color: inherit; }
+.rota-tour button { font: inherit; cursor: pointer; }
+.rota-tour :is(a,button):focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
-.rota-tour-palco {
-  position: relative;
-  min-height: 526px;
-  height: calc(100svh - 179px);
-  max-height: 810px;
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid var(--tour-line);
-  border-radius: 23px;
-  background: radial-gradient(ellipse at 65% 40%, #264858, #101e2b 58%, #0a1923 100%);
-  box-shadow: 0 22px 50px #03090e5e;
+.rota-tour-cena, .rota-tour-rua, .rota-tour-pavimento, .rota-tour-pavimento-3d,
+.rota-tour-interior, .rota-tour-ambiente { position: absolute; inset: 0; }
+.rota-tour-cena::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #0b0e16a8 0, transparent 26%, transparent 70%, #090a12de 100%);
 }
-.rota-tour-fundo, .rota-tour-camada-torre, .rota-tour-camada-andar, .rota-tour-interior, .rota-tour-tres-d {
+.rota-tour-rua { z-index: 1; background: linear-gradient(#1d344f, #14171a 85%); overflow: hidden; }
+.rota-tour-enquadramento { position: absolute; inset: 0; max-width: 180svh; margin-inline: auto; }
+.rota-tour-enquadramento > img { object-fit: fill; }
+.rota-tour-enquadramento::after {
+  content: '';
   position: absolute;
   inset: 0;
-}
-.rota-tour-fundo {
-  background: linear-gradient(180deg, #152b3b38, #0b1927 92%),
-    url('/experiencia/easy-rota-do-mar/erm-vista-aerea.webp') center 55% / cover no-repeat;
-  opacity: .38;
-  transition: opacity .75s ease;
   pointer-events: none;
+  background: linear-gradient(90deg, #080c158c 0%, transparent 12%, transparent 88%, #080c158c 100%);
 }
-.rota-tour-palco[data-etapa='1'] .rota-tour-fundo { opacity: .05; }
-.rota-tour-palco[data-etapa='2'] .rota-tour-fundo { opacity: 0; }
-.rota-tour-camada-torre {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  transition: opacity 1.05s ease .17s, transform 1.25s cubic-bezier(.49,.11,.19,.99);
+.rota-tour-torre, .rota-tour-laje {
+  position: absolute;
+  left: 26.11%;
+  width: 46.25%;
+  transform-origin: 50% 100%;
+  visibility: hidden;
 }
-.rota-tour-palco[data-etapa='1'] .rota-tour-camada-torre {
+.rota-tour-torre { top: 7.15%; height: 58.09%; }
+.rota-tour-laje { top: 65.24%; height: 5.59%; }
+.rota-tour-laje::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -56% 0;
+  height: 57%;
+  clip-path: polygon(0 0, 100% 0, 90% 94%, 9% 100%);
+  background: linear-gradient(105deg, #403c3b, #817467 52%, #4d4a4c);
   opacity: 0;
-  transform: translateY(-52%) scale(1.05);
-  pointer-events: none;
 }
-.rota-tour-camada-andar { animation: rota-tour-surgir-andar 1.15s cubic-bezier(.2,.68,.25,1) both; }
-@keyframes rota-tour-surgir-andar {
-  0%, 19% { opacity: 0; transform: translateY(3.5%) scale(.86); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-.rota-tour-modelo { position: absolute; }
-.rota-tour-modelo-torre { inset: 1% 2% 11% 15%; }
-.rota-tour-modelo-andar { inset: 1% 0 15%; }
-.rota-tour-modelo canvas { display: block; width: 100%; height: 100%; max-width: 100%; cursor: grab; touch-action: pan-y; }
-.rota-tour-modelo canvas:active { cursor: grabbing; }
-.rota-tour-tres-d[data-pronto='false'] { visibility: hidden; }
-.rota-tour-poster-torre, .rota-tour-poster-andar { object-fit: contain; pointer-events: none; }
-.rota-tour-poster-torre { mask-image: radial-gradient(ellipse at center, #000 44%, transparent 72%); }
-.rota-tour-poster-andar { padding: 12%; filter: drop-shadow(0 17px 22px #0009); }
-.rota-tour-interior { animation: rota-tour-chegar .8s ease-out both; background: #15212a; }
-.rota-tour-interior img { object-fit: cover; object-position: center 48%; }
-@keyframes rota-tour-chegar { from { opacity: 0; transform: scale(1.035); } to { opacity: 1; transform: scale(1); } }
+.rota-tour[data-quadro='subida'] .rota-tour-foto-inteira { animation: rota-corte .12s linear forwards; }
+.rota-tour[data-quadro='subida'] .rota-tour-torre { visibility: visible; animation: rota-erguer 2.65s cubic-bezier(.55,.04,.32,.95) both; }
+.rota-tour[data-quadro='subida'] .rota-tour-laje { visibility: visible; animation: rota-separar 2.75s cubic-bezier(.48,.04,.34,.96) both; }
+.rota-tour[data-quadro='subida'] .rota-tour-laje::after { animation: rota-revelar-base 1s .35s both; }
+.rota-tour[data-quadro='subida'] .rota-tour-rua { animation: rota-apagar-rua 3.15s ease both; }
 
-.rota-tour-rodape {
+@keyframes rota-corte { from { opacity: 1; } to { opacity: 0; } }
+@keyframes rota-erguer {
+  0%, 7% { transform: translateY(0); }
+  100% { transform: translateY(-120svh); }
+}
+@keyframes rota-separar {
+  0%, 13% { transform: translateY(0); opacity: 1; }
+  61% { transform: translateY(-15svh) scale(.93); opacity: 1; }
+  100% { transform: translateY(-19svh) scale(.9); opacity: 0; }
+}
+@keyframes rota-revelar-base { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rota-apagar-rua { 0%, 25% { opacity: 1; } 53% { opacity: .65; } 88%, 100% { opacity: 0; } }
+
+.rota-tour-pavimento {
+  z-index: 2;
+  visibility: hidden;
+  opacity: 0;
+}
+.rota-tour[data-quadro='subida'] .rota-tour-pavimento {
+  visibility: visible;
+  animation: rota-revelar-planta 1.75s 1.38s both;
+}
+.rota-tour:is([data-quadro='pavimento'], [data-quadro='entrada'], [data-quadro='interior'], [data-quadro='retorno']) .rota-tour-pavimento {
+  visibility: visible;
+  opacity: 1;
+}
+@keyframes rota-revelar-planta {
+  from { opacity: 0; transform: translateY(2.7svh) scale(.78); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.rota-tour-pavimento-3d canvas { display: block; width: 100%; height: 100%; }
+.rota-tour-pavimento:not([data-pronto='true']) .rota-tour-pavimento-3d { visibility: hidden; }
+.rota-tour-planta-estatica {
+  object-fit: contain;
+  padding: 0 max(13vw, 12px);
+  filter: drop-shadow(0 22px 24px #0009);
+}
+.rota-tour[data-quadro='entrada'] .rota-tour-planta-estatica { animation: rota-entrar-por-foto 1.95s ease-in both; transform-origin: 78% 55%; }
+@keyframes rota-entrar-por-foto { to { transform: scale(4.4); } }
+.rota-tour-ponto {
+  --ponto-x: 78%;
+  --ponto-y: 55%;
   position: absolute;
   z-index: 2;
-  inset: auto 0 0;
-  min-height: 160px;
-  padding: clamp(20px, 4.4vw, 56px) clamp(20px, 4vw, 62px) clamp(19px, 3vw, 38px);
+  left: var(--ponto-x);
+  top: var(--ponto-y);
+  transform: translate(-50%, -50%);
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #fffaeeab;
+  border-radius: 50%;
+  background: #141923cf;
+  box-shadow: 0 0 0 5px #fff2df32, 0 4px 16px #05060896;
+}
+.rota-tour[data-quadro='pavimento'] .rota-tour-ponto { display: grid; }
+.rota-tour-ponto:hover { background: #584a38; }
+
+.rota-tour-interior {
+  z-index: 3;
+  visibility: hidden;
+  opacity: 0;
+  background: var(--fundo);
+}
+.rota-tour[data-quadro='entrada'] .rota-tour-interior { visibility: visible; animation: rota-entrar-interior .8s 1.25s ease both; }
+.rota-tour[data-quadro='interior'] .rota-tour-interior { visibility: visible; opacity: 1; }
+.rota-tour[data-quadro='retorno'] .rota-tour-interior { visibility: visible; animation: rota-sair-interior 1.15s ease both; }
+@keyframes rota-entrar-interior { from { opacity: 0; transform: scale(1.09); } to { opacity: 1; transform: scale(1); } }
+@keyframes rota-sair-interior { 0%, 21% { opacity: 1; } 85%, 100% { opacity: 0; } }
+.rota-tour-ambiente { opacity: 0; transition: opacity .55s ease; pointer-events: none; }
+.rota-tour-ambiente[data-ativo='true'] { opacity: 1; pointer-events: auto; }
+.rota-tour-ambiente :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 51%;
+}
+.rota-tour-ambiente video { cursor: ew-resize; touch-action: none; }
+.rota-tour-ambiente video:active { cursor: grabbing; }
+.rota-tour-reproducao {
+  position: absolute;
+  z-index: 5;
+  inset: auto auto 105px 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  background: var(--botao);
+}
+
+.rota-tour-header, .rota-tour-titulo, .rota-tour-barra { position: absolute; z-index: 5; }
+.rota-tour-header {
+  inset: max(18px, env(safe-area-inset-top)) max(24px, 4vw) auto;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  background: linear-gradient(0deg, #081520 8%, #081520cf 58%, transparent 100%);
+  gap: 14px;
   pointer-events: none;
 }
-.rota-tour-palco[data-etapa='2'] .rota-tour-rodape { background: linear-gradient(0deg, #06131de8 10%, #06131d9c 66%, transparent); }
-.rota-tour-texto { min-width: 0; text-shadow: 0 3px 30px #06131dcf; }
-.rota-tour-texto p { margin: 7px 0 0; color: #d0e0ec; font-size: 14px; }
-.rota-tour-texto .rota-tour-legenda { margin: 0 0 7px; color: #a7e5ed; font-size: 11px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; }
-.rota-tour h1 { margin: 0; font: 400 clamp(34px, 5vw, 76px)/.99 Georgia, serif; letter-spacing: -.045em; }
-.rota-tour button { font: inherit; cursor: pointer; }
-.rota-tour-primario, .rota-tour-secundario {
-  min-height: 48px;
-  padding: 8px 16px;
-  border-radius: 9px;
+.rota-tour-header img { display: block; width: clamp(105px, 12vw, 154px); height: auto; }
+.rota-tour-header a { pointer-events: auto; }
+.rota-tour-sair, .rota-tour-secundario, .rota-tour-acao {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 11px;
-  font-weight: 700 !important;
-  pointer-events: auto;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--botao);
+  text-decoration: none;
+  white-space: nowrap;
 }
-.rota-tour-primario { color: #072c42; background: var(--tour-accent); border: 1px solid #97f5fb; box-shadow: 0 4px 24px #42cbdb30; }
-.rota-tour-primario:hover { background: #c0f9ff; }
-.rota-tour-secundario, .rota-tour-ambientes button { border: 1px solid #a8d4e661; background: #122b3eea; color: #eef9ff; }
-.rota-tour-secundario:hover, .rota-tour-ambientes button:hover { background: #24485d; }
-.rota-tour-acoes-decorado { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; pointer-events: none; }
-.rota-tour-ambientes {
-  position: absolute;
-  z-index: 2;
-  inset: 18px 23px auto auto;
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 6px;
+.rota-tour-sair:hover, .rota-tour-secundario:hover, .rota-tour-reproducao:hover { background: #322d2bed; }
+.rota-tour-acao { background: #fff4e1; border-color: #fff4e1; color: #1c2029 !important; font-weight: 650 !important; }
+.rota-tour-acao:hover { background: #fff; }
+.rota-tour-titulo { inset: 16% 16px auto; text-align: center; pointer-events: none; text-shadow: 0 2px 20px #000b; }
+.rota-tour[data-quadro='fachada'] .rota-tour-titulo { top: auto; bottom: 109px; }
+.rota-tour h1 { margin: 0; font: 400 clamp(34px, 4.5vw, 68px)/1.05 Georgia, serif; letter-spacing: -.035em; }
+.rota-tour h1:focus { outline: none; }
+.rota-tour-barra {
+  inset: auto max(26px, 4vw) max(38px, env(safe-area-inset-bottom)) max(26px, 4vw);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  justify-items: start;
+  align-items: center;
+  pointer-events: none;
 }
-.rota-tour-ambientes button { border-radius: 999px; padding: 7px 13px; min-height: 40px; font-size: 13px; }
-.rota-tour-ambientes button[aria-pressed='true'] { background: #c0f9ff; color: #0b3449; border-color: #d8fbff; }
+.rota-tour-barra > :is(.rota-tour-acao,nav) { grid-column: 2; grid-row: 1; }
+.rota-tour-barra > .rota-tour-voltar { grid-column: 1; grid-row: 1; }
+.rota-tour-barra > *, .rota-tour-barra button { pointer-events: auto; }
+.rota-tour-barra nav { display: flex; padding: 3px; border: 1px solid var(--linha); border-radius: 5px; background: var(--botao); }
+.rota-tour-barra nav button { padding: 8px 18px; border: 0; border-radius: 3px; min-height: 40px; background: transparent; }
+.rota-tour-barra nav button[aria-pressed='true'] { color: #1c2029; background: #fff4e1; }
 
-.rota-tour-etapas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px 118px 0 0; }
-.rota-tour-etapas button {
-  min-height: 43px;
-  border: 0;
-  border-top: 2px solid #678d9f64;
-  text-align: start;
-  color: var(--tour-muted);
-  background: transparent;
-  padding: 6px 3px;
+@media (max-width: 650px) {
+  .rota-tour-header { inset-inline: 14px; }
+  .rota-tour-sair { padding-inline: 9px; font-size: 12px; }
+  .rota-tour-enquadramento {
+    inset: 10% -47% 15%;
+    max-width: none;
+    mask-image: linear-gradient(180deg, transparent, black 10%, black 80%, transparent);
+  }
+  .rota-tour-planta-estatica { padding: 0 15px; }
+  .rota-tour[data-quadro='fachada'] .rota-tour-titulo { bottom: 154px; }
+  .rota-tour-titulo { top: 20%; }
+  .rota-tour-barra { grid-template-columns: auto 1fr; gap: 8px; inset: auto 12px max(75px, env(safe-area-inset-bottom)) 12px; }
+  .rota-tour-barra > :is(.rota-tour-acao,nav) { justify-self: end; }
+  .rota-tour[data-quadro='fachada'] .rota-tour-barra { display: flex; justify-content: center; }
+  .rota-tour-barra button { font-size: 13px; padding-inline: 10px; }
+  .rota-tour-reproducao { bottom: 136px; }
 }
-.rota-tour-etapas button[aria-current='step'] { color: var(--tour-ink); border-top-color: var(--tour-accent); font-weight: 700; }
-.rota-tour-etapas button:hover, .rota-tour-voltar:hover { color: #e8faff; }
-.rota-tour :is(button, a, canvas):focus-visible { outline: 2px solid #9dedf5; outline-offset: 3px; }
-.rota-tour canvas:focus-visible { outline-offset: -4px; }
-
-@media (max-width: 700px) {
-  .rota-tour { padding-inline: 11px; padding-bottom: 64px; }
-  .rota-tour-header { min-height: 70px; padding-inline: 5px; }
-  .rota-tour-palco { height: calc(100svh - 192px); min-height: 438px; border-radius: 15px; }
-  .rota-tour-etapas { padding-inline-end: 0; }
-  .rota-tour-modelo-torre { inset: 2% -9% 18%; }
-  .rota-tour-modelo-andar { inset: 0 0 20%; }
-  .rota-tour-rodape { flex-direction: column; align-items: stretch; gap: 14px; min-height: 145px; padding: 32px 15px 17px; }
-  .rota-tour-rodape > button { align-self: flex-start; }
-  .rota-tour-acoes-decorado { justify-content: flex-start; }
-  .rota-tour-primario, .rota-tour-secundario { padding-inline: 10px; gap: 7px; min-height: 44px; font-size: 13px !important; }
-  .rota-tour-ambientes { inset: 11px 10px auto; justify-content: flex-start; }
-  .rota-tour-ambientes button { font-size: 12px; padding-inline: 9px; }
-  .rota-tour-interior img { object-position: 47% 48%; }
+@media (max-height: 470px) and (orientation: landscape) {
+  .rota-tour-titulo { top: 18%; }
+  .rota-tour[data-quadro='fachada'] .rota-tour-titulo { bottom: 84px; }
+  .rota-tour-barra { bottom: 26px; }
+  .rota-tour-reproducao { bottom: 79px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rota-tour-fundo, .rota-tour-camada-torre { transition: none; }
-  .rota-tour-camada-andar, .rota-tour-interior { animation: none; }
+  .rota-tour *, .rota-tour *::before, .rota-tour *::after { animation-duration: .001ms !important; animation-delay: 0s !important; transition: none !important; }
 }
