@@ -1,261 +1,515 @@
-"""Maquete ilustrativa de uma Casa Garden do Vistas do Sino.
-Execute com: blender -b -t 2 --python scripts/modelo-3d/vistas_do_sino.py
+"""Reconstrução visual de uma Casa Garden a partir da galeria da Rocha.
+
+blender -b -t 2 --python scripts/modelo-3d/vistas_do_sino.py
+
+As vistas do jardim e da rua guiam as proporções. As laterais e o interior
+visível pelas esquadrias são estimados. O GLB usa medidas relativas ao card.
 """
 from collections import defaultdict
-from pathlib import Path
 from math import cos, sin, tau
+from pathlib import Path
 from random import Random
+from array import array
+
 import bpy
 
 
-CORES = {
-    'Areia': 'dbc7a9', 'Pedra': 'ad8b63', 'Pedra clara': 'c9a781',
-    'Terracota': 'a95435', 'Telha clara': 'be6944', 'Madeira': '825737',
-    'Metal': '34302a', 'Vidro': '385659', 'Vidro iluminado': 'dbae6b',
-    'Gramado': '6c7950', 'Folhas': '45603c', 'Folhas claras': '829452',
-    'Deck': 'ad7e52', 'Borda da piscina': '70978e', 'Água': '329797',
-    'Piso': 'a49b8a', 'Base': '806e5a', 'Almofada': 'c2c5b3',
-    'Reflexo': '91a5a0', 'Luz': 'f4d796',
+# Cor sRGB, rugosidade. Os acabamentos permanecem editáveis por material.
+ACABAMENTOS = {
+    'Reboco areia': ('d1b996', .86),
+    'Reboco claro': ('e2cda9', .87),
+    'Piso cimentício': ('998d7b', .92),
+    'Corte do terreno': ('685745', .95),
+    'Terracota': ('9f5136', .78),
+    'Terracota clara': ('ae6040', .8),
+    'Terracota escura': ('904830', .81),
+    'Madeira': ('896041', .72),
+    'Madeira escura': ('664735', .77),
+    'Deck': ('92684a', .78),
+    'Esquadria': ('302b24', .45),
+    'Interior': ('b79b72', .86),
+    'Cortina': ('cfc0a6', .96),
+    'Vidro': ('808c80', .19),
+    'Vidro guarda-corpo': ('adc9c2', .23),
+    'Luz quente': ('f5c078', .6),
+    'Pastilha': ('5e8c86', .54),
+    'Água': ('55988d', .13),
+    'Tecido': ('50767a', .93),
+    'Tecido claro': ('b4aea0', .94),
+    'Relva': ('556746', .99),
+    'Terra': ('61513d', .96),
+    'Folha oliva': ('596338', .69),
+    'Folha escura': ('37482a', .72),
+    'Folha clara': ('77814a', .7),
+    'Estipe': ('7a6d55', .89),
 }
+PEDRAS = ['b2a084', 'a5957e', 'baa98b', 'c7b498', '9c8b73']
+for indice, cor in enumerate(PEDRAS):
+    ACABAMENTOS[f'Pedra {indice}'] = (cor, .91)
+
+PALHETA_FOLHAS = ('Folha oliva', 'Folha escura', 'Folha clara')
+rng = Random(412)
 vertices = defaultdict(list)
 faces = defaultdict(list)
 
 
-def malha(material, pontos, poligonos):
-    base = len(vertices[material])
-    vertices[material].extend(pontos)
-    faces[material].extend(tuple(base + i for i in face) for face in poligonos)
+def adicionar(mat, pontos, poligonos):
+    base = len(vertices[mat])
+    vertices[mat].extend(pontos)
+    faces[mat].extend(tuple(base+i for i in face) for face in poligonos)
 
 
-def caixa(material, x, y, z, sx, sy, sz):
-    dx, dy, dz = sx / 2, sy / 2, sz / 2
-    malha(material, [
-        (x-dx,y-dy,z-dz), (x+dx,y-dy,z-dz), (x+dx,y+dy,z-dz), (x-dx,y+dy,z-dz),
-        (x-dx,y-dy,z+dz), (x+dx,y-dy,z+dz), (x+dx,y+dy,z+dz), (x-dx,y+dy,z+dz),
-    ], [(3,2,1,0), (4,5,6,7), (0,1,5,4), (1,2,6,5), (2,3,7,6), (3,0,4,7)])
+def caixa(mat, x0, x1, y0, y1, z0, z1):
+    adicionar(mat, [
+        (x0,y0,z0),(x1,y0,z0),(x1,y1,z0),(x0,y1,z0),
+        (x0,y0,z1),(x1,y0,z1),(x1,y1,z1),(x0,y1,z1),
+    ], [(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
 
 
-def prisma(material, x, y, z, raio, altura, lados=8):
-    pontos = [(x+raio*cos(i*tau/lados), y+raio*sin(i*tau/lados), z+h*altura)
-              for h in (-.5, .5) for i in range(lados)]
-    poligonos = [tuple(reversed(range(lados))), tuple(range(lados, 2*lados))]
-    poligonos.extend((i, (i+1)%lados, (i+1)%lados+lados, i+lados) for i in range(lados))
-    malha(material, pontos, poligonos)
+def eixo(mat, origem, fim, raio, ponta=None, lados=8):
+    from mathutils import Vector
+    a, b = Vector(origem), Vector(fim)
+    direcao = (b-a).normalized()
+    u = direcao.orthogonal().normalized()
+    v = direcao.cross(u)
+    r2 = raio if ponta is None else ponta
+    pontos = [p+r*(cos(i*tau/lados)*u+sin(i*tau/lados)*v)
+              for p,r in ((a,raio),(b,r2)) for i in range(lados)]
+    quadros = [(i,(i+1)%lados,(i+1)%lados+lados,i+lados) for i in range(lados)]
+    adicionar(mat, pontos, [tuple(reversed(range(lados))),tuple(range(lados,2*lados)),*quadros])
 
 
-def folhagem(x, y, z, sx, sy, sz, clara=False):
-    rng = Random(round((x*3101+y*1579+z*9781)*1000))
-    for i in range(19):
+def folha(x, y, z, angulo, comprimento, largura, queda, mat):
+    dx, dy = cos(angulo), sin(angulo)
+    px, py = -dy*largura, dx*largura
+    # Nervura um pouco acima das bordas, com uma curva para a ponta.
+    adicionar(mat, [
+        (x,y,z), (x+dx*.42*comprimento+px,y+dy*.42*comprimento+py,z-queda*.30),
+        (x+dx*comprimento,y+dy*comprimento,z-queda),
+        (x+dx*.42*comprimento-px,y+dy*.42*comprimento-py,z-queda*.30),
+        (x+dx*.52*comprimento,y+dy*.52*comprimento,z-queda*.14+largura*.20),
+    ], [(0,1,4),(1,2,4),(2,3,4),(3,0,4)])
+
+
+def folhas_em_torno(x, y, z, raio, quantidade):
+    for i in range(quantidade):
         a = rng.uniform(0, tau)
-        dx = rng.uniform(-sx, sx)
-        dy = rng.uniform(-sy, sy)
-        dz = rng.uniform(-sz, sz)
-        r = rng.uniform(.009, .023)
-        cx, cy, cz = x+dx, y+dy, z+dz
-        pontos = [(cx-r*cos(a),cy-r*sin(a),cz),
-                  (cx-r*.42*sin(a),cy+r*.42*cos(a),cz+r*.15),
-                  (cx+r*cos(a),cy+r*sin(a),cz+r*.5),
-                  (cx+r*.42*sin(a),cy-r*.42*cos(a),cz),
-                  (cx,cy,cz+r*.41)]
-        malha('Folhas claras' if clara or i % 4 == 0 else 'Folhas', pontos,
-              [(0,1,4),(1,2,4),(2,3,4),(3,0,4)])
+        d = rng.uniform(0, raio)
+        folha(x+cos(a)*d, y+sin(a)*d, z+rng.uniform(-raio*.3,raio*.25), a,
+              rng.uniform(.021,.049), rng.uniform(.005,.010), rng.uniform(.008,.047), rng.choice(PALHETA_FOLHAS))
 
 
-def janela(x, y, z, largura, altura):
-    caixa('Madeira', x, y, z, largura+.022, .018, altura+.022)
-    caixa('Metal', x, y, z, largura+.012, .025, altura+.012)
-    for lado in (-1, 1):
-        vidro = 'Vidro iluminado' if z > .43 else 'Vidro'
-        cx = x+lado*largura*.251
-        caixa(vidro, cx, y, z, largura*.475, .028, altura-.004)
-        caixa('Reflexo', cx+largura*.15, y, z+altura*.24, largura*.035, .029, altura*.43)
-    caixa('Metal', x, y, z, .007, .033, altura)
-    caixa('Metal', x, y, z-altura*.17, largura, .033, .006)
-    caixa('Pedra clara', x, y, z-altura/2-.009, largura+.035, .036, .012)
+def panos_fachada(y0, y1, z0, z1, vaos):
+    """Monta os panos ao redor dos vãos, deixando a esquadria recuada."""
+    bordas = sorted({-.46, .46, *(x for vao in vaos for x in vao[:2])})
+    for x0, x1 in zip(bordas, bordas[1:]):
+        limites = sorted((a,b) for esquerda,direita,a,b in vaos if x0 >= esquerda and x1 <= direita)
+        z = z0
+        for a,b in limites:
+            if a > z:
+                caixa('Reboco areia',x0,x1,y0,y1,z,a)
+            z = b
+        if z < z1:
+            caixa('Reboco areia',x0,x1,y0,y1,z,z1)
 
 
-def pergola(x, y, z, largura, profundidade):
-    for lado in (-1, 1):
-        caixa('Madeira', x+lado*(largura/2-.02), y, z, .025, profundidade, .026)
-        caixa('Madeira', x+lado*(largura/2-.02), y+profundidade/2-.025, (z+.06)/2, .027, .027, z-.06)
+def esquadria(vao, y, jardim, porta=False):
+    x0,x1,z0,z1 = vao
+    recuo = -.032 if jardim else .032
+    y += recuo
+    g = .009
+    yy = (y-.005,y+.005)
+    for x in (x0+g/2,x1-g/2,(x0+x1)/2):
+        caixa('Esquadria',x-g/2,x+g/2,*yy,z0,z1)
+    for z in (z0+g/2,z1-g/2):
+        caixa('Esquadria',x0,x1,*yy,z-g/2,z+g/2)
+    if not porta:
+        z = z0+(z1-z0)*.25
+        caixa('Esquadria',x0,x1,*yy,z-.003,z+.003)
+    adicionar('Vidro',[(x0+g,y,z0+g),(x0+g,y,z1-g),(x1-g,y,z1-g),(x1-g,y,z0+g)],
+              [(0,1,2,3) if jardim else (3,2,1,0)])
+    # Luz e cortinas ficam dentro da abertura, atrás do vidro.
+    interior = y+(-.050 if jardim else .050)
+    caixa('Interior',x0,x1,interior-.005,interior+.005,z0,z1)
+    r = (x1-x0)*.17
+    for x in (x0+r*.5,x1-r*.52):
+        caixa('Cortina',x-r*.60,x+r*.60,interior-.013,interior+.013,z0+.021,z1-.006)
+    caixa('Madeira escura',x0+.025,x1-.025,interior-.022,interior+.022,z0+.015,z0+.032)
+    if porta:
+        caixa('Luz quente',x0+.017,x0+.026,interior-.01,interior+.01,z0+.054,z1-.038)
+
+
+def lateral(sentido):
+    x = sentido*.466
+    xs = sorted((x, x-sentido*.057))
+    # As pequenas esquadrias e as suas posições na lateral foram estimadas.
+    janelas = [(-.265,-.154,.445,.601),(-.268,-.161,.152,.300)]
+    limites = sorted({-.392,.284,*(y for vao in janelas for y in vao[:2])})
+    for y0,y1 in zip(limites,limites[1:]):
+        z = .085
+        for frente,fundos,a,b in janelas:
+            if y0 >= frente and y1 <= fundos:
+                caixa('Reboco areia',*xs,y0,y1,z,a)
+                z = b
+        caixa('Reboco areia',*xs,y0,y1,z,.694)
+    recuo = x-sentido*.026
+    for y0,y1,z0,z1 in janelas:
+        for y in (y0+.005,y1-.005,(y0+y1)/2):
+            caixa('Esquadria',recuo-.004,recuo+.004,y-.004,y+.004,z0,z1)
+        for z in (z0+.004,z1-.004,z0+(z1-z0)*.25):
+            caixa('Esquadria',recuo-.004,recuo+.004,y0,y1,z-.003,z+.003)
+        adicionar('Vidro',[(recuo,y0,z0),(recuo,y1,z0),(recuo,y1,z1),(recuo,y0,z1)],
+                  [(0,1,2,3) if sentido>0 else (3,2,1,0)])
+        interior = recuo-sentido*.020
+        caixa('Interior',interior-.003,interior+.003,y0,y1,z0,z1)
+        caixa('Pedra 2',*sorted((x+sentido*.008,recuo)),y0-.012,y1+.012,z0-.009,z0)
+
+
+def pilastra_pedra(x0, x1, y0, y1, z0, z1, altura=.044):
+    altura_total = z1-z0
+    caixa('Pedra 1',x0+.003,x1-.003,y0+.003,y1-.003,z0,z1)
+    for linha in range(round(altura_total/altura)):
+        chanfrado = .018 if linha%2 else 0
+        z = z0+linha*altura
+        x = x0
+        while x < x1-.005:
+            largura = min(rng.uniform(.033,.099)+chanfrado,x1-x)
+            mat = f'Pedra {rng.randrange(len(PEDRAS))}'
+            d = rng.uniform(.002,.008)
+            if largura > .005:
+                caixa(mat,x+.0015,x+largura-.0015,y1-.007,y1+d,z+.0015,min(z+altura-.002,z1))
+                caixa(mat,x+.0015,x+largura-.0015,y0-d,y0+.007,z+.0015,min(z+altura-.002,z1))
+            x += largura
+
+
+def pergola(x0, x1, y0, y1, z, com_postes=False):
+    caixa('Madeira',x0,x1,y1-.021,y1,z-.024,z)
+    for indice in range(14):
+        x = x0+.012+indice*(x1-x0-.024)/13
+        eixo('Madeira',(x,y0,z),(x,y1+.025,z),.008,.006,8)
+    if com_postes:
+        for x in (x0+.017,x1-.017):
+            caixa('Madeira escura',x-.012,x+.012,y1-.021,y1+.002,.07,z-.016)
+    for indice in range(28):
+        x = x0+.012+indice*(x1-x0-.02)/28
+        y = y1+rng.uniform(-.076,.030)
+        folhas_em_torno(x,y,z+rng.uniform(-.029,.025),.026,12)
+        if indice%3 == 0:
+            for nivel in range(rng.randint(2,6)):
+                folhas_em_torno(x+rng.uniform(-.018,.018),y1+.008,z-.023-nivel*.022,.015,6)
+    if com_postes:
+        for x in (x0+.017,x1-.017):
+            for nivel in range(12):
+                folhas_em_torno(x+rng.uniform(-.021,.021),y1+.012,.08+nivel*.025,.021,7)
+
+
+def telhado():
+    # Cobertura cerâmica voltada para a rua, com quatro águas e cumeeira baixa.
+    for lado in (-1,1):
+        beiral = -.224+lado*.243
+        for fila in range(14):
+            f0 = fila/14
+            f1 = min(1,f0+.093)
+            a0,a1 = .315+.192*f0,.315+.192*f1
+            z0,z1 = .835-.135*f0,.835-.135*f1
+            y0,y1 = -.224+lado*.243*f0,-.224+lado*.243*f1
+            for coluna in range(34):
+                p0,p1 = coluna/34,(coluna+1)/34
+                perfil = (0,.0025,.006,.008,.004,0)
+                pontos = []
+                for a,y,z in ((a0,y0,z0),(a1,y1,z1)):
+                    for k,dz in enumerate(perfil):
+                        ponto = p0+(p1-p0)*k/(len(perfil)-1)
+                        pontos.append((-a+2*a*ponto,y,z+dz))
+                n = len(perfil)
+                tiras = [(k,k+1,k+1+n,k+n) if lado>0 else (k,k+n,k+1+n,k+1) for k in range(n-1)]
+                mat = ('Terracota clara','Terracota escura','Terracota','Terracota')[rng.randrange(4)]
+                adicionar(mat,pontos,tiras)
+        caixa('Madeira escura',-.502,.502,beiral-.009,beiral+.009,.687,.702)
+    for lado in (-1,1):
+        adicionar('Terracota',[(lado*.507,-.467,.700),(lado*.507,.019,.700),(lado*.315,-.224,.835)],
+                  [(0,1,2) if lado>0 else (2,1,0)])
+        for ponta in (-1,1):
+            eixo('Terracota',(lado*.315,-.224,.838),(lado*.508,-.224+ponta*.243,.706),.011,.008)
+    eixo('Terracota',(-.318,-.224,.839),(.318,-.224,.839),.012)
+
+
+def piscina():
+    x0,x1,y0,y1 = -.165,.410,.495,.779
+    borda = .024
+    cor = 'Pastilha'
+    caixa(cor,x0,x1,y0,y1,.056,.074)
+    for a,b,c,d in [(x0,x0+borda,y0,y1),(x1-borda,x1,y0,y1),
+                    (x0+borda,x1-borda,y0,y0+borda),(x0+borda,x1-borda,y1-borda,y1)]:
+        caixa(cor,a,b,c,d,.062,.131)
+    for i in range(3):
+        caixa(cor,x1-.090-i*.035,x1-borda,y0+borda,y0+.093,.075,.109-i*.011)
+    adicionar('Água',[(x0+borda,y0+borda,.110),(x1-borda,y0+borda,.110),
+                      (x1-borda,y1-borda,.110),(x0+borda,y1-borda,.110)],[(0,1,2,3)])
+
+
+def palmeira(x, y, altura):
+    for i in range(13):
+        z = .062+i*altura/13
+        cx = x+i*.003
+        eixo('Estipe',(cx,y,z),(cx+.003,y,z+altura/13+.0005),.016-i*.00050,.0158-i*.00050)
+    cx, z = x+.039,.062+altura
     for i in range(10):
-        a = x-largura/2+.019+i*(largura-.038)/9
-        caixa('Madeira', a, y, z+.017, .012, profundidade+.018, .013)
-        folhagem(a, y+profundidade/2-.012, z+.009, .038, .051, .05 if i % 3 else .08, i % 3 == 0)
+        a = i*tau/10+rng.uniform(-.12,.12)
+        dx,dy = cos(a),sin(a)
+        r = rng.uniform(.16,.236)
+        anterior = (cx,y,z)
+        for n in range(1,12):
+            f = n/11
+            ponto = (cx+dx*r*f,y+dy*r*f,z+.098*sin(f*tau/2)-.081*f)
+            eixo('Folha oliva',anterior,ponto,.0032*(1.05-f),.0028*(1.04-f),5)
+            anterior = ponto
+            for sentido in (-1,1):
+                folha(*ponto,a+sentido*.98,.078*(1-f)+.012,.006*(1-f)+.0012,
+                      .032*(1-f)+.017,rng.choice(PALHETA_FOLHAS))
 
 
-bpy.ops.object.select_all(action='SELECT')
-bpy.ops.object.delete(use_global=False)
-caixa('Base', 0, .08, .026, 1.32, 1.55, .052)
-caixa('Gramado', 0, .08, .056, 1.29, 1.52, .010)
-caixa('Piso', -.28, -.49, .063, .56, .36, .007)
-caixa('Areia', 0, -.08, .38, .90, .65, .635)
-caixa('Areia', -.385, -.07, .395, .17, .72, .67)
-caixa('Areia', .362, -.07, .395, .19, .70, .67)
-caixa('Areia', .05, .16, .708, .72, .16, .07)
-caixa('Pedra clara', -.34, .135, .74, .12, .19, .13)
-# Telhado de duas águas. As fileiras dão leitura de telha na escala da miniatura.
-for sinal in (-1, 1):
-    y = -.145
-    beiral = y+sinal*.282
-    malha('Terracota', [(-.495,y,.815), (.495,y,.815), (.495,beiral,.696), (-.495,beiral,.696)],
-          [(0,1,2,3) if sinal > 0 else (3,2,1,0)])
-    # Telhas curvas, sobrepostas na direção da caída da água.
-    for linha in range(12):
-        f0 = linha / 12
-        f1 = min(1, f0 + .104)
-        for coluna in range(29):
-            x = -.476 + coluna*.034
-            secao = [(-.017, 0), (-.009, .004), (0, .010), (.009, .004), (.017, 0)]
-            pontos = [(x+dx, y+sinal*.282*f, .817-.119*f+dz) for f in (f0, f1) for dx,dz in secao]
-            tiras = [(j,j+5,j+6,j+1) if sinal < 0 else (j,j+1,j+6,j+5) for j in range(4)]
-            malha('Telha clara' if (linha*7+coluna)%5 == 0 else 'Terracota', pontos, tiras)
-    caixa('Madeira', 0, beiral, .696, 1, .019, .019)
-for x in (-.495, .495):
-    malha('Terracota', [(x,-.427,.695),(x,.137,.695),(x,-.145,.815)], [(0,1,2) if x > 0 else (2,1,0)])
-
-for x in (-.25, .242):
-    janela(x, -.407, .52, .155, .183)
-    janela(x, .248, .52, .158, .177)
-janela(-.21, -.407, .23, .162, .21)
-janela(.15, -.407, .228, .128, .27)
-janela(.07, .248, .216, .405, .254)
-caixa('Deck', .08, .325, .071, .71, .23, .026)
-pergola(.08, .322, .357, .67, .183)
-pergola(.08, .265, .672, .78, .11)
-caixa('Pedra clara', .36, .351, .235, .12, .25, .35)
-# Piscina privativa no jardim, com borda e superfície da água rebaixada.
-caixa('Água', .15, .589, .095, .55, .266, .017)
-for y in (.44, .74):
-    caixa('Borda da piscina', .15, y, .102, .61, .038, .073)
-for x in (-.137, .437):
-    caixa('Borda da piscina', x, .59, .102, .034, .29, .073)
-for i in range(13):
-    caixa('Água', -.10+i*.041, .58+(i%3-1)*.035, .104, .022, .006, .001)
-# Ripado, canteiros e palmeira do jardim.
-for lado in (-1, 1):
-    for i in range(20):
-        caixa('Madeira', lado*.592, .26+i*.028, .149, .017, .016, .179)
-for i in range(14):
-    folhagem(-.48, .23+i*.039, .098, .048, .039, .05, i%3 == 0)
-    folhagem(.52, .24+i*.036, .097, .039, .037, .047, i%4 == 0)
-# Palmeira com folhas arqueadas e folíolos nos dois lados.
-for i in range(10):
-    prisma('Madeira', -.42-i*.001, .55, .08+.037*i, .018-i*.0005, .043)
-for i in range(11):
-    a = i*tau/11
-    dx, dy = cos(a), sin(a)
-    for j in range(2, 10):
-        f = j/10
-        x, y = -.43+dx*.22*f, .55+dy*.22*f
-        z = .44+.09*sin(f*tau/2)-.038*f
-        folha = .053*(1-f)+.008
-        for lado in (-1, 1):
-            malha('Folhas' if i%3 else 'Folhas claras', [
-                (x,y,z), (x+dy*folha*lado,y-dx*folha*lado,z-.013),
-                (x+dx*.037,y+dy*.037,z-.008),
-            ], [(0,1,2) if lado>0 else (0,2,1)])
-
-# Deque, espreguiçadeiras, iluminação e detalhes de acabamento do jardim.
-for i in range(24):
-    caixa('Madeira', -.27+i*.03, .324, .085, .0018, .225, .0009)
-for y in (.52, .64):
-    caixa('Madeira', -.304, y, .083, .126, .057, .019)
-    caixa('Almofada', -.304, y, .098, .112, .050, .018)
-    malha('Almofada', [(-.358,y-.024,.10),(-.321,y-.024,.166),(-.321,y+.024,.166),(-.358,y+.024,.10)], [(0,1,2,3)])
-    for x in (-.353,-.253):
-        caixa('Madeira', x, y, .072, .011, .045, .019)
-for sentido in (-1,1):
-    for x in (-.306,.326):
-        caixa('Metal', x, -.408 if sentido < 0 else .248, .32, .027, .026, .065)
-        caixa('Luz', x, -.424 if sentido < 0 else .264, .299, .018, .007, .011)
-for x in (-.33,.33):
-    prisma('Terracota', x, .418, .097, .037, .067)
-    folhagem(x,.418,.151,.052,.05,.052,True)
-
-# Pilastras revestidas de pedra nas quinas, com modulação de placas.
-for x, sx in [(-.385,.168),(.362,.188)]:
-    for linha in range(10):
-        z = .097+linha*.062
-        for col in range(3):
-            rng = Random(linha*53+col*13)
-            dx = (col-1)*sx/3
-            for y in (-.416,.294):
-                caixa('Pedra clara' if rng.random()>.45 else 'Pedra',x+dx,y,z,sx*.325,.013,.059)
-
-for x in (-.38, .33):
-    caixa('Metal', x, -.68, .116, .16, .015, .104)
-    for i in range(8):
-        caixa('Madeira', x-.073+i*.020, -.69, .121, .009, .018, .095)
+def vegetacao():
+    palmeira(-.473,.612,.57)
+    palmeira(-.545,.688,.46)
+    for x0,x1,y0,y1 in [(-.58,-.45,.328,.792),(.51,.58,.348,.762),(-.43,-.28,-.577,-.46)]:
+        caixa('Terra',x0,x1,y0,y1,.058,.065)
+        for n in range(29):
+            x = rng.uniform(x0+.008,x1-.008)
+            y = rng.uniform(y0+.008,y1-.008)
+            z = rng.uniform(.093,.161)
+            for i in range(4):
+                folha(x,y,z,i*tau/4+rng.uniform(0,.4),rng.uniform(.025,.058),
+                      rng.uniform(.004,.012),rng.uniform(.012,.040),rng.choice(PALHETA_FOLHAS))
+    # Ripado roliço separa o jardim privativo das casas vizinhas.
+    for lado in (-1,1):
+        for i in range(41):
+            x = lado*.579
+            y = .299+i*.012
+            z = .228+rng.uniform(-.011,.013)
+            eixo(rng.choice(('Madeira','Madeira','Madeira escura')),(x,y,.063),(x,y,z),.006,.006,7)
 
 
-def linear(canal):
-    return canal / 12.92 if canal <= .04045 else ((canal+.055)/1.055)**2.4
+def mobiliario():
+    for y in (.610,.744):
+        caixa('Tecido',-.387,-.267,y-.045,y+.044,.066,.104)
+        adicionar('Tecido',[
+            (-.389,y-.043,.095),(-.347,y-.043,.165),(-.347,y+.043,.165),(-.389,y+.043,.095),
+            (-.367,y-.043,.095),(-.330,y-.043,.160),(-.330,y+.043,.160),(-.367,y+.043,.095),
+        ], [(0,1,2,3),(7,6,5,4),(4,5,1,0),(1,5,6,2),(2,6,7,3)])
+    eixo('Madeira escura',(-.270,.679,.072),(-.270,.679,.113),.012)
+    eixo('Madeira',(-.270,.679,.108),(-.270,.679,.118),.038,.038,16)
+    eixo('Esquadria',(.053,.365,.083),(.053,.365,.170),.011)
+    eixo('Madeira',(.053,.365,.165),(.053,.365,.174),.065,.065,18)
+    for x in (-.043,.148):
+        caixa('Madeira escura',x-.028,x+.028,.338,.399,.108,.119)
+        caixa('Esquadria',x-.034,x-.027,.338,.399,.081,.158)
+        caixa('Esquadria',x+.026,x+.033,.338,.399,.081,.158)
 
 
-def textura_base(nome, srgb):
-    """Gera textura difusa encaixável para os materiais exportados no GLB."""
-    lado = 128
-    imagem = bpy.data.images.new(nome + ' difusa', width=lado, height=lado, alpha=False)
-    rng = Random(nome)
-    amostras = [rng.uniform(-1, 1) for _ in range(16*16)]
-    pixels = []
-    for y in range(lado):
-        for x in range(lado):
-            grao = rng.uniform(-1,1)
-            fx, fy = x/8, y/8
-            ix, iy = int(fx), int(fy)
-            dx, dy = fx-ix, fy-iy
-            n0 = amostras[iy*16+ix]*(1-dx)+amostras[iy*16+(ix+1)%16]*dx
-            n1 = amostras[((iy+1)%16)*16+ix]*(1-dx)+amostras[((iy+1)%16)*16+(ix+1)%16]*dx
-            ruido = n0*(1-dy)+n1*dy
-            intensidade = 1+.14*ruido+.09*grao
-            if nome in ('Pedra','Pedra clara','Piso'):
-                faixa = (x + (y//16%2)*13) % 26
-                junta = faixa < 1 or y%16 < 1
-                intensidade *= .7 if junta else 1+.16*amostras[(ix//3+iy*13)%256]
-            elif nome in ('Madeira','Deck'):
-                intensidade *= 1+.1*sin((x*1.13+ruido)*tau/22)+.08*sin((y*.1+x)*tau/7)
-            elif nome == 'Água':
-                onda = sin((x*.58+y*.37+ruido*5)*tau/13)*cos((y+ruido*8)*tau/51)
-                intensidade = 1+.24*onda+.13*ruido
-            elif nome == 'Gramado':
-                intensidade = 1+.26*ruido+.24*grao
-            pixels.extend((*[min(1,max(0,c*intensidade)) for c in srgb],1))
-    imagem.pixels.foreach_set(pixels)
+def montar_casa():
+    # Terreno compacto, com jardim atrás e acesso pavimentado do lado da rua.
+    caixa('Corte do terreno',-.642,.642,-.654,.836,0,.054)
+    caixa('Relva',-.624,.624,-.637,.819,.054,.059)
+    caixa('Piso cimentício',-.28,.52,-.629,-.385,.059,.067)
+    for i in range(7):
+        y = -.633+i*.037
+        caixa('Piso cimentício',-.398,-.281,y,y+.031,.059,.072)
+    caixa('Reboco claro',-.464,.464,-.404,.291,.058,.086)
+    caixa('Reboco claro',-.464,.464,-.398,.296,.351,.385)
+    caixa('Reboco claro',-.467,.466,-.404,.326,.681,.711)
+    lateral(-1)
+    lateral(1)
+    jardim = [(-.150,.242,.083,.329),(-.221,-.024,.439,.632),(.063,.219,.442,.625)]
+    rua = [(-.320,-.100,.127,.313),(.021,.162,.085,.331),(-.308,-.147,.431,.600),(.163,.330,.421,.611)]
+    panos_fachada(.235,.291,.086,.683,jardim)
+    panos_fachada(-.404,-.349,.086,.683,rua)
+    for vaos, y, fundos in ((jardim,.292,True),(rua,-.405,False)):
+        for vao in vaos:
+            esquadria(vao,y,fundos,porta=vao[2]<.100)
+    pilastra_pedra(-.470,-.311,.185,.297,.063,.735,altura=.042)
+    pilastra_pedra(.347,.465,-.416,-.320,.062,.720,altura=.041)
+    # Ala do terraço atrás da cobertura cerâmica.
+    caixa('Reboco claro',-.457,.449,.001,.318,.700,.726)
+    caixa('Reboco areia',-.449,-.378,-.025,.314,.711,.785)
+    caixa('Reboco areia',.320,.449,-.025,.315,.712,.779)
+    caixa('Reboco claro',-.378,.320,.295,.316,.718,.739)
+    adicionar('Vidro guarda-corpo',[(-.368,.307,.737),(-.368,.307,.804),(.310,.307,.804),(.310,.307,.737)],[(0,1,2,3)])
+    caixa('Esquadria',-.369,.309,.306,.310,.801,.806)
+    for x in (-.36,-.143,.084,.302):
+        caixa('Esquadria',x-.002,x+.002,.302,.311,.738,.804)
+    for i in range(22):
+        z = .389+i*.013
+        caixa('Madeira escura',.272,.362,.294,.311,z,z+.005)
+    caixa('Reboco claro',.289,.477,.287,.440,.062,.370)
+    caixa('Piso cimentício',-.250,.477,.289,.436,.063,.081)
+    for i in range(27):
+        x = -.196+i*.018
+        caixa('Deck',x,x+.0165,.292,.479,.080,.086)
+    pergola(-.234,.303,.300,.448,.358,com_postes=True)
+    pergola(-.282,.367,.292,.362,.693)
+    pergola(-.358,-.090,-.437,-.390,.345)
+    for x in (-.211,.320):
+        caixa('Esquadria',x-.009,x+.009,.290,.305,.304,.350)
+        caixa('Luz quente',x-.006,x+.006,.302,.309,.307,.316)
+    telhado()
+    piscina()
+    vegetacao()
+    mobiliario()
+    for x in (-.48,-.074,.301):
+        caixa('Piso cimentício',x-.025,x+.025,-.624,-.600,.065,.228)
+    for x0,x1 in [(-.457,-.101),(-.050,.277)]:
+        for i in range(14):
+            x = x0+i*(x1-x0)/13
+            caixa('Esquadria',x-.0023,x+.0023,-.619,-.610,.071,.190)
+        for z in (.083,.184):
+            caixa('Esquadria',x0,x1,-.619,-.610,z-.004,z+.004)
+
+
+def converter_srgb(c):
+    return c/12.92 if c <= .04045 else ((c+.055)/1.055)**2.4
+
+
+# Amostras retificadas de jardim, deck, piscina e fachada da galeria oficial:
+# https://meurocha.com.br/imoveis/vistas-do-sino
+ATLAS = Path(__file__).with_name('vistas-do-sino-acabamentos.png')
+AMOSTRAS = {
+    'Reboco areia': (0, .78, 1.07), 'Reboco claro': (0, .76, 1.16),
+    'Terracota': (2, .58, 1.0), 'Terracota clara': (2, .58, 1.13),
+    'Terracota escura': (2, .58, .87),
+    'Madeira': (3, .63, .95), 'Madeira escura': (3, .64, .72),
+    'Deck': (4, .78, .94), 'Pastilha': (5, .92, 1.05),
+    'Relva': (6, .92, 1.13), 'Água': (7, .84, 1.23),
+}
+for indice, ajuste in enumerate((1.02,.92,1.07,1.15,.88)):
+    AMOSTRAS[f'Pedra {indice}'] = (1,.92,ajuste)
+
+
+def mapa_fotografico(nome, cor, dados, largura_atlas):
+    indice, mistura, luz = AMOSTRAS[nome]
+    lado = largura_atlas//4
+    x0 = indice%4*lado
+    y0 = (1-indice//4)*lado
+    amostra = []
+    for y in range(y0, y0+lado):
+        for x in range(x0, x0+lado):
+            j = (y*largura_atlas+x)*4
+            amostra.extend((*[min(1,luz*(mistura*dados[j+i]+(1-mistura)*cor[i])) for i in range(3)],1))
+    imagem = bpy.data.images.new(nome+' · amostra da galeria',width=lado,height=lado,alpha=False)
+    imagem.pixels.foreach_set(amostra)
     imagem.pack()
     return imagem
 
 
-for nome, coords in vertices.items():
-    cor = CORES[nome]
-    srgb = tuple(int(cor[i:i+2], 16)/255 for i in (0,2,4))
-    rgb = tuple(map(linear, srgb))
-    material = bpy.data.materials.new(nome)
-    material.use_nodes = True
-    shader = material.node_tree.nodes.get('Principled BSDF')
-    shader.inputs['Base Color'].default_value = (*rgb, 1)
-    shader.inputs['Roughness'].default_value = .28 if nome in ('Água','Vidro') else .76
-    if nome == 'Vidro iluminado':
-        shader.inputs['Emission Color'].default_value = (*rgb, 1)
-        shader.inputs['Emission Strength'].default_value = .22
-    geometria = bpy.data.meshes.new(nome)
-    geometria.from_pydata(coords, [], faces[nome])
-    geometria.update()
-    if nome not in {'Metal','Reflexo','Vidro','Vidro iluminado','Luz','Almofada'}:
-        textura = material.node_tree.nodes.new('ShaderNodeTexImage')
-        textura.image = textura_base(nome, srgb)
-        material.node_tree.links.new(textura.outputs['Color'], shader.inputs['Base Color'])
-        uv = geometria.uv_layers.new()
-        for poligono in geometria.polygons:
-            normal = poligono.normal
-            eixos = sorted(range(3), key=lambda eixo: abs(normal[eixo]))[:2]
-            for indice in poligono.loop_indices:
-                ponto = geometria.vertices[geometria.loops[indice].vertex_index].co
-                uv.data[indice].uv = (ponto[eixos[0]]*3.7,ponto[eixos[1]]*3.7)
-    objeto = bpy.data.objects.new(nome, geometria)
-    bpy.context.collection.objects.link(objeto)
-    objeto.data.materials.append(material)
+def mapa_superficie(nome, cor):
+    """Texturas difusas repetíveis, em sRGB, na escala da superfície."""
+    tamanho = 192
+    imagem = bpy.data.images.new(nome, width=tamanho, height=tamanho, alpha=False)
+    sorteio = Random(nome)
+    pontos = [sorteio.uniform(-1,1) for _ in range(12*12)]
+    amostras = []
+    for y in range(tamanho):
+        for x in range(tamanho):
+            ix,dx = divmod(x,16)
+            iy,dy = divmod(y,16)
+            a,b = dx/16,dy/16
+            ler = lambda i,j: pontos[(j%12)*12+i%12]
+            ruido = (ler(ix,iy)*(1-a)+ler(ix+1,iy)*a)*(1-b)+(ler(ix,iy+1)*(1-a)+ler(ix+1,iy+1)*a)*b
+            grao = sorteio.uniform(-1,1)
+            luz = 1+.075*ruido+.035*grao
+            if nome.startswith('Reboco'):
+                luz = 1+.030*ruido+.023*grao
+            elif nome.startswith('Pedra'):
+                luz = 1+.11*ruido+.083*grao
+            elif nome in ('Deck','Madeira','Madeira escura'):
+                luz *= 1+.061*sin((x+ruido*3)*tau/15)+.032*sin((x+y*.023)*tau/6)
+            elif nome == 'Pastilha':
+                if x%24<2 or y%24<2:
+                    amostras.extend((.64,.69,.64,1))
+                    continue
+                luz *= 1+.21*ler(x//24,y//24)
+            elif nome == 'Relva':
+                luz = 1+.23*ruido+.22*grao
+            amostras.extend((*[min(1,c*luz) for c in cor],1))
+    imagem.pixels.foreach_set(amostras)
+    imagem.pack()
+    return imagem
 
-destino = Path(__file__).resolve().parents[2] / 'public/portal/empreendimentos/vistas-do-sino.glb'
-bpy.ops.export_scene.gltf(filepath=str(destino), export_format='GLB', export_yup=True)
+
+def ondulacao():
+    n = 128
+    imagem = bpy.data.images.new('Normal da água', width=n, height=n, alpha=False)
+    imagem.colorspace_settings.name = 'Non-Color'
+    dados = []
+    for y in range(n):
+        for x in range(n):
+            a,b = x*tau/n,y*tau/n
+            dx = .13*cos(5*a+3*b)+.07*cos(9*a-4*b)
+            dy = .12*cos(2*a-6*b)+.065*sin(6*a+9*b)
+            dados.extend((.5+dx,.5+dy,.98,1))
+    imagem.pixels.foreach_set(dados)
+    imagem.pack()
+    return imagem
+
+
+def exportar(destino):
+    texturados = set(ACABAMENTOS)-{'Vidro','Vidro guarda-corpo','Luz quente','Água','Esquadria',
+                                  'Interior','Cortina','Tecido','Tecido claro',
+                                  *PALHETA_FOLHAS}
+    atlas = bpy.data.images.load(str(ATLAS), check_existing=True)
+    dados = array('f',[0]) * len(atlas.pixels)
+    atlas.pixels.foreach_get(dados)
+    for nome, pontos in vertices.items():
+        malha = bpy.data.meshes.new(nome)
+        malha.from_pydata(pontos, [], faces[nome])
+        malha.update()
+        objeto = bpy.data.objects.new(nome, malha)
+        bpy.context.collection.objects.link(objeto)
+        material = bpy.data.materials.new(nome)
+        material.use_nodes = True
+        cor, rugosidade = ACABAMENTOS[nome]
+        cor = tuple(int(cor[i:i+2],16)/255 for i in (0,2,4))
+        shader = material.node_tree.nodes.get('Principled BSDF')
+        shader.inputs['Base Color'].default_value = (*map(converter_srgb,cor),1)
+        shader.inputs['Roughness'].default_value = rugosidade
+        if nome in {'Vidro','Vidro guarda-corpo','Água'}:
+            shader.inputs['Alpha'].default_value = .61 if nome == 'Água' else .34
+            if nome == 'Água':
+                shader.inputs['IOR'].default_value = 1.333
+                shader.inputs['Specular IOR Level'].default_value = .68
+        if nome in {'Luz quente','Interior'}:
+            shader.inputs['Emission Color'].default_value = (*map(converter_srgb,cor),1)
+            shader.inputs['Emission Strength'].default_value = .72 if nome=='Luz quente' else .15
+        material.use_backface_culling = nome not in {*PALHETA_FOLHAS,'Vidro','Vidro guarda-corpo'}
+        if nome in texturados or nome == 'Água':
+            uv = malha.uv_layers.new(name='Superfície')
+            escalas = {'Água': 2.4, 'Pastilha': 5.3, 'Deck': 3.8, 'Relva': 3.2,
+                       'Madeira': 3.5, 'Madeira escura': 3.5}
+            escala = escalas.get(nome, 3.1)
+            for face in malha.polygons:
+                nx, ny, nz = map(abs, face.normal)
+                eixos = (0,1) if nz > .62 else ((1,2) if nx >= ny else (0,2))
+                for i in face.loop_indices:
+                    p = malha.vertices[malha.loops[i].vertex_index].co
+                    uv.data[i].uv = tuple(p[eixo]*escala for eixo in eixos)
+            textura = material.node_tree.nodes.new('ShaderNodeTexImage')
+            if nome == 'Água':
+                textura.image = ondulacao()
+                cor_agua = material.node_tree.nodes.new('ShaderNodeTexImage')
+                cor_agua.image = mapa_fotografico(nome,cor,dados,atlas.size[0])
+                material.node_tree.links.new(cor_agua.outputs['Color'],shader.inputs['Base Color'])
+                normal = material.node_tree.nodes.new('ShaderNodeNormalMap')
+                normal.inputs['Strength'].default_value = .5
+                material.node_tree.links.new(textura.outputs['Color'],normal.inputs['Color'])
+                material.node_tree.links.new(normal.outputs['Normal'],shader.inputs['Normal'])
+            else:
+                textura.image = mapa_fotografico(nome,cor,dados,atlas.size[0]) if nome in AMOSTRAS else mapa_superficie(nome,cor)
+                material.node_tree.links.new(textura.outputs['Color'],shader.inputs['Base Color'])
+        objeto.data.materials.append(material)
+    bpy.ops.export_scene.gltf(filepath=str(destino),export_format='GLB',export_yup=True)
+
+
+bpy.ops.object.select_all(action='SELECT')
+bpy.ops.object.delete(use_global=False)
+montar_casa()
+exportar(Path(__file__).resolve().parents[2] / 'public/portal/empreendimentos/vistas-do-sino.glb')
