@@ -4,7 +4,7 @@ import Image, { type StaticImageData } from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
 type Props = {
-  modelo: 'easy-rota-do-mar' | 'easy-serraria';
+  modelo: 'easy-rota-do-mar' | 'easy-serraria' | 'vistas-do-sino';
   capa: StaticImageData;
   alt: string;
 };

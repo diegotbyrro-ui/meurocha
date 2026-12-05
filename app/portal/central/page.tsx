@@ -1,4 +1,13 @@
+import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
+import fotoRota from '@/public/portal/empreendimentos/easy-rota-do-mar.webp';
+import fotoSerraria from '@/public/portal/empreendimentos/easy-serraria.webp';
+import fotoVistas from '@/public/portal/empreendimentos/vistas-do-sino.webp';
+import fotoEco from '@/public/portal/empreendimentos/eco-vitta.webp';
+import marcaRota from '@/public/experiencia/easy-rota-do-mar/erm-logo-transparente.png';
+import marcaSerraria from '@/public/portal/empreendimentos/marca-easy-serraria.webp';
+import marcaVistas from '@/public/portal/empreendimentos/marca-vistas-do-sino.webp';
+import marcaEco from '@/public/portal/empreendimentos/marca-eco-vitta.webp';
 import CabecalhoPagina from '../ui/CabecalhoPagina';
 import Icone from '../ui/Icone';
 import { listarEmpreendimentos, statusDados } from '@/lib/empreendimentos-central.mjs';
@@ -8,8 +17,12 @@ import './central.css';
 
 export const dynamic = 'force-dynamic';
 
-/** Cor solida da faixa de capa, pela posicao do empreendimento na lista. */
-const CORES_CAPA: readonly string[] = ['#a51c2c', '#3d1219', '#1f5fae', '#1b7a4a'];
+const CAPAS: Partial<Record<string, { foto: StaticImageData; marca: StaticImageData }>> = {
+  'easy-rota-do-mar': { foto: fotoRota, marca: marcaRota },
+  'easy-serraria': { foto: fotoSerraria, marca: marcaSerraria },
+  'vistas-do-sino': { foto: fotoVistas, marca: marcaVistas },
+  'eco-vitta': { foto: fotoEco, marca: marcaEco },
+};
 
 /** Pilula de situacao: sempre com texto, a cor so reforca. */
 function Selo({ ok, textoOk, textoFalta }: { ok: boolean; textoOk: string; textoFalta: string }) {
@@ -63,14 +76,17 @@ export default async function CentralEmpreendimentosPage() {
         </div>
       ) : (
         <div className="r82-grid">
-          {empreendimentos.map((emp, indice) => {
+          {empreendimentos.map((emp) => {
             const situacao = statusDados(emp);
-            const cor = CORES_CAPA[indice % CORES_CAPA.length];
+            const capa = CAPAS[emp.id];
             return (
               <article key={emp.id} className="r82-emp-card" aria-labelledby={`r82-emp-${emp.id}`}>
-                <div className="r82-capa" style={{ backgroundColor: cor }} aria-hidden="true">
-                  <Icone nome="predio" tamanho={44} />
-                  <span className="r82-capa-status">{emp.status}</span>
+                <div className="r82-capa" data-empreendimento={emp.id}>
+                  {capa ? <>
+                    <Image className="r82-capa-foto" src={capa.foto} fill unoptimized alt="" />
+                    <Image className="r82-capa-marca" src={capa.marca} unoptimized alt="" />
+                  </> : <Icone nome="predio" tamanho={36} />}
+                  <span className="r82-capa-status" data-status={emp.status}>{emp.status}</span>
                 </div>
 
                 <div className="r82-emp-corpo">
