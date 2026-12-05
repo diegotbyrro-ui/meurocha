@@ -25,3 +25,8 @@ de cada apartamento e o R da Rocha (`public/experiencia/easy-rota-do-mar/rocha-r
    (de que altura a que altura da imagem vai o corpo do prédio, sem varandas) e o polígono de cada final em frações (0 a 1).
 4. Em `lib/espelho-modelos.mjs`, preencha `colunas` com a largura de cada apartamento (frações da largura da torre).
 5. Rode `node --test tests/espelho-planta-andar-r96.test.mjs`: ele confere sobreposição, lado da frente e se as caixas do 3D caem no apartamento certo.
+
+## Miniaturas do portal
+
+- Eco Vittá: `python3 scripts/modelo-3d/eco_vitta.py` (Python + numpy, sem Blender) grava `public/portal/empreendimentos/eco-vitta.glb`.
+  Cores e materiais ficam em `ACABAMENTOS`; câmera e enquadramento do card em `lib/miniatura-empreendimento.mjs`.

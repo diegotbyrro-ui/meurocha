@@ -9,20 +9,20 @@ import MiniaturaEmpreendimento from './MiniaturaEmpreendimento';
 
 type Empreendimento = { id: string; nome: string; bairro: string; cidade: string; status: string };
 
-const capas: Readonly<Partial<Record<string, StaticImageData>>> = {
-  'eco-vitta': ecoVitta,
-};
+const capas: Readonly<Partial<Record<string, StaticImageData>>> = {};
 
 const miniaturas = {
   'easy-rota-do-mar': { capa: easyRotaDoMar, alt: 'Fachada do Easy Rota do Mar', descricao: 'Apartamentos de 2 e 3 quartos.' },
   'vistas-do-sino': { capa: vistasDoSino, alt: 'Vista do conjunto Vistas do Sino', descricao: 'Maquete ilustrativa de uma Casa Garden.' },
   'easy-serraria': { capa: easySerraria, alt: 'Fachada do Easy Serraria', descricao: 'Maquete ilustrativa das duas torres.' },
+  'eco-vitta': { capa: ecoVitta, alt: 'Fachada do Eco Vittá', descricao: 'Maquete ilustrativa de um bloco.' },
 };
 
 export default function CartaoEmpreendimento({ empreendimento }: { empreendimento: Empreendimento }) {
   const { id, nome, bairro, cidade, status } = empreendimento;
   const capa = capas[id];
-  const miniatura = id === 'easy-rota-do-mar' || id === 'easy-serraria' || id === 'vistas-do-sino' ? { modelo: id, ...miniaturas[id] } as const : null;
+  const modelo = id as keyof typeof miniaturas;
+  const miniatura = Object.hasOwn(miniaturas, id) ? { modelo, ...miniaturas[modelo] } : null;
   const link = `/portal/central/${id}`;
   const classe = 'r84-cartao r84-cartao-clicavel r81-project r84i-projeto';
   const chamada = <>
