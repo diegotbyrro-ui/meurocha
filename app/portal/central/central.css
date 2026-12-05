@@ -25,11 +25,94 @@
 .r82-vazio-bloco{width:72px;height:72px;border-radius:16px}
 .r82-vazio .r84-btn,.r82-vazio .r84-btn-sec{margin-top:6px}
 
-/* Cartão de empreendimento: faixa de capa sólida, corpo e botões */
+/* Cartão de empreendimento */
 .r82-emp-card{background:var(--r-surface,#ffffff);border:1px solid var(--r-line,#d6d4cf);border-radius:12px;overflow:hidden;display:grid;align-content:start;min-width:0;transition:transform .15s,border-color .15s}
 .r82-emp-card:hover{transform:translateY(-2px);border-color:var(--r-line-strong,#b9b6af)}
-.r82-capa{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:112px;padding:16px 20px;color:#ffffff}
-.r82-capa-status{display:inline-flex;align-items:center;min-height:28px;padding:4px 12px;border-radius:999px;background:#ffffff;color:var(--r-ink,#1c1c1e);font-size:13px;font-weight:600;white-space:nowrap}
+.r82-capa {
+  --capa-tom: #16283d;
+  --capa-borda: #ffffff36;
+  --capa-status-obras: #ffd18c;
+  --capa-status-lancamento: #ffaebe;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 162px;
+  padding: 16px;
+  overflow: hidden;
+  color: var(--r-ink, #fff);
+  background: var(--capa-tom);
+}
+.r82-capa[data-empreendimento='easy-rota-do-mar'] {
+  --capa-tom: #064967;
+  --capa-grafismo: url('/experiencia/easy-rota-do-mar/erm-pattern-book-r30.png');
+  --capa-padrao-tamanho: 300px auto;
+  --capa-padrao-posicao: left bottom -10px;
+}
+.r82-capa[data-empreendimento='easy-serraria'] {
+  --capa-tom: #1b2a41;
+  --capa-grafismo: url('/portal/empreendimentos/grafismo-easy-serraria.webp');
+  --capa-padrao-tamanho: 240px auto;
+}
+.r82-capa[data-empreendimento='vistas-do-sino'] {
+  --capa-tom: #384626;
+  --capa-grafismo: url('/portal/empreendimentos/grafismo-vistas-do-sino.webp');
+  --capa-padrao-tamanho: 172px auto;
+  --capa-padrao-posicao: right 4px bottom -22px;
+}
+.r82-capa[data-empreendimento='eco-vitta'] {
+  --capa-tom: #16452e;
+  --capa-grafismo: url('/portal/empreendimentos/grafismo-eco-vitta.webp');
+  --capa-padrao-tamanho: auto 150px;
+  --capa-padrao-posicao: right 22px bottom -35px;
+  --capa-padrao-repeticao: no-repeat;
+}
+.r82-capa::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--capa-grafismo, none);
+  background-size: var(--capa-padrao-tamanho, auto);
+  background-position: var(--capa-padrao-posicao, right bottom -8px);
+  background-repeat: var(--capa-padrao-repeticao, repeat-x);
+  mask-image: linear-gradient(100deg, transparent 25%, #000 85%);
+  opacity: .36;
+}
+.r82-capa .r82-capa-marca {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(76%, 172px);
+  max-height: 62px;
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 2px 7px #06090cc9);
+}
+.r82-capa .r82-capa-status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 9px;
+  border: 1px solid var(--capa-borda);
+  border-radius: 999px;
+  background: var(--capa-tom);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.r82-capa-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--capa-status-obras);
+}
+.r82-capa-status[data-status='Lançamento']::before { background: var(--capa-status-lancamento); }
 .r82-emp-corpo{display:grid;gap:14px;align-content:start;padding:18px 20px 20px;min-width:0}
 .r82-emp-head{display:grid;gap:4px}
 .r82-emp-card h2{font-size:20px;overflow-wrap:anywhere}
@@ -116,7 +199,7 @@
   .r82-grid-2,.r82-items,.r82-post-grid{grid-template-columns:minmax(0,1fr)}
   .r82-card,.r82-block{padding:16px}
   .r82-emp-corpo{padding:16px}
-  .r82-capa{min-height:96px;padding:14px 16px}
+  .r82-capa{min-height:148px}
   .r82-big{font-size:22px}
   .r82-index{margin:0 -16px;padding-left:16px;padding-right:16px}
   .r82-central .r82-cta{padding:16px}
