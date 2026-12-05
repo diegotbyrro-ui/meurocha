@@ -4,7 +4,7 @@ import easySerraria from '@/public/portal/empreendimentos/easy-serraria.webp';
 import ecoVitta from '@/public/portal/empreendimentos/eco-vitta.webp';
 import vistasDoSino from '@/public/portal/empreendimentos/vistas-do-sino.webp';
 import Icone from './ui/Icone';
-import torreNorte from '@/public/portal/empreendimentos/torre-norte-3d.webp';
+import easyRotaDoMar from '@/public/portal/empreendimentos/easy-rota-do-mar.webp';
 import MiniaturaEmpreendimento from './MiniaturaEmpreendimento';
 
 type Empreendimento = { id: string; nome: string; bairro: string; cidade: string; status: string };
@@ -15,7 +15,7 @@ const capas: Readonly<Partial<Record<string, StaticImageData>>> = {
 };
 
 const miniaturas = {
-  'easy-rota-do-mar': { capa: torreNorte, alt: 'Vista frontal da Torre Norte', descricao: 'Apartamentos de 2 e 3 quartos.' },
+  'easy-rota-do-mar': { capa: easyRotaDoMar, alt: 'Fachada do Easy Rota do Mar', descricao: 'Apartamentos de 2 e 3 quartos.' },
   'easy-serraria': { capa: easySerraria, alt: 'Fachada do Easy Serraria', descricao: 'Maquete ilustrativa das duas torres.' },
 };
 
