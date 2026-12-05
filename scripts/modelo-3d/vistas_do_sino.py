@@ -99,9 +99,9 @@ def folhas_em_torno(x, y, z, raio, quantidade):
               rng.uniform(.021,.049), rng.uniform(.005,.010), rng.uniform(.008,.047), rng.choice(PALHETA_FOLHAS))
 
 
-def panos_fachada(y0, y1, z0, z1, vaos):
+def panos_fachada(y0, y1, z0, z1, vaos, largura=(-.46,.46)):
     """Monta os panos ao redor dos vãos, deixando a esquadria recuada."""
-    bordas = sorted({-.46, .46, *(x for vao in vaos for x in vao[:2])})
+    bordas = sorted({*largura, *(x for vao in vaos for x in vao[:2])})
     for x0, x1 in zip(bordas, bordas[1:]):
         limites = sorted((a,b) for esquerda,direita,a,b in vaos if x0 >= esquerda and x1 <= direita)
         z = z0
@@ -248,25 +248,26 @@ def piscina():
                       (x1-borda,y1-borda,.110),(x0+borda,y1-borda,.110)],[(0,1,2,3)])
 
 
-def palmeira(x, y, altura):
+def palmeira(x, y, altura, base=.062, escala=1):
     for i in range(13):
-        z = .062+i*altura/13
-        cx = x+i*.003
-        eixo('Estipe',(cx,y,z),(cx+.003,y,z+altura/13+.0005),.016-i*.00050,.0158-i*.00050)
-    cx, z = x+.039,.062+altura
+        z = base+i*altura/13
+        cx = x+i*.003*escala
+        eixo('Estipe',(cx,y,z),(cx+.003*escala,y,z+altura/13+.0005),
+             (.016-i*.0005)*escala,(.0158-i*.0005)*escala)
+    cx, z = x+.039*escala,base+altura
     for i in range(10):
         a = i*tau/10+rng.uniform(-.12,.12)
         dx,dy = cos(a),sin(a)
-        r = rng.uniform(.16,.236)
+        r = rng.uniform(.16,.236)*escala
         anterior = (cx,y,z)
         for n in range(1,12):
             f = n/11
-            ponto = (cx+dx*r*f,y+dy*r*f,z+.098*sin(f*tau/2)-.081*f)
-            eixo('Folha oliva',anterior,ponto,.0032*(1.05-f),.0028*(1.04-f),5)
+            ponto = (cx+dx*r*f,y+dy*r*f,z+(.098*sin(f*tau/2)-.081*f)*escala)
+            eixo('Folha oliva',anterior,ponto,.0032*(1.05-f)*escala,.0028*(1.04-f)*escala,5)
             anterior = ponto
             for sentido in (-1,1):
-                folha(*ponto,a+sentido*.98,.078*(1-f)+.012,.006*(1-f)+.0012,
-                      .032*(1-f)+.017,rng.choice(PALHETA_FOLHAS))
+                folha(*ponto,a+sentido*.98,(.078*(1-f)+.012)*escala,(.006*(1-f)+.0012)*escala,
+                      (.032*(1-f)+.017)*escala,rng.choice(PALHETA_FOLHAS))
 
 
 def vegetacao():
@@ -307,28 +308,121 @@ def mobiliario():
         caixa('Esquadria',x+.026,x+.033,.338,.399,.081,.158)
 
 
+def marquise_frontal(x0, x1):
+    """Pérgola de cada janela térrea, com consolos inclinados."""
+    z = .324
+    caixa('Madeira escura',x0,x1,-.502,-.485,z-.019,z)
+    for x in (x0+.016,x1-.016):
+        eixo('Madeira escura',(x,-.406,z-.096),(x,-.493,z-.013),.007,lados=4)
+    for i in range(8):
+        x = x0+.012+i*(x1-x0-.024)/7
+        eixo('Madeira',(x,-.397,z),(x,-.513,z),.007,lados=6)
+        folhas_em_torno(x,-.510,z-.009,.026,9)
+    for i in range(3):
+        folhas_em_torno(x0+.009,-.505,z-.044-i*.037,.021,9)
+
+
+def acesso_rua():
+    # A galeria mostra duas alas sob o beiral e uma entrada central de pé-direito duplo.
+    esquerda, direita, parede_fundo = -.167,.167,-.184
+    alas = [
+        ((-.46, esquerda), [(-.365,-.245,.120,.286),(-.365,-.245,.431,.593)]),
+        ((direita,.46), [(.249,.372,.120,.286),(.249,.372,.431,.593)]),
+    ]
+    for largura, vaos in alas:
+        panos_fachada(-.404,-.350,.086,.683,vaos,largura=largura)
+        for vao in vaos:
+            esquadria(vao,-.408,False)
+            x0,x1,z0,z1 = vao
+            for x in (x0-.005,x1+.005):
+                caixa('Reboco claro',x-.008,x+.008,-.414,-.401,z0-.013,z1+.014)
+            for z in (z0-.006,z1+.006):
+                caixa('Reboco claro',x0-.012,x1+.012,-.414,-.400,z-.007,z+.007)
+        marquise_frontal(largura[0]+.018,largura[1]-.009)
+        caixa('Madeira escura',largura[0]+.003,largura[0]+.016,-.420,-.401,.086,.701)
+        caixa('Madeira escura',largura[1]-.017,largura[1]-.004,-.420,-.401,.086,.701)
+
+    for x in (esquerda,direita):
+        caixa('Reboco areia',x-.010,x+.010,-.405,parede_fundo,.087,.690)
+    caixa('Reboco claro',esquerda,direita,-.404,parede_fundo,.683,.706)
+    pilastra_pedra(esquerda,direita,parede_fundo,parede_fundo+.039,.090,.683,altura=.025)
+    caixa('Piso cimentício',esquerda,direita,-.425,parede_fundo,.061,.095)
+
+    # Porta escura no fundo, à esquerda de quem entra; degraus e corrimão à direita.
+    porta_x0, porta_x1 = -.146,-.035
+    meio = (porta_x0+porta_x1)/2
+    raio = (porta_x1-porta_x0)/2
+    for material, y, margem in [('Madeira',parede_fundo-.020,.008),
+                               ('Madeira escura',parede_fundo-.029,0)]:
+        contorno = [(meio-raio-margem,y,.094),(meio+raio+margem,y,.094)]
+        contorno.extend((meio+(raio+margem)*cos(i*tau/24),y,.257+(.047+margem)*sin(i*tau/24))
+                        for i in range(13))
+        adicionar(material,contorno,[tuple(range(len(contorno)))])
+    caixa('Esquadria',porta_x1-.022,porta_x1-.012,parede_fundo-.041,parede_fundo-.033,.183,.203)
+    escada_x0, escada_x1 = .021,.140
+    inicio = -.407
+    passo = .020
+    for i in range(10):
+        y = inicio+i*passo
+        z = .098+(i+1)*.022
+        caixa('Reboco claro',escada_x0,escada_x1,y,y+passo,.093,z-.003)
+        caixa('Esquadria',escada_x0-.002,escada_x1+.002,y-.002,y+passo,z-.003,z+.002)
+    for x in (escada_x0+.003,escada_x1-.003):
+        for i in (0,4,9):
+            y = inicio+i*passo+.009
+            z = .100+(i+1)*.022
+            eixo('Esquadria',(x,y,z),(x,y,z+.076),.0023,lados=6)
+        eixo('Esquadria',(x,inicio+.009,.198),(x,inicio+9*passo+.009,.396),.003,lados=8)
+
+    # Janela estreita no alto do fundo do vão e arandelas sob as pérgolas.
+    janela = (-.119,-.061,.457,.626)
+    caixa('Esquadria',-.125,-.055,parede_fundo-.019,parede_fundo-.010,.451,.633)
+    caixa('Luz quente',janela[0],janela[1],parede_fundo-.021,parede_fundo-.018,janela[2],janela[3])
+    caixa('Esquadria',-.121,-.059,parede_fundo-.024,parede_fundo-.020,.501,.507)
+    for x in (-.411,.406):
+        caixa('Esquadria',x-.013,x+.013,-.419,-.401,.242,.274)
+        caixa('Luz quente',x-.010,x+.010,-.420,-.416,.244,.259)
+
+    # Duas vagas ladeiam o acesso de pedestres, com portões separados.
+    caixa('Piso cimentício',-.540,.540,-.643,-.412,.059,.065)
+    for x0,x1 in [(-.530,-.129),(.128,.530)]:
+        caixa('Piso cimentício',x0,x1,-.644,-.427,.060,.068)
+        for x in (x0+.031,x1-.031):
+            caixa('Reboco claro',x-.002,x+.002,-.613,-.440,.068,.069)
+    caixa('Reboco claro',-.101,.104,-.630,-.409,.066,.075)
+    for x,y,h in [(-.193,-.466,.220),(.185,-.453,.172)]:
+        eixo('Piso cimentício',(x,y,.066),(x,y,.123),.023,.032,lados=12)
+        eixo('Terra',(x,y,.121),(x,y,.124),.026,lados=12)
+        palmeira(x,y,h,base=.123,escala=.50)
+    for x in (-.538,-.120,.119,.538):
+        caixa('Madeira escura',x-.010,x+.010,-.626,-.608,.061,.188)
+    for x0,x1 in [(-.520,-.138),(-.102,.101),(.137,.520)]:
+        vao = x1-x0
+        barras = max(8,round(vao/.013))
+        for i in range(barras):
+            x = x0+i*vao/(barras-1)
+            caixa('Esquadria',x-.002,x+.002,-.623,-.615,.070,.176)
+        for z in (.082,.170):
+            caixa('Esquadria',x0,x1,-.624,-.613,z-.003,z+.003)
+
+
 def montar_casa():
     # Terreno compacto, com jardim atrás e acesso pavimentado do lado da rua.
     caixa('Corte do terreno',-.642,.642,-.654,.836,0,.054)
     caixa('Relva',-.624,.624,-.637,.819,.054,.059)
-    caixa('Piso cimentício',-.28,.52,-.629,-.385,.059,.067)
-    for i in range(7):
-        y = -.633+i*.037
-        caixa('Piso cimentício',-.398,-.281,y,y+.031,.059,.072)
     caixa('Reboco claro',-.464,.464,-.404,.291,.058,.086)
-    caixa('Reboco claro',-.464,.464,-.398,.296,.351,.385)
+    caixa('Reboco claro',-.464,-.167,-.398,.296,.351,.385)
+    caixa('Reboco claro',.167,.464,-.398,.296,.351,.385)
+    caixa('Reboco claro',-.167,.167,-.184,.296,.351,.385)
     caixa('Reboco claro',-.467,.466,-.404,.326,.681,.711)
     lateral(-1)
     lateral(1)
     jardim = [(-.150,.242,.083,.329),(-.221,-.024,.439,.632),(.063,.219,.442,.625)]
-    rua = [(-.320,-.100,.127,.313),(.021,.162,.085,.331),(-.308,-.147,.431,.600),(.163,.330,.421,.611)]
     panos_fachada(.235,.291,.086,.683,jardim)
-    panos_fachada(-.404,-.349,.086,.683,rua)
-    for vaos, y, fundos in ((jardim,.292,True),(rua,-.405,False)):
-        for vao in vaos:
-            esquadria(vao,y,fundos,porta=vao[2]<.100)
+    for vao in jardim:
+        esquadria(vao,.292,True,porta=vao[2]<.100)
     pilastra_pedra(-.470,-.311,.185,.297,.063,.735,altura=.042)
-    pilastra_pedra(.347,.465,-.416,-.320,.062,.720,altura=.041)
+    acesso_rua()
     # Ala do terraço atrás da cobertura cerâmica.
     caixa('Reboco claro',-.457,.449,.001,.318,.700,.726)
     caixa('Reboco areia',-.449,-.378,-.025,.314,.711,.785)
@@ -348,7 +442,6 @@ def montar_casa():
         caixa('Deck',x,x+.0165,.292,.479,.080,.086)
     pergola(-.234,.303,.300,.448,.358,com_postes=True)
     pergola(-.282,.367,.292,.362,.693)
-    pergola(-.358,-.090,-.437,-.390,.345)
     for x in (-.211,.320):
         caixa('Esquadria',x-.009,x+.009,.290,.305,.304,.350)
         caixa('Luz quente',x-.006,x+.006,.302,.309,.307,.316)
@@ -356,14 +449,6 @@ def montar_casa():
     piscina()
     vegetacao()
     mobiliario()
-    for x in (-.48,-.074,.301):
-        caixa('Piso cimentício',x-.025,x+.025,-.624,-.600,.065,.228)
-    for x0,x1 in [(-.457,-.101),(-.050,.277)]:
-        for i in range(14):
-            x = x0+i*(x1-x0)/13
-            caixa('Esquadria',x-.0023,x+.0023,-.619,-.610,.071,.190)
-        for z in (.083,.184):
-            caixa('Esquadria',x0,x1,-.619,-.610,z-.004,z+.004)
 
 
 def converter_srgb(c):
