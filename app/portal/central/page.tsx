@@ -1,9 +1,5 @@
 import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
-import fotoRota from '@/public/portal/empreendimentos/easy-rota-do-mar.webp';
-import fotoSerraria from '@/public/portal/empreendimentos/easy-serraria.webp';
-import fotoVistas from '@/public/portal/empreendimentos/vistas-do-sino.webp';
-import fotoEco from '@/public/portal/empreendimentos/eco-vitta.webp';
 import marcaRota from '@/public/experiencia/easy-rota-do-mar/erm-logo-transparente.png';
 import marcaSerraria from '@/public/portal/empreendimentos/marca-easy-serraria.webp';
 import marcaVistas from '@/public/portal/empreendimentos/marca-vistas-do-sino.webp';
@@ -17,11 +13,11 @@ import './central.css';
 
 export const dynamic = 'force-dynamic';
 
-const CAPAS: Partial<Record<string, { foto: StaticImageData; marca: StaticImageData }>> = {
-  'easy-rota-do-mar': { foto: fotoRota, marca: marcaRota },
-  'easy-serraria': { foto: fotoSerraria, marca: marcaSerraria },
-  'vistas-do-sino': { foto: fotoVistas, marca: marcaVistas },
-  'eco-vitta': { foto: fotoEco, marca: marcaEco },
+const MARCAS: Partial<Record<string, StaticImageData>> = {
+  'easy-rota-do-mar': marcaRota,
+  'easy-serraria': marcaSerraria,
+  'vistas-do-sino': marcaVistas,
+  'eco-vitta': marcaEco,
 };
 
 /** Pilula de situacao: sempre com texto, a cor so reforca. */
@@ -78,14 +74,12 @@ export default async function CentralEmpreendimentosPage() {
         <div className="r82-grid">
           {empreendimentos.map((emp) => {
             const situacao = statusDados(emp);
-            const capa = CAPAS[emp.id];
+            const marca = MARCAS[emp.id];
             return (
               <article key={emp.id} className="r82-emp-card" aria-labelledby={`r82-emp-${emp.id}`}>
                 <div className="r82-capa" data-empreendimento={emp.id}>
-                  {capa ? <>
-                    <Image className="r82-capa-foto" src={capa.foto} fill unoptimized alt="" />
-                    <Image className="r82-capa-marca" src={capa.marca} unoptimized alt="" />
-                  </> : <Icone nome="predio" tamanho={36} />}
+                  {marca ? <Image className="r82-capa-marca" src={marca} unoptimized alt="" />
+                    : <Icone nome="predio" tamanho={36} />}
                   <span className="r82-capa-status" data-status={emp.status}>{emp.status}</span>
                 </div>
 

@@ -43,21 +43,41 @@
   color: var(--r-ink, #fff);
   background: var(--capa-tom);
 }
-.r82-capa[data-empreendimento='easy-rota-do-mar'] { --capa-tom: #0e303f; }
-.r82-capa[data-empreendimento='easy-serraria'] { --capa-tom: #182c49; }
-.r82-capa[data-empreendimento='vistas-do-sino'] { --capa-tom: #432a1e; }
-.r82-capa[data-empreendimento='eco-vitta'] { --capa-tom: #142e23; }
-.r82-capa .r82-capa-foto {
-  z-index: -2;
-  object-fit: cover;
-  object-position: center 45%;
+.r82-capa[data-empreendimento='easy-rota-do-mar'] {
+  --capa-tom: #064967;
+  --capa-grafismo: url('/experiencia/easy-rota-do-mar/erm-pattern-book-r30.png');
+  --capa-padrao-tamanho: 300px auto;
+  --capa-padrao-posicao: left bottom -10px;
+}
+.r82-capa[data-empreendimento='easy-serraria'] {
+  --capa-tom: #1b2a41;
+  --capa-grafismo: url('/portal/empreendimentos/grafismo-easy-serraria.webp');
+  --capa-padrao-tamanho: 240px auto;
+}
+.r82-capa[data-empreendimento='vistas-do-sino'] {
+  --capa-tom: #384626;
+  --capa-grafismo: url('/portal/empreendimentos/grafismo-vistas-do-sino.webp');
+  --capa-padrao-tamanho: 172px auto;
+  --capa-padrao-posicao: right 4px bottom -22px;
+}
+.r82-capa[data-empreendimento='eco-vitta'] {
+  --capa-tom: #16452e;
+  --capa-grafismo: url('/portal/empreendimentos/grafismo-eco-vitta.webp');
+  --capa-padrao-tamanho: auto 150px;
+  --capa-padrao-posicao: right 22px bottom -35px;
+  --capa-padrao-repeticao: no-repeat;
 }
 .r82-capa::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(0deg, var(--capa-tom) 0%, color-mix(in srgb, var(--capa-tom) 75%, transparent) 34%, transparent 82%);
+  background-image: var(--capa-grafismo, none);
+  background-size: var(--capa-padrao-tamanho, auto);
+  background-position: var(--capa-padrao-posicao, right bottom -8px);
+  background-repeat: var(--capa-padrao-repeticao, repeat-x);
+  mask-image: linear-gradient(100deg, transparent 25%, #000 85%);
+  opacity: .36;
 }
 .r82-capa .r82-capa-marca {
   display: block;
