@@ -1,10 +1,15 @@
 'use client';
 
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import capa from '@/public/portal/empreendimentos/torre-norte-3d.webp';
 
-export default function MiniaturaTorreNorte() {
+type Props = {
+  modelo: 'easy-rota-do-mar' | 'easy-serraria';
+  capa: StaticImageData;
+  alt: string;
+};
+
+export default function MiniaturaEmpreendimento({ modelo, capa, alt }: Props) {
   const viewport = useRef<HTMLDivElement>(null);
   const [estado, setEstado] = useState<'capa' | 'carregando' | 'pronta' | 'imagem'>('capa');
 
@@ -20,8 +25,8 @@ export default function MiniaturaTorreNorte() {
     function carregar(elemento: HTMLDivElement) {
       if (sinal.aborted) return;
       setEstado('carregando');
-      import('@/lib/miniatura-torre-norte.mjs')
-        .then(({ montarMiniaturaTorreNorte }) => montarMiniaturaTorreNorte(elemento, { sinal, aoFalhar }))
+      import('@/lib/miniatura-empreendimento.mjs')
+        .then(({ montarMiniaturaEmpreendimento }) => montarMiniaturaEmpreendimento(elemento, { modelo, sinal, aoFalhar }))
         .then(() => { if (!sinal.aborted) setEstado('pronta'); })
         .catch(aoFalhar);
     }
@@ -37,11 +42,11 @@ export default function MiniaturaTorreNorte() {
       observador?.disconnect();
       controlador.abort();
     };
-  }, []);
+  }, [modelo]);
 
   return (
     <div className="r84i-miniatura">
-      {estado !== 'pronta' && <Image src={capa} fill unoptimized alt="Vista frontal da Torre Norte" />}
+      {estado !== 'pronta' && <Image src={capa} fill unoptimized alt={alt} />}
       <div ref={viewport} className="r84i-miniatura-vista" aria-busy={estado === 'carregando'} />
       {estado === 'pronta' && <span className="r84i-miniatura-dica">Arraste para girar</span>}
     </div>
