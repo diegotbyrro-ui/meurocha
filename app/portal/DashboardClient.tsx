@@ -1,8 +1,9 @@
 'use client';
 
 import './r84-inicio.css';
+import './inicio-equipe.css';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type PointerEvent } from 'react';
 import { bibliotecaCategorias } from '@/lib/biblioteca.mjs';
 import { empreendimentos } from '@/lib/catalog.mjs';
 import CartaoEmpreendimento from './CartaoEmpreendimento';
@@ -30,6 +31,27 @@ const VAZIO_COLUNAS: ColunaTarefa[] = [];
 const VAZIO_TAREFAS: TarefaPortal[] = [];
 const VAZIO_EQUIPE: MembroEquipe[] = [];
 const WEEK_DAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+
+const ATALHOS = [
+  { titulo: 'Consultar CNPJ ou PIX', descricao: 'Localize e copie os dados de pagamento.', href: '/portal/central', icone: 'cartao' },
+  { titulo: 'Simular entrada', descricao: 'Calcule a entrada e as parcelas da unidade.', href: '/portal/simulador', icone: 'calculadora' },
+  { titulo: 'Atualizar dados', descricao: 'Edite CNPJ, PIX, links e postagens.', href: '/portal/atualizar', icone: 'editar' },
+] as const;
+
+function inclinarVitrine(evento: PointerEvent<HTMLAnchorElement>) {
+  if (evento.pointerType !== 'mouse') return;
+  const vitrine = evento.currentTarget;
+  const { left, top, width, height } = vitrine.getBoundingClientRect();
+  const x = (evento.clientX - left) / width - 0.5;
+  const y = (evento.clientY - top) / height - 0.5;
+  vitrine.style.setProperty('--foto-inclinacao-x', `${-y * 10}deg`);
+  vitrine.style.setProperty('--foto-inclinacao-y', `${x * 14}deg`);
+}
+
+function restaurarVitrine(evento: PointerEvent<HTMLAnchorElement>) {
+  evento.currentTarget.style.removeProperty('--foto-inclinacao-x');
+  evento.currentTarget.style.removeProperty('--foto-inclinacao-y');
+}
 
 function hojeLocal(): string {
   const d = new Date();
@@ -144,22 +166,48 @@ export default function DashboardClient({ eu }: { eu: { id: string; nome: string
 
   return <section className="r81-dashboard r84i-inicio" aria-label="Visão geral da operação comercial Rocha">
     <CabecalhoPagina area="inicio" icone="inicio" titulo={`${saudacao}, ${primeiroNome}!`} descricao="Veja o que é seu para hoje, os prazos da equipe e os empreendimentos." />
-    <section className="r83-comece" aria-labelledby="r83-comece-titulo">
-      <h2 id="r83-comece-titulo">O que você quer fazer?</h2>
-      <div className="r83-comece-grid">
-        <Link href="/portal/central" className="r84-cartao r84-comece-cartao" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-lg" aria-hidden="true"><Icone nome="cartao" tamanho={26} /></span><strong>Passar CNPJ ou PIX para um cliente</strong><small>Abra a Central, escolha o empreendimento e clique em copiar.</small><span className="r84-comece-cta">Ir para a Central <Icone nome="setaDireita" tamanho={18} /></span></Link>
-        <Link href="/portal/simulador" className="r84-cartao r84-comece-cartao" data-area="simulador"><span className="r84-icone-bloco r84-icone-bloco-lg" aria-hidden="true"><Icone nome="calculadora" tamanho={26} /></span><strong>Simular a entrada de uma unidade</strong><small>Informe valor, financiamento e parcelas. O portal faz as contas.</small><span className="r84-comece-cta">Abrir o simulador <Icone nome="setaDireita" tamanho={18} /></span></Link>
-        <Link href="/portal/central" className="r84-cartao r84-comece-cartao" data-area="central"><span className="r84-icone-bloco r84-icone-bloco-lg" aria-hidden="true"><Icone nome="imagens" tamanho={26} /></span><strong>Enviar material de venda</strong><small>Plantas, book, vídeos e tabela de preços ficam na Central.</small><span className="r84-comece-cta">Ver materiais <Icone nome="setaDireita" tamanho={18} /></span></Link>
-        <Link href="/portal/atualizar" className="r84-cartao r84-comece-cartao" data-area="atualizar"><span className="r84-icone-bloco r84-icone-bloco-lg" aria-hidden="true"><Icone nome="editar" tamanho={26} /></span><strong>Cadastrar ou corrigir dados</strong><small>Para quem cuida do portal: CNPJ, PIX, links e postagens.</small><span className="r84-comece-cta">Atualizar conteúdo <Icone nome="setaDireita" tamanho={18} /></span></Link>
+    <section className="inicio-equipe-acoes" aria-labelledby="inicio-equipe-acoes-titulo">
+      <h2 id="inicio-equipe-acoes-titulo">O que você quer fazer?</h2>
+      <div className="inicio-equipe-grade">
+        <Link href="/portal/central" className="inicio-equipe-vitrine"
+          onPointerMove={inclinarVitrine} onPointerLeave={restaurarVitrine}>
+          <div className="inicio-equipe-vitrine-texto">
+            <h3>Materiais de venda</h3>
+            <p>Plantas, book, vídeos e tabelas de preços dos empreendimentos Rocha.</p>
+            <span className="inicio-equipe-vitrine-cta">Ver materiais <Icone nome="setaDireita" tamanho={18} /></span>
+          </div>
+          <div className="inicio-equipe-fachada" aria-hidden="true">
+            <span className="inicio-equipe-fachada-foto">Easy Rota do Mar</span>
+          </div>
+        </Link>
+
+        <ul className="inicio-equipe-atalhos">
+          {ATALHOS.map(({ titulo, descricao, href, icone }) => (
+            <li key={titulo}>
+              <Link href={href}>
+                <span className="inicio-equipe-atalho-icone"><Icone nome={icone} tamanho={22} /></span>
+                <span className="inicio-equipe-atalho-texto"><strong>{titulo}</strong><small>{descricao}</small></span>
+                <Icone nome="setaDireita" tamanho={19} />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
-    <div className="r81-kpis">
-      <div className="r81-kpi" data-area="central"><div className="r84-icone-bloco r84i-kpi-icone" aria-hidden="true"><Icone nome="predio" tamanho={22} /></div><div><small>Empreendimentos de referência</small><strong>{empreendimentos.length}</strong><span>Catálogo preliminar</span></div></div>
-      <div className="r81-kpi" data-area="biblioteca"><div className="r84-icone-bloco r84i-kpi-icone" aria-hidden="true"><Icone nome="pasta" tamanho={22} /></div><div><small>Categorias da biblioteca</small><strong>{bibliotecaCategorias.length}</strong><span>Pastas fixas</span></div></div>
-      <div className="r81-kpi" data-area="tarefas"><div className="r84-icone-bloco r84i-kpi-icone" aria-hidden="true"><Icone nome="tarefas" tamanho={22} /></div><div><small>Tarefas em aberto</small><strong>{numero(modelo.abertas.length)}</strong><span>{tarefas.status === 'erro' ? 'Não foi possível carregar' : 'Da equipe, em todas as colunas'}</span></div></div>
-      <div className="r81-kpi" data-area="atualizar"><div className="r84-icone-bloco r84i-kpi-icone" aria-hidden="true"><Icone nome="alerta" tamanho={22} /></div><div><small>Prazos até hoje</small><strong>{numero(modelo.atrasadasOuHoje)}</strong><span>Tarefas abertas com prazo vencido ou hoje</span></div></div>
-      {corretores.status !== 'erro' ? <div className="r81-kpi" data-area="central"><div className="r84-icone-bloco r84i-kpi-icone" aria-hidden="true"><Icone nome="usuarios" tamanho={22} /></div><div><small>Corretores ativos</small><strong>{corretores.status === 'ok' ? corretores.dados.ativos : '…'}</strong><span>{corretores.status === 'ok' ? `${corretores.dados.total} cadastrados · ${corretores.dados.bloqueados} bloqueados` : 'Carregando'}</span></div></div> : null}
-    </div>
+
+    <dl className="inicio-equipe-indicadores" aria-label="Indicadores do portal">
+      <div><dt>Empreendimentos de referência</dt><dd>{empreendimentos.length}</dd></div>
+      <div><dt>Categorias da biblioteca</dt><dd>{bibliotecaCategorias.length}</dd></div>
+      <div>
+        <dt>Tarefas em aberto</dt><dd>{numero(modelo.abertas.length)}</dd>
+        {tarefas.status === 'erro' ? <dd className="inicio-equipe-indicador-nota">Não foi possível carregar</dd> : null}
+      </div>
+      <div><dt>Prazos até hoje</dt><dd>{numero(modelo.atrasadasOuHoje)}</dd></div>
+      {corretores.status !== 'erro' ? <div>
+        <dt>Corretores ativos</dt><dd>{corretores.status === 'ok' ? corretores.dados.ativos : '…'}</dd>
+        {corretores.status === 'ok' ? <dd className="inicio-equipe-indicador-nota">{corretores.dados.total} cadastrados · {corretores.dados.bloqueados} bloqueados</dd> : null}
+      </div> : null}
+    </dl>
 
     <div className="r81-content-grid">
       <section className="r81-panel r81-attention" aria-labelledby="r84i-minhas"><div className="r81-panel-heading"><div><span className="r84-icone-bloco" data-area="tarefas" aria-hidden="true"><Icone nome="tarefas" tamanho={20} /></span><h2 id="r84i-minhas">Minhas tarefas</h2></div><Link href="/portal/tarefas">Ver todas <Icone nome="setaDireita" tamanho={16} /></Link></div>
