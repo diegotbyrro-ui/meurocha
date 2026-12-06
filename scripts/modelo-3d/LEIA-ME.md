@@ -28,5 +28,8 @@ de cada apartamento e o R da Rocha (`public/experiencia/easy-rota-do-mar/rocha-r
 
 ## Miniaturas do portal
 
-- Eco Vittá: `python3 scripts/modelo-3d/eco_vitta.py` (Python + numpy, sem Blender) grava `public/portal/empreendimentos/eco-vitta.glb`.
-  Cores e materiais ficam em `ACABAMENTOS`; câmera e enquadramento do card em `lib/miniatura-empreendimento.mjs`.
+- Eco Vittá: `python3 scripts/modelo-3d/eco_vitta.py` (Python + numpy + Pillow, sem Blender) grava `public/portal/empreendimentos/eco-vitta.glb`.
+  Baseado nos renders da galeria (estacionamento, portaria, boulevard) e na implantação: duas metades de 4 aptos
+  desencontradas, térreo + 4. Cores em `ACABAMENTOS`; sequência de painéis em `FRENTE`/`FUNDOS`; as texturas
+  (esquadrias acesas/apagadas e piso intertravado) são desenhadas no próprio script. Câmera do card em
+  `lib/miniatura-empreendimento.mjs`.
