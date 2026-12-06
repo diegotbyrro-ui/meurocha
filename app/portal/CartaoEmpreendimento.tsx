@@ -22,7 +22,7 @@ export default function CartaoEmpreendimento({ empreendimento }: { empreendiment
   const { id, nome, bairro, cidade, status } = empreendimento;
   const capa = capas[id];
   const modelo = id as keyof typeof miniaturas;
-  const miniatura = Object.hasOwn(miniaturas, id) ? { modelo, ...miniaturas[modelo] } : null;
+  const miniatura = Object.prototype.hasOwnProperty.call(miniaturas, id) ? { modelo, ...miniaturas[modelo] } : null;
   const link = `/portal/central/${id}`;
   const classe = 'r84-cartao r84-cartao-clicavel r81-project r84i-projeto';
   const chamada = <>
