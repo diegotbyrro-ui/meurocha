@@ -25,3 +25,11 @@ de cada apartamento e o R da Rocha (`public/experiencia/easy-rota-do-mar/rocha-r
    (de que altura a que altura da imagem vai o corpo do prédio, sem varandas) e o polígono de cada final em frações (0 a 1).
 4. Em `lib/espelho-modelos.mjs`, preencha `colunas` com a largura de cada apartamento (frações da largura da torre).
 5. Rode `node --test tests/espelho-planta-andar-r96.test.mjs`: ele confere sobreposição, lado da frente e se as caixas do 3D caem no apartamento certo.
+
+## Miniaturas do portal
+
+- Eco Vittá: `python3 scripts/modelo-3d/eco_vitta.py` (Python + numpy + Pillow, sem Blender) grava `public/portal/empreendimentos/eco-vitta.glb`.
+  Baseado nos renders da galeria (estacionamento, portaria, boulevard) e na implantação: duas metades de 4 aptos
+  desencontradas, térreo + 4. Cores em `ACABAMENTOS`; sequência de painéis em `FRENTE`/`FUNDOS`. As texturas
+  (reboco, telha, grama, piso, folhagem, coqueiro e esquadrias acesas/apagadas) são desenhadas no próprio script.
+  A luz de fim de tarde do card fica em `cenario`, no cadastro do modelo em `lib/miniatura-empreendimento.mjs`.
